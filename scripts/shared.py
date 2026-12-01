@@ -655,10 +655,24 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
             log.warning(f"    [{file_ticker}/{client}] {u} -> {last}")
             return None
 
-        # 1) direct URL with the known slug (no product-page visit needed)
-        txt = _try(f"{base}/{slug}/latest-holdings.csv")
-        if txt:
-            return txt
+        # 1) direct URL. The same CSV is published on several hosts / site codes, and
+        #    the origin rejects some of them per client network ("Unknown site: uk" from
+        #    GitHub's runners), so walk through all of them. A failed attempt returns in
+        #    ~1 s, so this is cheap. The slug is ignored by the server.
+        urls = [
+            f"{host}/uk/individual/en/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"https://www.blackrock.com/uk/individual/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"https://www.blackrock.com/lu/individual/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"https://www.blackrock.com/de/privatanleger/produkte/{prod_id}/{slug}/latest-holdings.csv",
+            f"https://www.blackrock.com/at/individual/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"{host}/ch/individual/en/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"{host}/de/individual/de/products/{prod_id}/{slug}/latest-holdings.csv",
+            f"{host}/uk/individual/en/products/{prod_id}/x/latest-holdings.csv",
+        ]
+        for u in urls:
+            txt = _try(u)
+            if txt:
+                return txt
 
         # 2) slug may have changed again: read the real link from the product page
         #    (fresh session; the page advertises it in its JSON-LD metadata)
