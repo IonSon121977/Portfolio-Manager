@@ -566,9 +566,9 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
 
     # ── iShares product ID map ────────────────────────────────────────────────
     ISHARES_PRODUCTS = {
-        "EUNK.DE": ("251861", "ishares-core-msci-europe-ucits-etf",                    "EUNK"),
-        "IS3N.DE": ("264659", "ishares-msci-emerging-markets-imi-ucits-etf",           "IS3N"),
-        "QDVE.DE": ("280510", "ishares-sp-500-information-technology-sector-ucits-etf","QDVE"),
+        "EUNK.DE": ("251861", "ishares-core-msci-europe-ucits-etf-eur-acc",           "EUNK"),
+        "IS3N.DE": ("264659", "ishares-core-msci-em-imi-ucits-etf",                   "IS3N"),
+        "QDVE.DE": ("280510", "ishares-s-p-500-information-technology-sector-ucits-etf","QDVE"),
         "SEMI.AS": ("319084", "ishares-msci-global-semiconductors-ucits-etf",          "SEMI"),
         "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf",                          "SXRV"),
     }
@@ -599,131 +599,81 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
         return str(val).strip()
 
     # ── iShares downloader ───────────────────────────────────────────────────
-    # iShares sits behind bot protection that fingerprints the TLS handshake, so
-    # plain urllib often gets an HTML page. If `curl_cffi` is installed
-    # (pip install curl_cffi) we impersonate Chrome, otherwise we use urllib.
+    # iShares relaunched its site (Astro). The old  .../<ts>.ajax?fileType=csv  download
+    # is gone (it now returns the HTML product page). Holdings are published at
+    #     /uk/individual/en/products/<id>/<slug>/latest-holdings.csv
+    # IMPORTANT: that URL answers "HTTP 400 Unknown site: uk" when the request carries
+    # the cookies / Referer / XHR headers of an earlier product-page visit, so every
+    # attempt below uses a FRESH, cookie-less session with minimal headers.
     def _fetch_ishares_csv(prod_id, slug, file_ticker, fallback_url) -> str:
-        import re, html as _html, http.cookiejar
+        import re
 
-        UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
-        page_hdrs = {
-            "User-Agent": UA,
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-GB,en;q=0.9",
-            "Upgrade-Insecure-Requests": "1",
-        }
-
-        try:
-            from curl_cffi import requests as _cr
-            _sess = _cr.Session(impersonate="chrome")
-            def _get(u, extra=None):
-                h = dict(page_hdrs); h.update(extra or {})
-                r = _sess.get(u, headers=h, timeout=30, allow_redirects=True)
-                return r.status_code, r.headers.get("content-type", ""), str(r.url), \
-                       r.content.decode("utf-8-sig", errors="replace")
-            client = "curl_cffi"
-        except ImportError:
-            _op = urllib.request.build_opener(
-                urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-            def _get(u, extra=None):
-                h = dict(page_hdrs); h.update(extra or {})
-                with _op.open(urllib.request.Request(u, headers=h), timeout=30) as r:
-                    return r.status, r.headers.get("Content-Type", ""), r.geturl(), \
-                           r.read().decode("utf-8-sig", errors="replace")
-            client = "urllib"
+        host = "https://www.ishares.com"
+        base = f"{host}/uk/individual/en/products/{prod_id}"
 
         def _looks_like_csv(t: str) -> bool:
-            return not t.lstrip()[:1] == "<" and "," in t[:2000]
+            head = t.lstrip()[:2000]
+            return bool(head) and head[0] != "<" and "," in head
 
-        def _debug(tag, status, ctype, final, txt, requested=""):
-            snippet = re.sub(r"\s+", " ", txt[:300])
-            redirected = " (REDIRECTED)" if requested and final.split("?")[0] != requested.split("?")[0] else ""
-            log.warning(f"    [{file_ticker}/{client}] {tag}: HTTP {status} {ctype}\n"
-                        f"        requested: {requested}\n"
-                        f"        final:     {final}{redirected}\n"
-                        f"        body:      {snippet!r}")
+        def _get(u, headers=None):
+            """Fresh session per call -> no cookies carried between requests."""
+            h = {"Accept": "*/*"}
+            h.update(headers or {})
+            try:
+                from curl_cffi import requests as _cr
+                r = _cr.get(u, impersonate="chrome", headers=h, timeout=25,
+                            allow_redirects=True)
+                return (r.status_code, r.headers.get("content-type", ""),
+                        r.content.decode("utf-8-sig", errors="replace"), "curl_cffi")
+            except ImportError:
+                req = urllib.request.Request(
+                    u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                              "AppleWebKit/537.36 (KHTML, like Gecko) "
+                                              "Chrome/124.0.0.0 Safari/537.36", **h})
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    return (r.status, r.headers.get("Content-Type", ""),
+                            r.read().decode("utf-8-sig", errors="replace"), "urllib")
 
-        product_url = (f"https://www.ishares.com/uk/individual/en/products/"
-                       f"{prod_id}/{slug}?switchLocale=y&siteEntryPassthrough=true")
+        tried, last = set(), "no candidates"
 
-        candidates = []
-        page = ""
+        def _try(u):
+            nonlocal last
+            if u in tried:
+                return None
+            tried.add(u)
+            try:
+                st, ct, txt, client = _get(u)
+            except Exception as e:
+                last = f"{u}: {e}"
+                log.warning(f"    [{file_ticker}] request error: {last}")
+                return None
+            if st == 200 and _looks_like_csv(txt):
+                log.info(f"    [{file_ticker}/{client}] CSV OK: {u}")
+                return txt
+            snippet = re.sub(r"\s+", " ", txt[:120])
+            last = f"HTTP {st} {ct.split(';')[0]} {snippet!r}"
+            log.warning(f"    [{file_ticker}/{client}] {u} -> {last}")
+            return None
+
+        # 1) direct URL with the known slug (no product-page visit needed)
+        txt = _try(f"{base}/{slug}/latest-holdings.csv")
+        if txt:
+            return txt
+
+        # 2) slug may have changed again: read the real link from the product page
+        #    (fresh session; the page advertises it in its JSON-LD metadata)
         try:
-            st, ct, fin, page = _get(product_url)
-            if st != 200:
-                _debug("productpage", st, ct, fin, page, product_url)
-        except Exception as e:
-            log.warning(f"    [{file_ticker}/{client}] product page failed: {e}")
-
-        # Normalise escapes so links inside inline JSON / JS are visible too
-        page_n = (page.replace("\\/", "/").replace("\\u0026", "&")
-                      .replace("&amp;", "&"))
-        host = "https://www.ishares.com"
-        csv_tail = f"?fileType=csv&fileName={file_ticker}_holdings&dataType=fund"
-
-        # 0) NEW iShares site: hidden link  .../<id>/<slug>/latest-holdings.csv
-        new_links = []
-        for m in re.finditer(r"""(?:https?://www\.ishares\.com)?(/[^\s"'<>\\]*?/latest-holdings\.csv)""", page_n):
-            path = m.group(1)
-            if f"/{prod_id}/" in path:
-                new_links.append(host + path)
-        new_links = list(dict.fromkeys(new_links))
-        if new_links:
-            log.info(f"    [{file_ticker}/{client}] latest-holdings.csv link(s): {new_links[:3]}")
-        candidates.extend(new_links[:3])
-        candidates.append(f"{host}/uk/individual/en/products/{prod_id}/{slug}/latest-holdings.csv")
-
-        # a) EVERY *.ajax reference found anywhere in the page
-        found = []
-        for m in re.finditer(r"""(?:https?://www\.ishares\.com)?(/[^\s"'<>\\]*?\.ajax)([^\s"'<>\\]*)""", page_n):
-            path, query = m.group(1), m.group(2)
-            if f"/{prod_id}/" not in path:
-                continue
-            found.append(path + query)
-        found = list(dict.fromkeys(found))
-        if found:
-            log.info(f"    [{file_ticker}/{client}] .ajax links on page: {found[:8]}")
-        elif not new_links:
-            # show where the page talks about downloads so we can see the new format
-            hints = []
-            for kw in ("fileType", "holdings.csv", "_holdings", "Download"):
-                for m in list(re.finditer(kw, page_n))[:2]:
-                    hints.append(re.sub(r"\s+", " ", page_n[max(0, m.start()-80): m.end()+120]))
-            log.warning(f"    [{file_ticker}/{client}] no .ajax links on page "
-                        f"({len(page)} chars). Download hints: {hints[:6]}")
-
-        for link in found[:6]:
-            path = link.split("?")[0]
-            if "fileType=csv" in link:
-                candidates.append(host + link)
-            candidates.append(host + path + csv_tail)
-
-        # b) the hardcoded URL as last resort
-        candidates.append(fallback_url + "&siteEntryPassthrough=true")
-        candidates.append(fallback_url)
-        candidates = list(dict.fromkeys(candidates))
-
-        last = "no candidates"
-        for n, u in enumerate(candidates):
-            # second pass sends the request like the site's own XHR would
-            for xhr in (False, True):
-                hdrs = {"Accept": "text/csv,application/csv,*/*;q=0.8", "Referer": product_url}
-                if xhr:
-                    hdrs.update({"X-Requested-With": "XMLHttpRequest", "Accept": "*/*"})
-                try:
-                    st, ct, fin, txt = _get(u, hdrs)
-                    if st == 200 and _looks_like_csv(txt):
-                        log.info(f"    [{file_ticker}/{client}] CSV OK via candidate {n} (xhr={xhr})")
+            st, ct, page, _ = _get(f"{base}/{slug}")
+            page = page.replace("\\/", "/").replace("&amp;", "&")
+            for m in re.finditer(r"https?://www\.ishares\.com(/[^\s\"'<>\\]*?/latest-holdings\.csv)", page):
+                if f"/{prod_id}/" in m.group(1):
+                    txt = _try(host + m.group(1))
+                    if txt:
                         return txt
-                    if xhr:
-                        _debug(f"csv{n}", st, ct, fin, txt, u)
-                    last = f"HTTP {st}, not CSV"
-                except Exception as e:
-                    last = str(e)
-                    log.warning(f"    [{file_ticker}/{client}] candidate {n} error: {e}")
-        raise ValueError(f"iShares did not return CSV ({last}; client={client}; "
-                         f"see log above)")
+        except Exception as e:
+            log.warning(f"    [{file_ticker}] product page lookup failed: {e}")
+
+        raise ValueError(f"iShares did not return CSV ({last})")
 
     # ── Source 1: iShares CSV (EUNK, IS3N, QDVE, SEMI) ───────────────────────
     if ticker in ISHARES_PRODUCTS:
