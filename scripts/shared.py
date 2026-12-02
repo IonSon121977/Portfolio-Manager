@@ -3,7 +3,7 @@ shared.py -- All data via yfinance (free, no API key needed)
 Supports all exchanges: US, XETRA (.DE), Euronext (.PA), LSE (.L), AMS (.AS), STO (.ST)
 """
 
-import os, json, smtplib, logging
+import os, json, re, smtplib, logging
 from datetime import datetime, date, timedelta
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -567,6 +567,89 @@ ISHARES_PRODUCTS = {
     "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf",                          "SXRV"),
 }
 
+
+_SS_NS = "urn:schemas-microsoft-com:office:spreadsheet"
+
+
+def _num_str(v: str, typ: str = "") -> str:
+    """Normalise numbers to dot-decimal strings (iShares DE exports may use 1.234,56)."""
+    v = (v or "").strip()
+    if typ.lower() == "number":
+        return v
+    if re.fullmatch(r"-?\d{1,3}(\.\d{3})+,\d+", v):      # 1.234,56
+        return v.replace(".", "").replace(",", ".")
+    if re.fullmatch(r"-?\d+,\d+", v):                       # 4,44
+        return v.replace(",", ".")
+    return v
+
+
+def _spreadsheetml_to_csv(xml_text: str):
+    """
+    Convert an Excel-2003 XML workbook (what iShares' get-fund-document endpoint returns,
+    Content-Type application/vnd.ms-excel) into CSV text of the sheet that holds the
+    holdings table. Returns None if this is not such a workbook.
+    """
+    import csv as _csv
+    import io as _io
+    import xml.etree.ElementTree as ET
+
+    head = xml_text.lstrip()[:600]
+    if not head.startswith("<?xml") or _SS_NS not in xml_text[:3000]:
+        return None
+    try:
+        root = ET.fromstring(xml_text.lstrip().encode("utf-8"))
+    except ET.ParseError as e:
+        log.warning(f"    SpreadsheetML parse error: {e}")
+        return None
+
+    def tag(el):
+        return el.tag.rsplit("}", 1)[-1]
+
+    sheets = []
+    for ws in root.iter():
+        if tag(ws) != "Worksheet":
+            continue
+        name = ws.get(f"{{{_SS_NS}}}Name", "?")
+        rows = []
+        for row in ws.iter():
+            if tag(row) != "Row":
+                continue
+            cells = []
+            for cell in row:
+                if tag(cell) != "Cell":
+                    continue
+                idx = cell.get(f"{{{_SS_NS}}}Index")
+                if idx:                                   # skipped (empty) cells
+                    while len(cells) < int(idx) - 1:
+                        cells.append("")
+                text, typ = "", ""
+                for d in cell:
+                    if tag(d) == "Data":
+                        text = "".join(d.itertext())
+                        typ = d.get(f"{{{_SS_NS}}}Type", "")
+                cells.append(_num_str(text, typ))
+            rows.append(cells)
+        sheets.append((name, rows))
+
+    def is_holdings(rows):
+        for r in rows[:40]:
+            low = [c.strip().lower() for c in r]
+            if any("ticker" in c for c in low) and any(c.startswith(("weight", "gewicht")) for c in low):
+                return True
+        return False
+
+    log.info("    workbook sheets: " + ", ".join(f"{n!r}({len(r)} rows)" for n, r in sheets))
+    pick = next((rows for _, rows in sheets if is_holdings(rows)), None)
+    if pick is None:
+        for n, rows in sheets:
+            for r in rows[:6]:
+                log.info(f"      sheet {n!r} row: {r[:8]}")
+        return None
+    buf = _io.StringIO()
+    _csv.writer(buf).writerows(pick)
+    return buf.getvalue()
+
+
 ETF_CACHE_F = DATA_DIR / "etf_holdings_cache.json"
 
 
@@ -669,6 +752,11 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True
             if st == 200 and _looks_like_csv(txt):
                 log.info(f"    [{file_ticker}/{client}] CSV OK: {u}")
                 return txt
+            if st == 200 and txt.lstrip().startswith("<?xml"):
+                conv = _spreadsheetml_to_csv(txt)
+                if conv:
+                    log.info(f"    [{file_ticker}/{client}] Excel(XML) OK: {u[:90]}")
+                    return conv
             if st == 200:
                 html_seen[u] = txt
             snippet = re.sub(r"\s+", " ", txt[:120])
@@ -683,6 +771,16 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True
         #    A failed attempt returns in ~1 s. The slug is ignored by the server.
         #    Confirmed dead from the runner (not tried again): blackrock.com/{uk,lu,at},
         #    ishares.com/{ch/individual, de/individual}.
+        # 0) The real "Herunterladen" endpoint behind the product page (verified in the
+        #    runner log: HTTP 200, application/vnd.ms-excel). portfolioId == product id.
+        api = ("https://www.blackrock.com/varnish-api/uk-retail01-product-data/product-data/"
+               "api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES"
+               f"&targetSite=de-ishares-v2&locale=de_DE&portfolioId={prod_id}"
+               "&component=fundDownloadV2&userType=individual")
+        txt = _try(api)
+        if txt:
+            return txt
+
         # 1) Read the REAL product page the user browses
         #    (https://www.ishares.com/de/privatanleger/de/produkte/<id>/) and use the
         #    link behind its "Download latest fund holdings CSV data" button.
@@ -745,15 +843,15 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True
             hdr_idx = None
             for i, row in enumerate(rows):
                 cells = [c.strip().lower() for c in row]
-                if "ticker" in cells and any(c.startswith("weight") for c in cells):
+                if any("ticker" in c for c in cells) and any(c.startswith(("weight", "gewicht")) for c in cells):
                     hdr_idx = i
                     break
             if hdr_idx is None:
                 # looser fallback: any row with a weight column plus name/ticker
                 for i, row in enumerate(rows):
                     cells = [c.strip().lower() for c in row]
-                    if any(c.startswith("weight") for c in cells) and \
-                       any(c in ("name", "ticker") for c in cells):
+                    if any(c.startswith(("weight", "gewicht")) for c in cells) and \
+                       any(c in ("name", "ticker") or "ticker" in c for c in cells):
                         hdr_idx = i
                         break
             if hdr_idx is None:
@@ -771,7 +869,7 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True
 
             ticker_col = _col("ticker")
             name_col   = _col("name")
-            weight_col = _col("weight")
+            weight_col = _col("weight", "gewicht")
 
             if weight_col is None:
                 raise ValueError(f"No weight column in iShares CSV. Headers: {headers}")
@@ -786,10 +884,11 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True
                 wt = _safe_weight(row[weight_col])
                 if not tk or tk in ("-", "—", "") and not nm:
                     continue
-                asset_col = _col("asset class")
+                asset_col = _col("asset class", "anlageklasse")
                 if asset_col is not None and len(row) > asset_col:
                     ac = row[asset_col].strip().lower()
-                    if ac in ("cash", "money market", "futures", "options", "fx"):
+                    if any(k in ac for k in ("cash", "barmittel", "money market", "geldmarkt",
+                                             "future", "option", "fx", "devisen", "derivat")):
                         continue
                 results.append({
                     "ticker":     tk[:20],
