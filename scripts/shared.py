@@ -558,23 +558,38 @@ def get_morningstar_data(ticker: str, isin: str) -> dict:
         return {}
 
 
-_ISHARES_GOOD: dict = {}   # remembers which country-site URL pattern worked
+# iShares product ID map (module level so scripts/refresh_etf_holdings.py can use it)
+ISHARES_PRODUCTS = {
+    "EUNK.DE": ("251861", "ishares-core-msci-europe-ucits-etf-eur-acc",           "EUNK"),
+    "IS3N.DE": ("264659", "ishares-core-msci-em-imi-ucits-etf",                   "IS3N"),
+    "QDVE.DE": ("280510", "ishares-s-p-500-information-technology-sector-ucits-etf","QDVE"),
+    "SEMI.AS": ("319084", "ishares-msci-global-semiconductors-ucits-etf",          "SEMI"),
+    "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf",                          "SXRV"),
+}
+
+ETF_CACHE_F = DATA_DIR / "etf_holdings_cache.json"
 
 
-def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
+def _etf_cache_load() -> dict:
+    return load_json(ETF_CACHE_F, {})
+
+
+def _etf_cache_store(ticker: str, holdings: list) -> None:
+    """Remember the last full holdings list that was downloaded successfully."""
+    try:
+        cache = _etf_cache_load()
+        cache[ticker] = {"as_of": date.today().isoformat(), "holdings": holdings}
+        save_json(ETF_CACHE_F, cache)
+    except Exception as e:
+        log.warning(f"    could not write ETF holdings cache: {e}")
+
+
+def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True) -> list:
     import math
     import io
     import csv
     import urllib.request
 
-    # ── iShares product ID map ────────────────────────────────────────────────
-    ISHARES_PRODUCTS = {
-        "EUNK.DE": ("251861", "ishares-core-msci-europe-ucits-etf-eur-acc",           "EUNK"),
-        "IS3N.DE": ("264659", "ishares-core-msci-em-imi-ucits-etf",                   "IS3N"),
-        "QDVE.DE": ("280510", "ishares-s-p-500-information-technology-sector-ucits-etf","QDVE"),
-        "SEMI.AS": ("319084", "ishares-msci-global-semiconductors-ucits-etf",          "SEMI"),
-        "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf",                          "SXRV"),
-    }
     ISHARES_AJAX = "1506575576011"
 
     # ── SSGA/SPDR xlsx map ────────────────────────────────────────────────────
@@ -668,63 +683,39 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
         #    A failed attempt returns in ~1 s. The slug is ignored by the server.
         #    Confirmed dead from the runner (not tried again): blackrock.com/{uk,lu,at},
         #    ishares.com/{ch/individual, de/individual}.
-        # (de/at/ch/nl/fr/it/es country paths all answer 404 "File not found" from the
-        #  runner, blackrock.com/{uk,lu,at,de} 400/404 - so only these two remain)
-        templates = [
-            "https://www.ishares.com/uk/individual/en/products/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/lu/individual/en/products/{id}/{slug}/latest-holdings.csv",
-        ]
-        # try the pattern that worked for the previous ETF first
-        good = _ISHARES_GOOD.get("tpl")
-        if good in templates:
-            templates.remove(good)
-            templates.insert(0, good)
-        for tpl in templates:
-            txt = _try(tpl.format(id=prod_id, slug=slug))
-            if txt:
-                _ISHARES_GOOD["tpl"] = tpl
-                return txt
-
-        # 1b) A 200 + HTML answer is iShares' "choose investor type" page: the CSV is only
-        #     served after that step has set its cookie. Accept it the way the page's own
-        #     "Continue" button does (?switchLocale=y&siteEntryPassthrough=true) inside ONE
-        #     cookie-keeping session, then request the CSV again.
+        # 1) Read the REAL product page the user browses
+        #    (https://www.ishares.com/de/privatanleger/de/produkte/<id>/) and use the
+        #    link behind its "Download latest fund holdings CSV data" button.
+        #    All download-looking links are logged so a failure shows what the page offers.
         from urllib.parse import urljoin
-        for u, page in list(html_seen.items()):
-            title = (re.search(r"<title>(.*?)</title>", page, re.S | re.I) or [None, "?"])[1]
-            title = re.sub(r"\s+", " ", title)[:80]
-            norm = page.replace("\\/", "/").replace("&amp;", "&")
-            found = re.findall(r"""["'(]((?:https?://[^"'\s<>()]+)?/[^"'\s<>()]*latest-holdings\.csv[^"'\s<>()]*)""", norm)
-            log.info(f"    [{file_ticker}] 200-HTML page title={title!r} "
-                     f"site-entry={'siteEntry' in page} csv-links={found[:3]}")
-            cands = [urljoin(u, f) for f in found] + [u]
-            for cu in dict.fromkeys(cands):
-                sep = "&" if "?" in cu else "?"
-                entry = cu + sep + "switchLocale=y&siteEntryPassthrough=true"
-                try:
-                    try:
-                        from curl_cffi import requests as _cr
-                        sess = _cr.Session(impersonate="chrome")
-                        r1 = sess.get(entry, timeout=25, allow_redirects=True)
-                        r2 = sess.get(cu, timeout=25, allow_redirects=True)
-                        bodies = [r1.content.decode("utf-8-sig", "replace"),
-                                  r2.content.decode("utf-8-sig", "replace")]
-                    except ImportError:
-                        import http.cookiejar
-                        op = urllib.request.build_opener(
-                            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-                        op.addheaders = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                                                        "AppleWebKit/537.36 Chrome/124.0 Safari/537.36")]
-                        bodies = [op.open(entry, timeout=25).read().decode("utf-8-sig", "replace"),
-                                  op.open(cu, timeout=25).read().decode("utf-8-sig", "replace")]
-                    for body in bodies:
-                        if _looks_like_csv(body):
-                            log.info(f"    [{file_ticker}] CSV OK after site-entry: {cu}")
-                            _ISHARES_GOOD["tpl"] = templates[1]
-                            return body
-                    log.warning(f"    [{file_ticker}] site-entry retry gave no CSV for {cu}")
-                except Exception as e:
-                    log.warning(f"    [{file_ticker}] site-entry retry error {cu}: {e}")
+        page_url = f"{host}/de/privatanleger/de/produkte/{prod_id}/"
+        try:
+            st, ct, page, _client = _get(page_url)
+            if st != 200:
+                log.warning(f"    [{file_ticker}] product page {page_url} -> HTTP {st}")
+            else:
+                norm = page.replace("\\/", "/").replace("\\u0026", "&").replace("&amp;", "&")
+                raw_links = re.findall(
+                    r"""(?:href|src|data-[\w-]+|url|contentUrl|downloadUrl)["']?\s*[=:]\s*["']([^"'\s<>]+)""", norm, re.I)
+                dl = [urljoin(page_url, l) for l in raw_links
+                      if re.search(r"holding|\.csv|\.ajax|download", l, re.I)
+                      and not re.search(r"\.(pdf|png|jpe?g|svg|css|js)(\?|$)", l, re.I)]
+                dl = list(dict.fromkeys(dl))
+                log.info(f"    [{file_ticker}] product page OK ({len(page)//1024} KB); "
+                         f"{len(dl)} download-like link(s): {dl[:8]}")
+                dl.sort(key=lambda u: (0 if "csv" in u.lower() and "holding" in u.lower() else 1))
+                for u in dl[:6]:
+                    txt = _try(u)
+                    if txt:
+                        return txt
+        except Exception as e:
+            log.warning(f"    [{file_ticker}] product page lookup failed: {e}")
+
+        # 1b) direct URL scheme from the page's JSON-LD metadata (blocked on GitHub's IPs
+        #     with "Unknown site: uk", but works from normal connections)
+        txt = _try(f"{base}/{slug}/latest-holdings.csv")
+        if txt:
+            return txt
 
         # 2) slug may have changed again: read the real link from the product page
         #    (fresh session; the page advertises it in its JSON-LD metadata)
@@ -810,11 +801,21 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
 
             if results:
                 log.info(f"    iShares CSV: {len(results)} holdings for {ticker}")
+                _etf_cache_store(ticker, results)
                 return results
             log.warning(f"    iShares CSV returned 0 usable rows for {ticker}")
 
         except Exception as e:
-            log.warning(f"    iShares CSV failed for {ticker}: {e} — falling back to yfinance")
+            log.warning(f"    iShares CSV failed for {ticker}: {e}")
+
+        # Download blocked/failed -> prefer the last full list over yfinance's top 10
+        if use_cache:
+            cached = _etf_cache_load().get(ticker)
+            if cached and cached.get("holdings"):
+                log.info(f"    using cached iShares holdings for {ticker} "
+                         f"({len(cached['holdings'])} positions, as of {cached.get('as_of')})")
+                return cached["holdings"][:max_holdings]
+        log.warning(f"    no cached holdings for {ticker} — falling back to yfinance")
 
     # ── Source 2: SSGA xlsx (SPYY.DE) ────────────────────────────────────────
     if ticker in SSGA_PRODUCTS:
