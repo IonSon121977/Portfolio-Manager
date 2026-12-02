@@ -638,6 +638,7 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
                             r.read().decode("utf-8-sig", errors="replace"), "urllib")
 
         tried, last = set(), "no candidates"
+        html_seen = {}
 
         def _try(u):
             nonlocal last
@@ -653,6 +654,8 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
             if st == 200 and _looks_like_csv(txt):
                 log.info(f"    [{file_ticker}/{client}] CSV OK: {u}")
                 return txt
+            if st == 200:
+                html_seen[u] = txt
             snippet = re.sub(r"\s+", " ", txt[:120])
             last = f"HTTP {st} {ct.split(';')[0]} {snippet!r}"
             log.warning(f"    [{file_ticker}/{client}] {u} -> {last}")
@@ -665,18 +668,11 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
         #    A failed attempt returns in ~1 s. The slug is ignored by the server.
         #    Confirmed dead from the runner (not tried again): blackrock.com/{uk,lu,at},
         #    ishares.com/{ch/individual, de/individual}.
+        # (de/at/ch/nl/fr/it/es country paths all answer 404 "File not found" from the
+        #  runner, blackrock.com/{uk,lu,at,de} 400/404 - so only these two remain)
         templates = [
             "https://www.ishares.com/uk/individual/en/products/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/de/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
-            "https://www.blackrock.com/de/privatanleger/document/produkte/{id}/{slug}/latest-holdings.csv?switchLocale=y&siteEntryPassthrough=true",
-            "https://www.ishares.com/at/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/ch/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/nl/particuliere-beleggers/nl/producten/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/fr/particuliers/fr/produits/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/it/investitori-privati/it/prodotti/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/es/inversores-particulares/es/productos/{id}/{slug}/latest-holdings.csv",
             "https://www.ishares.com/lu/individual/en/products/{id}/{slug}/latest-holdings.csv",
-            "https://www.ishares.com/uk/individual/en/products/{id}/x/latest-holdings.csv",
         ]
         # try the pattern that worked for the previous ETF first
         good = _ISHARES_GOOD.get("tpl")
@@ -688,6 +684,47 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
             if txt:
                 _ISHARES_GOOD["tpl"] = tpl
                 return txt
+
+        # 1b) A 200 + HTML answer is iShares' "choose investor type" page: the CSV is only
+        #     served after that step has set its cookie. Accept it the way the page's own
+        #     "Continue" button does (?switchLocale=y&siteEntryPassthrough=true) inside ONE
+        #     cookie-keeping session, then request the CSV again.
+        from urllib.parse import urljoin
+        for u, page in list(html_seen.items()):
+            title = (re.search(r"<title>(.*?)</title>", page, re.S | re.I) or [None, "?"])[1]
+            title = re.sub(r"\s+", " ", title)[:80]
+            norm = page.replace("\\/", "/").replace("&amp;", "&")
+            found = re.findall(r"""["'(]((?:https?://[^"'\s<>()]+)?/[^"'\s<>()]*latest-holdings\.csv[^"'\s<>()]*)""", norm)
+            log.info(f"    [{file_ticker}] 200-HTML page title={title!r} "
+                     f"site-entry={'siteEntry' in page} csv-links={found[:3]}")
+            cands = [urljoin(u, f) for f in found] + [u]
+            for cu in dict.fromkeys(cands):
+                sep = "&" if "?" in cu else "?"
+                entry = cu + sep + "switchLocale=y&siteEntryPassthrough=true"
+                try:
+                    try:
+                        from curl_cffi import requests as _cr
+                        sess = _cr.Session(impersonate="chrome")
+                        r1 = sess.get(entry, timeout=25, allow_redirects=True)
+                        r2 = sess.get(cu, timeout=25, allow_redirects=True)
+                        bodies = [r1.content.decode("utf-8-sig", "replace"),
+                                  r2.content.decode("utf-8-sig", "replace")]
+                    except ImportError:
+                        import http.cookiejar
+                        op = urllib.request.build_opener(
+                            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+                        op.addheaders = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                                        "AppleWebKit/537.36 Chrome/124.0 Safari/537.36")]
+                        bodies = [op.open(entry, timeout=25).read().decode("utf-8-sig", "replace"),
+                                  op.open(cu, timeout=25).read().decode("utf-8-sig", "replace")]
+                    for body in bodies:
+                        if _looks_like_csv(body):
+                            log.info(f"    [{file_ticker}] CSV OK after site-entry: {cu}")
+                            _ISHARES_GOOD["tpl"] = templates[1]
+                            return body
+                    log.warning(f"    [{file_ticker}] site-entry retry gave no CSV for {cu}")
+                except Exception as e:
+                    log.warning(f"    [{file_ticker}] site-entry retry error {cu}: {e}")
 
         # 2) slug may have changed again: read the real link from the product page
         #    (fresh session; the page advertises it in its JSON-LD metadata)
