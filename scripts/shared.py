@@ -558,6 +558,9 @@ def get_morningstar_data(ticker: str, isin: str) -> dict:
         return {}
 
 
+_ISHARES_GOOD: dict = {}   # remembers which country-site URL pattern worked
+
+
 def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
     import math
     import io
@@ -655,23 +658,35 @@ def get_etf_holdings(ticker: str, max_holdings: int = 25) -> list:
             log.warning(f"    [{file_ticker}/{client}] {u} -> {last}")
             return None
 
-        # 1) direct URL. The same CSV is published on several hosts / site codes, and
-        #    the origin rejects some of them per client network ("Unknown site: uk" from
-        #    GitHub's runners), so walk through all of them. A failed attempt returns in
-        #    ~1 s, so this is cheap. The slug is ignored by the server.
-        urls = [
-            f"{host}/uk/individual/en/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"https://www.blackrock.com/uk/individual/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"https://www.blackrock.com/lu/individual/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"https://www.blackrock.com/de/privatanleger/produkte/{prod_id}/{slug}/latest-holdings.csv",
-            f"https://www.blackrock.com/at/individual/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"{host}/ch/individual/en/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"{host}/de/individual/de/products/{prod_id}/{slug}/latest-holdings.csv",
-            f"{host}/uk/individual/en/products/{prod_id}/x/latest-holdings.csv",
+        # 1) direct URL. The same CSV is published under every country site, and the
+        #    origin rejects some of them per client network ("Unknown site: uk" from
+        #    GitHub's runners). Each country site uses its OWN path words, e.g.
+        #    /de/privatanleger/de/produkte/<id>/..., so walk through them.
+        #    A failed attempt returns in ~1 s. The slug is ignored by the server.
+        #    Confirmed dead from the runner (not tried again): blackrock.com/{uk,lu,at},
+        #    ishares.com/{ch/individual, de/individual}.
+        templates = [
+            "https://www.ishares.com/uk/individual/en/products/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/de/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
+            "https://www.blackrock.com/de/privatanleger/document/produkte/{id}/{slug}/latest-holdings.csv?switchLocale=y&siteEntryPassthrough=true",
+            "https://www.ishares.com/at/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/ch/privatanleger/de/produkte/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/nl/particuliere-beleggers/nl/producten/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/fr/particuliers/fr/produits/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/it/investitori-privati/it/prodotti/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/es/inversores-particulares/es/productos/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/lu/individual/en/products/{id}/{slug}/latest-holdings.csv",
+            "https://www.ishares.com/uk/individual/en/products/{id}/x/latest-holdings.csv",
         ]
-        for u in urls:
-            txt = _try(u)
+        # try the pattern that worked for the previous ETF first
+        good = _ISHARES_GOOD.get("tpl")
+        if good in templates:
+            templates.remove(good)
+            templates.insert(0, good)
+        for tpl in templates:
+            txt = _try(tpl.format(id=prod_id, slug=slug))
             if txt:
+                _ISHARES_GOOD["tpl"] = tpl
                 return txt
 
         # 2) slug may have changed again: read the real link from the product page
