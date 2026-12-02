@@ -5,31 +5,31 @@
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 19.3,
+        "value": 19.21,
         "score": 60,
         "contribution": 2.0,
         "interpretation": "Calm"
       },
       "eurusd": {
-        "value": 1.0865,
-        "chg_pct": 0.03,
+        "value": 1.0857,
+        "chg_pct": -0.04,
         "score": 50,
         "contribution": 0.0,
         "interpretation": "Neutral"
       },
       "stoxx50": {
-        "value": 6189.3101,
-        "ma50": 6185.4792,
-        "pct_from_ma": 0.06,
+        "value": 6201.9502,
+        "ma50": 6185.732,
+        "pct_from_ma": 0.26,
         "above_ma50": true,
         "score": 55,
         "contribution": 1.2,
         "interpretation": "Uptrend"
       },
       "dax": {
-        "value": 25721.0801,
-        "ma50": 25579.8093,
-        "pct_from_ma": 0.55,
+        "value": 25772.5996,
+        "ma50": 25580.8396,
+        "pct_from_ma": 0.75,
         "above_ma50": true,
         "score": 55,
         "contribution": 0.8,
@@ -46,39 +46,39 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 19.3,
+      "price": 19.21,
       "prev": 19.25,
-      "chg_pct": 0.26,
-      "ma50": 19.7528,
+      "chg_pct": -0.21,
+      "ma50": 19.751,
       "above_ma50": false
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0865,
+      "price": 1.0857,
       "prev": 1.0861,
-      "chg_pct": 0.03,
+      "chg_pct": -0.04,
       "ma50": 1.1153,
       "above_ma50": false
     },
     "stoxx50": {
       "ticker": "^STOXX50E",
       "label": "Euro Stoxx 50",
-      "price": 6189.3101,
+      "price": 6201.9502,
       "prev": 6138.21,
-      "chg_pct": 0.83,
-      "ma50": 6185.4792,
+      "chg_pct": 1.04,
+      "ma50": 6185.732,
       "above_ma50": true
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25721.0801,
+      "price": 25772.5996,
       "prev": 25579.4102,
-      "chg_pct": 0.55,
-      "ma50": 25579.8093,
+      "chg_pct": 0.76,
+      "ma50": 25580.8396,
       "above_ma50": true
     }
   },
-  "updated": "2026-12-02T12:58:49.934458"
+  "updated": "2026-12-02T14:21:43.029631"
 }
