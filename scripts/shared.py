@@ -596,10 +596,21 @@ def _spreadsheetml_to_csv(xml_text: str):
     head = xml_text.lstrip()[:600]
     if not head.startswith("<?xml") or _SS_NS not in xml_text[:3000]:
         return None
+    # iShares' export is not always well-formed: names such as "S&P 500" or "AT&S" can
+    # contain a raw "&", and stray control characters occur. Repair both before parsing.
+    cleaned = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;",
+                     xml_text.lstrip())
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", cleaned)
     try:
-        root = ET.fromstring(xml_text.lstrip().encode("utf-8"))
+        root = ET.fromstring(cleaned.encode("utf-8"))
     except ET.ParseError as e:
         log.warning(f"    SpreadsheetML parse error: {e}")
+        try:
+            ln, col = e.position
+            line = cleaned.splitlines()[ln - 1]
+            log.warning(f"      line {ln}: ...{line[max(0, col - 60):col + 40]!r}")
+        except Exception:
+            pass
         return None
 
     def tag(el):
