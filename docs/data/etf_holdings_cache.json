@@ -5,7 +5,7 @@
       {
         "ticker": "ASML",
         "name": "ASML HOLDING",
-        "weight_pct": 3.84
+        "weight_pct": 3.77
       },
       {
         "ticker": "ROP",
@@ -20,17 +20,17 @@
       {
         "ticker": "SHEL",
         "name": "SHELL",
-        "weight_pct": 2.08
+        "weight_pct": 2.1
       },
       {
         "ticker": "AZN",
         "name": "ASTRAZENECA PLC",
-        "weight_pct": 2.08
+        "weight_pct": 2.1
       },
       {
         "ticker": "NOVN",
         "name": "NOVARTIS AG",
-        "weight_pct": 2.06
+        "weight_pct": 2.09
       },
       {
         "ticker": "NESN",
@@ -45,7 +45,7 @@
       {
         "ticker": "SAP",
         "name": "SAP",
-        "weight_pct": 1.47
+        "weight_pct": 1.45
       },
       {
         "ticker": "ALV",
@@ -55,32 +55,27 @@
       {
         "ticker": "TTE",
         "name": "TOTALENERGIES",
-        "weight_pct": 1.27
+        "weight_pct": 1.28
       },
       {
         "ticker": "SAN",
         "name": "BANCO SANTANDER",
-        "weight_pct": 1.23
+        "weight_pct": 1.22
       },
       {
         "ticker": "IBE",
         "name": "IBERDROLA",
-        "weight_pct": 1.18
+        "weight_pct": 1.17
       },
       {
         "ticker": "RR.",
         "name": "ROLLS-ROYCE HOLDINGS PLC",
-        "weight_pct": 1.09
+        "weight_pct": 1.1
       },
       {
         "ticker": "ULVR",
         "name": "UNILEVER PLC",
-        "weight_pct": 1.04
-      },
-      {
-        "ticker": "UBSG",
-        "name": "UBS GROUP AG",
-        "weight_pct": 1.04
+        "weight_pct": 1.05
       },
       {
         "ticker": "SU",
@@ -88,14 +83,24 @@
         "weight_pct": 1.02
       },
       {
+        "ticker": "UBSG",
+        "name": "UBS GROUP AG",
+        "weight_pct": 1.02
+      },
+      {
         "ticker": "BBVA",
         "name": "BANCO BILBAO VIZCAYA ARGENTARIA",
-        "weight_pct": 1.01
+        "weight_pct": 1.0
+      },
+      {
+        "ticker": "UCG",
+        "name": "UNICREDIT",
+        "weight_pct": 0.98
       },
       {
         "ticker": "NOVO B",
         "name": "NOVO NORDISK CLASS B",
-        "weight_pct": 1.0
+        "weight_pct": 0.98
       },
       {
         "ticker": "AI",
@@ -103,9 +108,9 @@
         "weight_pct": 0.97
       },
       {
-        "ticker": "UCG",
-        "name": "UNICREDIT",
-        "weight_pct": 0.97
+        "ticker": "AIR",
+        "name": "AIRBUS GROUP",
+        "weight_pct": 0.96
       },
       {
         "ticker": "ABBN",
@@ -113,19 +118,14 @@
         "weight_pct": 0.95
       },
       {
-        "ticker": "AIR",
-        "name": "AIRBUS GROUP",
-        "weight_pct": 0.92
-      },
-      {
         "ticker": "BATS",
         "name": "BRITISH AMERICAN TOBACCO",
-        "weight_pct": 0.89
+        "weight_pct": 0.9
       },
       {
         "ticker": "SAN",
         "name": "SANOFI SA",
-        "weight_pct": 0.89
+        "weight_pct": 0.88
       }
     ]
   },
@@ -395,12 +395,7 @@
       {
         "ticker": "2330",
         "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-        "weight_pct": 7.72
-      },
-      {
-        "ticker": "NVDA",
-        "name": "NVIDIA",
-        "weight_pct": 7.62
+        "weight_pct": 7.94
       },
       {
         "ticker": "MU",
@@ -408,99 +403,104 @@
         "weight_pct": 7.62
       },
       {
+        "ticker": "NVDA",
+        "name": "NVIDIA",
+        "weight_pct": 7.5
+      },
+      {
         "ticker": "AVGO",
         "name": "BROADCOM INC",
-        "weight_pct": 7.08
+        "weight_pct": 7.17
       },
       {
         "ticker": "AMD",
         "name": "ADVANCED MICRO DEVICES",
-        "weight_pct": 6.43
+        "weight_pct": 6.45
       },
       {
         "ticker": "000660",
         "name": "SK HYNIX",
-        "weight_pct": 4.88
+        "weight_pct": 5.09
       },
       {
         "ticker": "INTC",
         "name": "INTEL CORPORATION",
-        "weight_pct": 4.38
+        "weight_pct": 4.31
       },
       {
         "ticker": "ASML",
         "name": "ASML HOLDING",
-        "weight_pct": 4.21
+        "weight_pct": 4.25
       },
       {
         "ticker": "AMAT",
         "name": "APPLIED MATERIAL",
-        "weight_pct": 4.15
+        "weight_pct": 4.05
       },
       {
         "ticker": "TXN",
         "name": "TEXAS INSTRUMENT",
-        "weight_pct": 4.08
+        "weight_pct": 4.01
       },
       {
         "ticker": "LRCX",
         "name": "LAM RESEARCH",
-        "weight_pct": 3.93
+        "weight_pct": 3.84
       },
       {
         "ticker": "KLAC",
         "name": "KLA",
-        "weight_pct": 3.02
-      },
-      {
-        "ticker": "2454",
-        "name": "MEDIATEK",
-        "weight_pct": 2.76
+        "weight_pct": 2.96
       },
       {
         "ticker": "QCOM",
         "name": "QUALCOMM",
-        "weight_pct": 2.76
+        "weight_pct": 2.74
+      },
+      {
+        "ticker": "2454",
+        "name": "MEDIATEK",
+        "weight_pct": 2.65
       },
       {
         "ticker": "ADI",
         "name": "ANALOG DEVICES",
-        "weight_pct": 2.71
+        "weight_pct": 2.63
       },
       {
         "ticker": "MRVL",
         "name": "MARVELL TECHNOLOGY",
-        "weight_pct": 1.99
+        "weight_pct": 2.03
       },
       {
         "ticker": "6857",
         "name": "ADVANTEST",
-        "weight_pct": 1.94
+        "weight_pct": 1.96
       },
       {
         "ticker": "8035",
         "name": "TOKYO ELECTRON",
-        "weight_pct": 1.81
+        "weight_pct": 1.87
       },
       {
         "ticker": "285A",
         "name": "KIOXIA HOLDINGS",
-        "weight_pct": 1.03
+        "weight_pct": 1.07
       },
       {
         "ticker": "NXPI",
         "name": "NXP SEMICONDUCTORS NV",
-        "weight_pct": 1.03
-      },
-      {
-        "ticker": "MPWR",
-        "name": "MONOLITHIC POWER SYSTEMS",
-        "weight_pct": 1.01
+        "weight_pct": 1.02
       },
       {
         "ticker": "IFX",
         "name": "INFINEON TECHNOLOGIES AG",
-        "weight_pct": 0.98
+        "weight_pct": 1.0
+      },
+      {
+        "ticker": "MPWR",
+        "name": "MONOLITHIC POWER SYSTEMS",
+        "weight_pct": 0.99
       },
       {
         "ticker": "3711",
@@ -510,12 +510,12 @@
       {
         "ticker": "TER",
         "name": "TERADYNE",
-        "weight_pct": 0.59
+        "weight_pct": 0.58
       },
       {
         "ticker": "MCHP",
         "name": "MICROCHIP TECHNOLOGY INC",
-        "weight_pct": 0.53
+        "weight_pct": 0.51
       }
     ]
   },
