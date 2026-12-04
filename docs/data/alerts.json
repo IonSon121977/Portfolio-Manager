@@ -1,5 +1,29 @@
 [
   {
+    "ts": "2026-12-04 18:20 UTC",
+    "type": "52w_low",
+    "ticker": "ORCL",
+    "message": "ORCL 52W LOW EUR 89.39"
+  },
+  {
+    "ts": "2026-12-04 18:20 UTC",
+    "type": "52w_low",
+    "ticker": "BTC-USD",
+    "message": "BTC-USD 52W LOW EUR 45682.61"
+  },
+  {
+    "ts": "2026-12-04 18:20 UTC",
+    "type": "movement",
+    "ticker": "ORCL",
+    "message": "ORCL DOWN | vs morning: -10.3% | vs last check: -2.1% (morning EUR 99.60, last EUR 91.29, now EUR 89.39)"
+  },
+  {
+    "ts": "2026-12-04 18:20 UTC",
+    "type": "movement",
+    "ticker": "BTC-USD",
+    "message": "BTC-USD DOWN [CROSSED 3%] | vs morning: -4.5% | vs last check: -2.7% (morning EUR 47854.25, last EUR 46957.21, now EUR 45682.61)"
+  },
+  {
     "ts": "2026-12-04 16:24 UTC",
     "type": "movement",
     "ticker": "QDVE.DE",
@@ -2974,29 +2998,5 @@
     "type": "movement",
     "ticker": "BP.L",
     "message": "BP.L DOWN [CROSSED 3%] | vs morning: -3.2% | vs last check: -3.2% (morning EUR 7.42, last EUR 7.42, now EUR 7.18)"
-  },
-  {
-    "ts": "2026-11-02 17:25 UTC",
-    "type": "movement",
-    "ticker": "AMZN",
-    "message": "AMZN UP [CROSSED 3%] | vs morning: +4.5% | vs last check: +4.5% (morning EUR 214.22, last EUR 214.22, now EUR 223.83)"
-  },
-  {
-    "ts": "2026-11-02 17:25 UTC",
-    "type": "movement",
-    "ticker": "ORCL",
-    "message": "ORCL DOWN [CROSSED 3%] | vs morning: -6.0% | vs last check: -6.0% (morning EUR 116.47, last EUR 116.47, now EUR 109.54)"
-  },
-  {
-    "ts": "2026-11-02 17:25 UTC",
-    "type": "movement",
-    "ticker": "AMD",
-    "message": "AMD DOWN [CROSSED 3%] | vs morning: -3.1% | vs last check: -3.1% (morning EUR 449.93, last EUR 449.93, now EUR 435.89)"
-  },
-  {
-    "ts": "2026-11-02 17:25 UTC",
-    "type": "movement",
-    "ticker": "INTC",
-    "message": "INTC DOWN [CROSSED 3%] | vs morning: -4.5% | vs last check: -4.5% (morning EUR 58.61, last EUR 58.61, now EUR 55.99)"
   }
 ]
