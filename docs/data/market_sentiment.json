@@ -5,14 +5,14 @@
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 20.32,
+        "value": 20.9,
         "score": 50,
         "contribution": 0.0,
         "interpretation": "Neutral"
       },
       "eurusd": {
-        "value": 1.0842,
-        "chg_pct": 0.25,
+        "value": 1.0833,
+        "chg_pct": 0.16,
         "score": 50,
         "contribution": 0.0,
         "interpretation": "Neutral"
@@ -46,19 +46,19 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 20.32,
+      "price": 20.9,
       "prev": 18.45,
-      "chg_pct": 10.14,
-      "ma50": 19.8992,
+      "chg_pct": 13.28,
+      "ma50": 19.9108,
       "above_ma50": true
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0842,
+      "price": 1.0833,
       "prev": 1.0815,
-      "chg_pct": 0.25,
-      "ma50": 1.1132,
+      "chg_pct": 0.16,
+      "ma50": 1.1131,
       "above_ma50": false
     },
     "stoxx50": {
@@ -80,5 +80,5 @@
       "above_ma50": true
     }
   },
-  "updated": "2026-12-04T16:55:46.585761"
+  "updated": "2026-12-04T18:55:09.178454"
 }
