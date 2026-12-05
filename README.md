@@ -194,8 +194,7 @@ Issues are written to `docs/data/health.json` and shown as a banner on the dashb
 - **iShares blocks some URLs from GitHub's servers.** The old `…/latest-holdings.csv` links answer `400 Unknown site: uk` there; the Excel download endpoint above works. If a download ever fails, the cached copy is used. To refresh the cache from your own PC: `python scripts/refresh_etf_holdings.py`, then commit `docs/data/etf_holdings_cache.json`.
 - Holdings weights come from the provider's own file and can differ noticeably from yfinance's top-10 numbers (different date and method).
 - **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2026. Add the next year's dates from the ECB and Federal Reserve calendars.
-- **Google News RSS can rate-limit** (`HTTP 429`) when many tickers are fetched in a row; those tickers then get fewer articles.
-- `fundamentals.py` and `saturday_summary.py` also query ETFs for fundamentals / earnings / dividends; Yahoo answers with `404` lines in the log. They are harmless.
+- **Google News RSS can rate-limit** (`HTTP 429`) when many tickers are fetched in a row. The request is retried once after a short wait; if it is still refused, that ticker gets fewer articles.
 - **Summer / winter time:** cron schedules are in UTC and are set for CET. Move every cron line 1 hour earlier in late March (CEST) and back in late October.
 
 ---
@@ -284,7 +283,8 @@ npm run dev
 | GC=F | Gold (futures) | COMEX |
 | SI=F | Silver (futures) | COMEX |
 
-> BTC-USD, GC=F and SI=F get prices and news only — no fundamentals, ratings, consensus or earnings.
+> BTC-USD, GC=F and SI=F get prices and news only — no fundamentals, ratings, consensus, earnings or dividends.
+> ETFs get price, 52W range and (where Yahoo has it) P/E in `fundamentals.py`, but no earnings, dividends or analyst ratings.
 > SNDK is skipped in `fundamentals.py`.
 
 ### ETFs (6)
