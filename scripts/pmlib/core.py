@@ -1,0 +1,85 @@
+import os
+
+
+"""
+core.py -- logging, file paths, config and JSON helpers.
+Everything else in pmlib imports from here; this module imports nothing from pmlib.
+"""
+
+import json
+import logging
+from pathlib import Path
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s  %(levelname)-8s %(message)s",
+    datefmt="%H:%M:%S",
+)
+log = logging.getLogger("portfolio")
+
+# -- PATHS --------------------------------------------------------------------
+ROOT       = Path(__file__).resolve().parent.parent.parent      # repo root
+CONFIG_F   = ROOT / "portfolio_config.json"
+DATA_DIR   = ROOT / "docs" / "data"
+ALERTS_F   = DATA_DIR / "alerts.json"
+SNAPSHOT_F = DATA_DIR / "snapshot.json"
+INTEL_F    = DATA_DIR / "intelligence.json"
+RATINGS_F  = DATA_DIR / "ratings_history.json"
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# -- CONFIG -------------------------------------------------------------------
+DEFAULT_CONFIG = {
+    "portfolio": {"stocks": [], "etfs": []},
+    "alerts": {
+        "movement_threshold_pct": 3.0,
+        "email_enabled": True,
+        "email_from": "",
+        "email_password": "",
+        "email_to": "",
+    },
+    "last_prices": {}
+}
+
+
+def load_config() -> dict:
+    if CONFIG_F.exists():
+        cfg = json.loads(CONFIG_F.read_text())
+        for k, v in DEFAULT_CONFIG.items():
+            cfg.setdefault(k, v)
+            if isinstance(v, dict):
+                for kk, vv in v.items():
+                    cfg[k].setdefault(kk, vv)
+        env_map = {
+            "EMAIL_FROM":     ("alerts", "email_from"),
+            "EMAIL_PASSWORD": ("alerts", "email_password"),
+            "EMAIL_TO":       ("alerts", "email_to"),
+        }
+        for env_var, (section, key) in env_map.items():
+            if os.environ.get(env_var):
+                cfg[section][key] = os.environ[env_var]
+        return cfg
+    cfg = DEFAULT_CONFIG.copy()
+    save_config(cfg)
+    return cfg
+
+
+def save_config(cfg: dict):
+    safe = json.loads(json.dumps(cfg))
+    if os.environ.get("GITHUB_ACTIONS"):
+        safe["alerts"]["email_password"] = ""
+    # preserve morning_prices and last_prices — never wipe them
+    CONFIG_F.write_text(json.dumps(safe, indent=2))
+
+
+def load_json(path: Path, default):
+    if path.exists():
+        try:
+            return json.loads(path.read_text())
+        except Exception:
+            pass
+    return default
+
+
+def save_json(path: Path, data):
+    path.write_text(json.dumps(data, indent=2, default=str))
