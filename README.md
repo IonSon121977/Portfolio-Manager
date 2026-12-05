@@ -1,6 +1,6 @@
 # 📊 Portfolio Intelligence Monitor
 
-A fully automated personal portfolio monitoring system running on GitHub Actions with zero monthly cost. Tracks stocks and ETFs across all major European and US exchanges, sends email alerts, and provides a live dashboard.
+A fully automated personal portfolio monitoring system running on GitHub Actions with zero monthly cost. Tracks stocks, ETFs, crypto and commodities across European and US exchanges, sends email alerts, and provides a live dashboard.
 
 **Dashboard:** https://ionson121977.github.io/Portfolio-Manager/
 
@@ -9,28 +9,33 @@ A fully automated personal portfolio monitoring system running on GitHub Actions
 ## 🏗 Architecture
 
 ```
-GitHub Actions (5 workflows)
-    ↓ fetch data via yfinance + FRED API
+GitHub Actions (scheduled workflows)
+    ↓ fetch data via yfinance, iShares / SSGA files, news RSS feeds, FRED API
     ↓ commit JSON to docs/data/
 GitHub Pages (static dashboard)
     ↓ serves docs/index.html + docs/data/*.json
-Browser (password protected)
-    ↓ renders dashboard from JSON files
+Browser
+    ↓ renders dashboard from JSON files (client-side password screen)
 ```
 
-**No server. No database. No paid APIs (except optional FRED + Anthropic keys). 100% free to host.**
+**No server. No database. No paid APIs (an optional free FRED key adds macro dates). 100% free to host.**
 
 ---
 
 ## ⚡ Workflows
 
+Cron schedules are in UTC; the times below are CET (winter time).
+
 | Workflow | Schedule (CET) | What it does |
 |---|---|---|
-| **Price Digest** | 08:15 Mon–Fri | Morning digest email, snapshot, ETF holdings fetch, movement baseline, earnings alerts |
-| **Movement & Intelligence** | 08:45, 11:00, 13:00, 15:45, 17:00 Mon–Fri | Price movement alerts (±3%), analyst ratings, consensus, news per holding |
-| **Fundamentals Update** | Every 2h 08:00–18:00 Mon–Fri | Fundamentals, QVM scores, earnings surprise, revenue trends, sentiment, macro calendar |
-| **Saturday Summary** | 09:00 Saturday | Weekly report email, top movers, next-week calendar, AI-written brief (Claude API) |
-| **Deploy Pages** | On push to `docs/` | Publishes updated dashboard to GitHub Pages |
+| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning price baseline, morning digest e-mail with news, earnings alerts (next 2 days), Monday week-open snapshot |
+| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the morning baseline, 52W high/low alerts, broker ratings, analyst consensus, news per ticker |
+| **Fundamentals Update** (`fundamentals.yml`) | 07:16, 09:05, 11:04, 14:04, 16:04, 18:04 Mon–Fri | Fundamentals per stock, then `market_sentiment.py` and `macro_calendar.py` |
+| **Saturday Summary** (`saturday_summary.yml`) | 10:02 Saturday | Weekly summary e-mail (week change, top movers, next-week calendar), 4-week earnings + dividend calendar for the dashboard |
+| **Deploy Pages** (`deploy.yml`) | On push to `docs/`, or triggered by the workflows above | Publishes the dashboard to GitHub Pages |
+| **Tests** (`tests.yml`) | On push to `scripts/`, `tests/`, `requirements.txt`; on pull requests | Runs the pytest suite (see [Development & tests](#-development--tests)) |
+
+All workflows can also be started by hand (`workflow_dispatch`). GitHub may start scheduled runs some minutes late.
 
 ---
 
@@ -38,39 +43,56 @@ Browser (password protected)
 
 ```
 .github/workflows/
-  price_digest.yml          # Morning digest + snapshot + ETF holdings + movement alerts
-  movement_check.yml        # Intraday movement + intelligence (ratings + news)
-  fundamentals.yml          # Fundamentals + QVM + sentiment + macro calendar
-  saturday_summary.yml      # Weekly report + AI brief
+  price_digest.yml          # Morning digest + snapshot + ETF holdings + earnings alerts
+  movement_check.yml        # Intraday movement + 52W alerts + intelligence (ratings + news)
+  fundamentals.yml          # Fundamentals + market sentiment + macro calendar
+  saturday_summary.yml      # Weekly summary e-mail + weekly_report.json
   deploy.yml                # GitHub Pages deployment
+  tests.yml                 # pytest on every push / pull request
 
 scripts/
-  shared.py                 # Core library: yfinance, FRED, iShares CSV, SSGA xlsx,
-                            # news (multi-source), ratings, dividends, ETF holdings,
-                            # email, FX conversion, sentiment indicators
-  price_digest.py           # Morning digest + snapshot + movement alerts + 52W alerts
-  intelligence.py           # Analyst ratings + consensus (6-month trend) + news
+  shared.py                 # Thin facade: `from shared import ...` keeps working
+  pmlib/                    # The real library - one small module per concern (see pmlib/README.md)
+    core.py                 #   logging, paths, config + JSON helpers
+    assets.py               #   stock / etf / crypto / commodity / index detection
+    prices.py, freshness.py #   quotes + FX to EUR; detection of stale / dead quotes
+    ratings.py              #   Yahoo broker upgrades/downgrades + monthly consensus
+    ratings_history.py      #   pure merge / de-duplicate / alert logic for rating history
+    etf_*.py                #   ETF holdings: iShares Excel, SSGA xlsx, yfinance, cache, source choice
+    news.py, events.py      #   multi-source headlines; earnings, dividends, splits
+    notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
+    health.py               #   silent-failure detection -> health.json + one e-mail per problem
+    morningstar.py          #   Morningstar ratings via mstarpy (currently not called by any script)
+  price_digest.py           # Snapshot + morning digest (DIGEST_MODE=full) or movement check (DIGEST_MODE=movement)
+  intelligence.py           # Analyst ratings + consensus + news
   fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
-                            # revenue trends, analyst targets, short interest, GBX fix
-  market_sentiment.py       # Composite sentiment: VSTOXX, VIX, EUR/USD, DAX, Stoxx50
-  macro_calendar.py         # ECB/FOMC hardcoded + US CPI/NFP/Eurozone HICP via FRED
-  saturday_summary.py       # Weekly report + AI brief via Anthropic API
+                            # revenue trends, insider transactions, analyst targets, short interest
+  market_sentiment.py       # Composite sentiment: VSTOXX, VIX, EUR/USD, DAX, Euro Stoxx 50
+  macro_calendar.py         # ECB/FOMC dates (hardcoded) + US CPI/NFP/Eurozone HICP via FRED
+  saturday_summary.py       # Weekly summary e-mail + next-week and 4-week calendars
+  refresh_etf_holdings.py   # Optional: refresh the ETF holdings cache from your own PC
 
 docs/
-  index.html                # Single-page dashboard (password protected, vanilla JS)
+  index.html                # Single-page dashboard (vanilla JS)
+  email_preview.html        # Static preview of the e-mail layout
   data/
     snapshot.json           # Latest prices, EUR values, ETF top-25 holdings
-    intelligence.json       # Analyst ratings, consensus, 6-month trend, news
-    fundamentals.json       # Full fundamentals per holding
-    market_sentiment.json   # Composite score + 5 market indicators
-    weekly_report.json      # Next-week calendar + 4-week dividend calendar
+    intelligence.json       # Analyst ratings, consensus, 6-month history, news
+    ratings_history.json    # Stored broker ratings (used for de-duplication and alerts)
+    fundamentals.json       # Fundamentals per stock
+    market_sentiment.json   # Composite score + market indicators
     macro_calendar.json     # ECB/FOMC/CPI/NFP/HICP — rolling 4-week window
+    weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars
     alerts.json             # Alert log (last 500 entries)
-    week_open.json          # Monday open prices for weekly change calculation
-    52w_alerted_today.json  # 52W alert deduplication (resets daily)
+    week_open.json          # Monday snapshot for the weekly change
+    52w_alerted_today.json  # 52W alert de-duplication (resets daily)
+    health.json             # Current data-health issues (shown as dashboard banner)
+    etf_holdings_cache.json # Last full ETF holdings list (fallback if a download fails)
 
-portfolio_config.json       # Holdings config: tickers, shares, ISINs
-requirements.txt            # Python deps — used by all 4 workflows
+webapp/                     # Separate Next.js app (see below) - not built or deployed by any workflow
+tests/                      # pytest suite + a real iShares workbook as fixture
+portfolio_config.json       # Tickers, shares, ISINs, alert settings, last/morning prices
+requirements.txt            # Python dependencies for all workflows
 ```
 
 ---
@@ -81,6 +103,8 @@ requirements.txt            # Python deps — used by all 4 workflows
 - Total portfolio value in EUR with week-over-week change
 - Per-holding table: live price, day change %, EUR value, analyst mean target, upside %, QVM score
 - Reload button + last-updated timestamp
+- **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
+- **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
 
 ### 📊 Stock Scores (QVM)
 - Quality-Value-Momentum composite score (0–100) per holding
@@ -98,18 +122,21 @@ requirements.txt            # Python deps — used by all 4 workflows
 - **Insider Transactions**: last 10 transactions per holding
 
 ### 🧠 Intelligence
-- **Rating changes table**: last 7 days across all US holdings (yfinance upgrades_downgrades)
+- **Recent Rating Changes table**: newest broker upgrades/downgrades stored across US holdings (yfinance `upgrades_downgrades`)
+  - Only single stocks are queried; ETFs, crypto and futures have no analyst coverage on Yahoo and are skipped
+  - Yahoo's feed can stop updating - the health check tells you when that happens
 - **Per-holding cards** showing:
-  - Consensus badge: Buy/Hold/Sell counts, total analyst count, trend arrow (improving/deteriorating/stable) — works for all exchanges via `t.recommendations`
+  - Consensus badge: Buy/Hold/Sell counts, total analyst count, trend arrow (improving/deteriorating/stable, this month vs. last month) — works for all exchanges via `t.recommendations`
   - 6-month consensus trend sparkline (stacked Buy/Hold/Sell bars, hoverable)
   - 30-day broker change timeline: colour-coded dots (🟢 upgrade / 🔴 downgrade / ⚪ reiteration), hover for firm + grade detail
-  - News: up to 6 articles from yfinance, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
+  - News: up to 6 articles from yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
 
 ### 🗂 ETF Holdings
 - Top 25 holdings per ETF with proportional weight % bar
-- **EUNK, IS3N, QDVE, SEMI**: fetched from iShares/BlackRock CSV endpoint (full holdings file)
-- **SPYY**: fetched from SSGA daily xlsx (columns: ISIN, Security Name, Percent of Fund)
-- Falls back to yfinance `funds_data.top_holdings` (10 holdings) if provider fetch fails
+- A **source line** under each ETF shows where the list came from and its date (e.g. `Source: iShares, as of 2026-12-03`); it turns amber for a partial list (yfinance top 10) or cached data older than 7 days
+- **EUNK, IS3N, QDVE, SEMI, SXRV** (iShares): downloaded from the same BlackRock `get-fund-document` endpoint the *Herunterladen* button on the German product page uses. It returns an Excel-2003 XML workbook; the `Positionen` sheet is parsed (German headers and number formats, cash/derivative rows dropped)
+- **SPYY** (SPDR): SSGA daily xlsx (columns: ISIN, Security Name, Percent of Fund)
+- Fallback chain: provider download → **cached last full list** (`etf_holdings_cache.json`) → yfinance `funds_data.top_holdings` (10 holdings)
 
 ### 🔔 Alerts
 - Filterable log of all alerts: movement, rating change, 52W high/low, earnings proximity, digest
@@ -118,8 +145,8 @@ requirements.txt            # Python deps — used by all 4 workflows
 ### 📅 Weekly Report
 - **Sentiment banner**: composite score + emoji, VIX level (colour-coded), VSTOXX level
 - **Analyst Targets table**: all holdings sorted by analyst upside, with 52W range bar and consensus grade
-- **Earnings Calls**: next week — date, ticker, company, quarter, EPS estimate, revenue estimate
-- **Ex-Dividend Calendar**: rolling 4-week forward view — ex-date, ticker, company, amount (€/£/$), currency, pay date; grouped by week
+- **Earnings Calls**: next 4 weeks — date, ticker, company, quarter, EPS estimate, revenue estimate
+- **Ex-Dividend Calendar**: rolling 4-week forward view — ex-date, ticker, company, amount, currency, pay date; grouped by week
 - **Stock Splits**: next week
 - **Macro Event Calendar**: ECB decision + press conference, FOMC, US CPI, US NFP, Eurozone HICP — next 4 weeks, filterable by All / High Impact / EUR / USD / GBP
 
@@ -132,30 +159,87 @@ requirements.txt            # Python deps — used by all 4 workflows
 
 ## 📧 Email Alerts
 
-All emails sent via SMTP (any provider — Gmail, Outlook etc.)
+All emails are sent via SMTP (any provider — Gmail, Outlook etc.).
 
 | Alert | Trigger |
 |---|---|
-| Morning Digest | Daily 08:15 CET — snapshot + top movers + news headlines |
-| Movement Alert | Holding moves ±3% from morning baseline (checked 5× per day) |
-| Rating Change | New broker upgrade/downgrade detected today (US stocks, yfinance) |
-| 52W High/Low | Holding within 0.5% of 52-week high or low — once per day per ticker |
-| Earnings Alert | Holding reports earnings within 2 trading days |
-| Weekly Summary | Saturday ~09:30 CET — movers, next-week calendar, AI-written brief |
+| Morning Digest | Mon–Fri 06:03 CET — snapshot + top movers + news headlines |
+| Movement Alert | A ticker moves ±3% (`movement_threshold_pct` in `portfolio_config.json`) from the morning baseline — checked 6× per day |
+| Rating Change | New broker upgrade/downgrade (not seen before, dated within the last 2 days; plain reiterations are ignored) - US stocks, yfinance |
+| 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker |
+| Earnings Alert | A stock reports earnings within the next 2 days (checked in the morning digest run) |
+| Weekly Summary | Saturday 10:02 CET — week change, movers, rating changes, news, next-week calendar |
+| Data Health Warning | A data problem persists for 2 runs in a row (see below) - sent once per problem |
+
+---
+
+## 🩺 Data health
+
+Sources like Yahoo can go stale without any error - the broker-rating feed once stopped updating for weeks and nothing said so. After every run `pmlib/health.py` checks:
+
+| Check | Raised when |
+|---|---|
+| Stale / dead price | A `+0.00%` quote has no recent price history (wrong ticker, delisted). Logged as `STALE`, never as `OK`; never triggers movement or 52W alerts |
+| Failed price | A ticker returns no price at all |
+| ETF holdings fallback | An iShares ETF fell back to yfinance's partial list, or its cached copy is older than 14 days |
+| Broker-rating feed stale | The newest broker rating across all holdings is older than 10 days |
+
+Issues are written to `docs/data/health.json` and shown as a banner on the dashboard. You get **one e-mail per problem**, and only if it is seen in **two consecutive runs**, so a single Yahoo hiccup stays quiet. When a problem disappears it is forgotten, so it alerts again if it returns.
+
+---
+
+## ⚠ Known limitations
+
+- **Yahoo's broker-rating feed can go stale.** The code cannot fix that; the health banner reports it. A second rating source (e.g. Finnhub or FMP, needs an API key) is the real remedy and is not implemented yet.
+- **iShares blocks some URLs from GitHub's servers.** The old `…/latest-holdings.csv` links answer `400 Unknown site: uk` there; the Excel download endpoint above works. If a download ever fails, the cached copy is used. To refresh the cache from your own PC: `python scripts/refresh_etf_holdings.py`, then commit `docs/data/etf_holdings_cache.json`.
+- Holdings weights come from the provider's own file and can differ noticeably from yfinance's top-10 numbers (different date and method).
+- **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2026. Add the next year's dates from the ECB and Federal Reserve calendars.
+- **Google News RSS can rate-limit** (`HTTP 429`) when many tickers are fetched in a row; those tickers then get fewer articles.
+- `fundamentals.py` and `saturday_summary.py` also query ETFs for fundamentals / earnings / dividends; Yahoo answers with `404` lines in the log. They are harmless.
+- **Summer / winter time:** cron schedules are in UTC and are set for CET. Move every cron line 1 hour earlier in late March (CEST) and back in late October.
+
+---
+
+## 🧪 Development & tests
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests -q
+```
+
+- Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
+- They cover ETF parsing and fallbacks, rating merge/alert logic, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
+- **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
+
+---
+
+## 🌐 webapp (Next.js)
+
+`webapp/` is a separate Next.js 15 app ("Portfolio Monitor"): a stock list with an investment score, filters, sorting, a detail page per symbol and PDF export (jsPDF). Its API route `/api/stocks` reads `docs/data/fundamentals.json` and `docs/data/snapshot.json` from `raw.githubusercontent.com`.
+
+No workflow in this repository builds or deploys it. To run it locally:
+
+```bash
+cd webapp
+npm install
+npm run dev
+```
 
 ---
 
 ## 🔐 Security
 
-- Dashboard protected by client-side password stored in `sessionStorage`
-- All API keys and credentials stored as GitHub Secrets — never committed to the repo
-- `portfolio_config.json` contains no secrets (tickers, shares, ISINs only)
+- All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
+- The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
+- The repository and GitHub Pages are public, so `portfolio_config.json` (tickers, shares, ISINs, alert e-mail addresses) and every file in `docs/data/` can be read by anyone.
 
 ---
 
-## 💹 Portfolio Holdings
+## 💹 Tracked tickers
 
-### Stocks (34 active + 3 price-only)
+`portfolio_config.json` lists 40 stocks/other assets and 6 ETFs. A ticker with `shares > 0` is a holding; a ticker with `shares: 0` is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
+
+### Stocks, crypto and commodities (40)
 
 | Ticker | Name | Exchange |
 |---|---|---|
@@ -164,51 +248,55 @@ All emails sent via SMTP (any provider — Gmail, Outlook etc.)
 | NVDA | NVIDIA | NASDAQ |
 | AMZN | Amazon | NASDAQ |
 | AAPL | Apple | NASDAQ |
+| AMD | Advanced Micro Devices | NASDAQ |
+| INTC | Intel | NASDAQ |
+| MU | Micron Technology | NASDAQ |
+| AVGO | Broadcom | NASDAQ |
+| MRVL | Marvell Technology | NASDAQ |
+| ASML | ASML Holding | NASDAQ |
+| SNDK | SanDisk | NASDAQ |
+| ANET | Arista Networks | NYSE |
+| ORCL | Oracle | NYSE |
 | LLY | Eli Lilly | NYSE |
 | CAT | Caterpillar | NYSE |
-| GE | GE Aerospace | NYSE |
-| XOM | Exxon Mobil | NYSE |
-| CVX | Chevron | NYSE |
-| MU | Micron Technology | NASDAQ |
-| INTC | Intel | NASDAQ |
-| AMD | Advanced Micro Devices | NASDAQ |
-| TXN | Texas Instruments | NASDAQ |
-| ASML | ASML Holding | NASDAQ |
+| NOK | Nokia | NYSE |
 | ENR.DE | Siemens Energy | XETRA |
+| SIE.DE | Siemens | XETRA |
+| IFX.DE | Infineon Technologies | XETRA |
+| ALV.DE | Allianz | XETRA |
 | VH2.DE | Friedrich Vorwerk Group | XETRA |
 | GBF.DE | Bilfinger | XETRA |
 | SMHN.DE | SÜSS MicroTec | XETRA |
-| ALV.DE | Allianz SE | XETRA |
 | AIR.PA | Airbus | Euronext Paris |
 | HO.PA | Thales | Euronext Paris |
 | TTE.PA | TotalEnergies | Euronext Paris |
-| STM.PA | STMicroelectronics | Euronext Paris |
+| STMPA.PA | STMicroelectronics | Euronext Paris |
 | SU.PA | Schneider Electric | Euronext Paris |
 | BESI.AS | BE Semiconductor (BESI) | Euronext Amsterdam |
 | ASM.AS | ASM International (ASMI) | Euronext Amsterdam |
 | BA.L | BAE Systems | LSE |
-| SHEL.L | Shell | LSE |
 | BP.L | BP | LSE |
-| MILDEF.ST | MilDef Group | Nasdaq Stockholm |
+| HSBA.L | HSBC Holdings | LSE |
+| SMSN.L | Samsung Electronics GDR | LSE (USD) |
 | IBE.MC | Iberdrola | BME Madrid |
-| REP.MC | Repsol | BME Madrid |
-| SNDK | SanDisk | NASDAQ |
-| BTC-USD | Bitcoin | — |
-| GC=F | Gold (Futures) | — |
-| SI=F | Silver (Futures) | — |
+| MILDEF.ST | MilDef Group | Nasdaq Stockholm |
+| BTC-USD | Bitcoin | Crypto |
+| GC=F | Gold (futures) | COMEX |
+| SI=F | Silver (futures) | COMEX |
 
-> BTC-USD, GC=F, SI=F are price-only — no fundamentals, no ratings, no news.
-> SNDK is skipped in earnings calendar (returns incorrect data from Yahoo).
+> BTC-USD, GC=F and SI=F get prices and news only — no fundamentals, ratings, consensus or earnings.
+> SNDK is skipped in `fundamentals.py`.
 
-### ETFs (5)
+### ETFs (6)
 
 | Ticker | Name | Exchange | Holdings Source |
 |---|---|---|---|
 | SPYY.DE | SPDR MSCI ACWI UCITS ETF | XETRA | SSGA xlsx |
-| EUNK.DE | iShares Core MSCI Europe UCITS ETF | XETRA | iShares CSV |
-| QDVE.DE | iShares S&P 500 IT Sector UCITS ETF | XETRA | iShares CSV |
-| IS3N.DE | iShares Core MSCI EM IMI UCITS ETF | XETRA | iShares CSV |
-| SEMI.AS | iShares MSCI Global Semiconductors UCITS ETF | Euronext Amsterdam | iShares CSV |
+| EUNK.DE | iShares Core MSCI Europe UCITS ETF | XETRA | iShares Excel |
+| QDVE.DE | iShares S&P 500 IT Sector UCITS ETF | XETRA | iShares Excel |
+| IS3N.DE | iShares Core MSCI EM IMI UCITS ETF | XETRA | iShares Excel |
+| SEMI.AS | iShares MSCI Global Semiconductors UCITS ETF | Euronext Amsterdam | iShares Excel |
+| SXRV.DE | iShares NASDAQ 100 UCITS ETF | XETRA | iShares Excel |
 
 ---
 
@@ -216,16 +304,16 @@ All emails sent via SMTP (any provider — Gmail, Outlook etc.)
 
 | Component | Technology |
 |---|---|
-| Prices, fundamentals, news, ratings | yfinance (free, no key) |
-| ETF holdings — iShares products | iShares/BlackRock CSV endpoint (free, no key) |
+| Prices, fundamentals, ratings, earnings, dividends | yfinance (free, no key) |
+| News | yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (free, no key) |
+| ETF holdings — iShares products | BlackRock `get-fund-document` Excel endpoint (free, no key) |
 | ETF holdings — SPDR products | SSGA daily xlsx (free, no key) |
 | Macro event dates (CPI, NFP, HICP) | FRED API (free key — fred.stlouisfed.org) |
-| AI weekly brief | Anthropic Claude API (claude-sonnet, pay-per-use) |
 | Email delivery | SMTP (any provider) |
 | Hosting | GitHub Pages (free) |
-| CI/CD | GitHub Actions (free tier, ~300 min/month used) |
-| Language | Python 3.11 + vanilla HTML/JS/CSS (no frameworks) |
-| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `mstarpy`, `anthropic` |
+| CI/CD | GitHub Actions (free tier) |
+| Language | Python 3.11 + vanilla HTML/JS/CSS for the dashboard; Next.js/TypeScript for `webapp/` |
+| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `mstarpy`, `curl_cffi` (tests: `pytest`) |
 
 ---
 
@@ -233,11 +321,10 @@ All emails sent via SMTP (any provider — Gmail, Outlook etc.)
 
 | Secret | Required | Used by | Description |
 |---|---|---|---|
-| `EMAIL_FROM` | ✅ | All | SMTP sender address |
-| `EMAIL_PASSWORD` | ✅ | All | SMTP app password |
-| `EMAIL_TO` | ✅ | All | Recipient email address |
-| `ANTHROPIC_API_KEY` | Optional | Saturday summary | Claude API key — for AI weekly brief |
-| `FRED_API_KEY` | Optional | Fundamentals | FRED key — for CPI/NFP/HICP release dates |
+| `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | SMTP sender address |
+| `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | SMTP app password |
+| `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | Recipient email address |
+| `FRED_API_KEY` | Optional | Fundamentals Update (`macro_calendar.py`) | FRED key — for CPI/NFP/HICP release dates; without it only ECB + FOMC are shown |
 
 ---
 
@@ -245,7 +332,7 @@ All emails sent via SMTP (any provider — Gmail, Outlook etc.)
 
 Cron schedules are in UTC. Austria (CET = UTC+1, CEST = UTC+2):
 
-- **Winter (CET)**: UTC cron = local time − 1h (e.g. `07:15 UTC` = `08:15 CET`)
-- **Summer (CEST)**: UTC cron = local time − 2h (e.g. `06:15 UTC` = `08:15 CEST`)
+- **Winter (CET)**: UTC cron = local time − 1h (e.g. `07:41 UTC` = `08:41 CET`)
+- **Summer (CEST)**: UTC cron = local time − 2h (e.g. `06:41 UTC` = `08:41 CEST`)
 
 The workflows are currently set for **CET (winter)**. Adjust all cron lines by −1h in late March when CEST begins, and revert in late October.
