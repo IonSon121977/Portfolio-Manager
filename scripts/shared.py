@@ -57,9 +57,6 @@ from pmlib.ratings_history import (  # noqa: F401
     merge_ratings,
     newest_broker_date,
 )
-from pmlib.morningstar import (  # noqa: F401
-    get_morningstar_data,
-)
 from pmlib.etf_common import (  # noqa: F401
     ISHARES_PRODUCTS,
     ETF_CACHE_F,
@@ -100,7 +97,6 @@ from pmlib.etf_holdings import (  # noqa: F401
 )
 from pmlib.news import (  # noqa: F401
     get_company_news,
-    to_finnhub_symbol,
 )
 from pmlib.events import (  # noqa: F401
     get_earnings_calendar,

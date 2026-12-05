@@ -30,7 +30,8 @@ from pathlib import Path
 from datetime import datetime, date, timedelta
 
 sys.path.insert(0, str(Path(__file__).parent))
-from shared import save_json, DATA_DIR, log
+from shared import save_json, load_config, DATA_DIR, log
+from pmlib.health import macro_date_issues, update_health   # noqa: E402
 
 MACRO_F = DATA_DIR / "macro_calendar.json"
 
@@ -43,6 +44,9 @@ ECB_DATES = [
     "2025-07-24","2025-09-11","2025-10-30","2025-12-18",
     "2026-01-29","2026-03-05","2026-04-16","2026-06-04",
     "2026-07-23","2026-09-10","2026-10-22","2026-12-17",
+    # 2027 - ECB schedule page + "indicative operational calendars for 2027" (30 Jun 2026)
+    "2027-02-04","2027-03-18","2027-04-29","2027-06-10",
+    "2027-07-22","2027-09-09","2027-10-28","2027-12-16",
 ]
 
 # ── HARDCODED: FOMC ───────────────────────────────────────────────────────────
@@ -53,6 +57,10 @@ FOMC_DATES = [
     "2025-07-30","2025-09-17","2025-10-29","2025-12-10",
     "2026-01-28","2026-03-18","2026-04-29","2026-06-17",
     "2026-07-29","2026-09-16","2026-10-28","2026-12-09",
+    # 2027 - decision day (2nd day) of each meeting, federalreserve.gov (tentative until
+    # confirmed at the preceding meeting)
+    "2027-01-27","2027-03-17","2027-04-28","2027-06-09",
+    "2027-07-28","2027-09-15","2027-10-27","2027-11-17",
 ]
 
 
@@ -193,6 +201,9 @@ def main():
         "count":     len(unique),
     })
     log.info(f"  Saved {len(unique)} events -> {MACRO_F}")
+
+    # The ECB / FOMC lists above are typed in by hand: warn before they run out.
+    update_health("macro", macro_date_issues(ECB_DATES, FOMC_DATES, today), load_config())
     log.info("=== Done ===")
 
 
