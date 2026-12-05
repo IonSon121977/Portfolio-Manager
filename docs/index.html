@@ -223,6 +223,9 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:rot .5s linear infinite;vertical-align:middle;margin-left:6px}
 @keyframes rot{to{transform:rotate(360deg)}}
 .empty{color:var(--muted);padding:18px;text-align:center;font-size:12px}
+#health-banner{margin:10px 28px 0;padding:10px 14px;border:1px solid var(--warn);border-radius:8px;background:rgba(255,179,71,.08);font-size:12px;color:var(--muted)}
+#health-banner b{color:var(--warn)} #health-banner li{margin:3px 0} #health-banner ul{margin:6px 0 0 18px;padding:0}
+.src-line{font-size:11px;color:var(--dim);margin:2px 0 8px}.src-line.bad{color:var(--warn)}
 .toast{position:fixed;bottom:22px;right:22px;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:12px 18px;font-size:12px;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;max-width:340px}
 .toast.show{transform:translateY(0);opacity:1}
 .tok{border-left:3px solid var(--up)}.terr{border-left:3px solid var(--dn)}.tinf{border-left:3px solid var(--accent)}
@@ -290,6 +293,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
   <div class="tab"       onclick="go('weekly',this)">📅 Weekly Report</div>
   <div class="tab"       onclick="go('config',this)">⚙ Configure</div>
 </nav>
+<div id="health-banner" style="display:none"></div>
 
 <!-- DASHBOARD -->
 <div class="page on" id="pg-dashboard">
@@ -707,6 +711,7 @@ let intel        = null;
 let sentiment    = null;
 let macroCal     = null;
 let alerts       = [];
+let health       = null;
 let cfg          = null;
 let dTimes       = [];
 let iTimes       = [];
@@ -728,6 +733,17 @@ async function fetchJSON(path) {
   }
 }
 
+// ── DATA HEALTH ──────────────────────────────────────────────────────────────
+function renderHealth() {
+  const el = document.getElementById('health-banner');
+  const issues = Object.values(health?.scopes || {}).flat();
+  if (!issues.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = `<b>⚠ Data health: ${issues.length} issue${issues.length>1?'s':''}</b><ul>` +
+    issues.map(i => `<li>${i.message}${i.since ? ` <span style="color:var(--dim)">(since ${i.since})</span>` : ''}</li>`).join('') + '</ul>';
+}
+const staleMark = x => x.stale ? ` <span class="cw" title="${(x.stale_reason||'stale price').replace(/"/g,'&quot;')}">⚠</span>` : '';
+
 async function reload() {
   snap         = await fetchJSON('data/snapshot.json');
   intel        = await fetchJSON('data/intelligence.json');
@@ -736,6 +752,8 @@ async function reload() {
   fundamentals = await fetchJSON('data/fundamentals.json');
   sentiment    = await fetchJSON('data/market_sentiment.json');
   macroCal     = await fetchJSON('data/macro_calendar.json');
+  health       = await fetchJSON('data/health.json');
+  renderHealth();
   renderDashboard();
   renderIntel();
   renderAlerts();
@@ -807,7 +825,7 @@ function renderDashboard() {
   const sRow = s => {
     if (s.error) return `<tr><td class="tk">${s.ticker}</td><td colspan="10" class="cd">Error: ${s.error}</td></tr>`;
     return `<tr>
-      <td class="tk">${s.ticker}</td>
+      <td class="tk">${s.ticker}${staleMark(s)}</td>
       <td class="nm" title="${s.name}">${s.name}</td>
       <td class="mn">${fe(s.price_eur)}</td>
       <td>${chgCell(s.change_pct)}</td>
@@ -823,7 +841,7 @@ function renderDashboard() {
   const eRow = e => {
     if (e.error) return `<tr><td class="tk">${e.ticker}</td><td colspan="7" class="cd">Error: ${e.error}</td></tr>`;
     return `<tr>
-      <td class="tk">${e.ticker}</td>
+      <td class="tk">${e.ticker}${staleMark(e)}</td>
       <td class="nm" title="${e.name}">${e.name}</td>
       <td class="mn">${fe(e.price_eur)}</td>
       <td>${chgCell(e.change_pct)}</td>
@@ -1022,6 +1040,18 @@ function renderIntel() {
   }).join('') || `<div class="empty">No holdings in intelligence data.</div>`;
 }
 
+function etfSourceLine(e) {
+  const m = e.holdings_meta;
+  if (!m) return '';
+  const age = m.as_of ? Math.floor((Date.now() - new Date(m.as_of).getTime()) / 86400000) : null;
+  const labels = {ishares:'iShares', 'ishares-cache':'iShares (cached copy)', ssga:'SSGA', yfinance:'Yahoo Finance', none:'no source'};
+  let txt = `Source: ${labels[m.source]||m.source}` + (m.as_of ? `, as of ${m.as_of}` : '');
+  let bad = false;
+  if (m.source === 'yfinance' || m.source === 'none') { txt += ' — partial list (top 10 only)'; bad = true; }
+  if (m.source === 'ishares-cache' && age != null && age > 7) { txt += ` — ${age} days old`; bad = true; }
+  return `<div class="src-line${bad?' bad':''}">${txt}</div>`;
+}
+
 // ── ETF HOLDINGS ─────────────────────────────────────────────────────────────
 function renderEtf() {
   if (!snap?.etfs?.length) {
@@ -1057,6 +1087,7 @@ function renderEtf() {
     return `<div class="sh" style="margin-top:16px">
       <div class="st" style="font-size:13px">${e.name||e.ticker} <span class="bdg">${e.ticker}</span></div>
     </div>
+    ${etfSourceLine(e)}
     <div class="tbox"><table>
       <thead><tr><th>#</th><th>Ticker</th><th>Name</th><th>Weight %</th></tr></thead>
       <tbody>${rows}</tbody>
