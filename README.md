@@ -62,9 +62,10 @@ scripts/
     news.py, events.py      #   multi-source headlines; earnings, dividends, splits
     notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
+    consensus_alerts.py     #   consensus grade-change detection + alert e-mail
     morningstar.py          #   Morningstar ratings via mstarpy (currently not called by any script)
   price_digest.py           # Snapshot + morning digest (DIGEST_MODE=full) or movement check (DIGEST_MODE=movement)
-  intelligence.py           # Analyst ratings + consensus + news
+  intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
   fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
                             # revenue trends, insider transactions, analyst targets, short interest
   market_sentiment.py       # Composite sentiment: VSTOXX, VIX, EUR/USD, DAX, Euro Stoxx 50
@@ -139,7 +140,7 @@ requirements.txt            # Python dependencies for all workflows
 - Fallback chain: provider download → **cached last full list** (`etf_holdings_cache.json`) → yfinance `funds_data.top_holdings` (10 holdings)
 
 ### 🔔 Alerts
-- Filterable log of all alerts: movement, rating change, 52W high/low, earnings proximity, digest
+- Filterable log of all alerts: movement, rating change, consensus change, 52W high/low, earnings proximity, digest
 - Last 500 entries with timestamp, ticker, type, message
 
 ### 📅 Weekly Report
@@ -166,6 +167,7 @@ All emails are sent via SMTP (any provider — Gmail, Outlook etc.).
 | Morning Digest | Mon–Fri 06:03 CET — snapshot + top movers + news headlines |
 | Movement Alert | A ticker moves ±3% (`movement_threshold_pct` in `portfolio_config.json`) from the morning baseline — checked 6× per day |
 | Rating Change | New broker upgrade/downgrade (not seen before, dated within the last 2 days; plain reiterations are ignored) - US stocks, yfinance |
+| Consensus Change | A stock's analyst consensus grade flips (Buy / Hold / Sell) since the previous run — all stocks incl. watchlist, all exchanges; one e-mail per run listing every change |
 | 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker |
 | Earnings Alert | A stock reports earnings within the next 2 days (checked in the morning digest run) |
 | Weekly Summary | Saturday 10:02 CET — week change, movers, rating changes, news, next-week calendar |
@@ -190,7 +192,7 @@ Issues are written to `docs/data/health.json` and shown as a banner on the dashb
 
 ## ⚠ Known limitations
 
-- **Yahoo's broker-rating feed can go stale.** The code cannot fix that; the health banner reports it. A second rating source (e.g. Finnhub or FMP, needs an API key) is the real remedy and is not implemented yet.
+- **Yahoo's broker-rating feed can go stale** (it stopped updating in November 2026). The code cannot fix that; the health banner reports it. The feed is still queried in case Yahoo fixes it. Meanwhile, **consensus change alerts** (monthly Buy/Hold/Sell counts, which kept updating) tell you when analyst opinion on a stock shifts — without the individual firm. Free per-firm alternatives checked in Dec 2026: Finnhub (upgrade/downgrade is premium-only), FMP free plan (limited fixed symbol list, few of these tickers), so none was added.
 - **iShares blocks some URLs from GitHub's servers.** The old `…/latest-holdings.csv` links answer `400 Unknown site: uk` there; the Excel download endpoint above works. If a download ever fails, the cached copy is used. To refresh the cache from your own PC: `python scripts/refresh_etf_holdings.py`, then commit `docs/data/etf_holdings_cache.json`.
 - Holdings weights come from the provider's own file and can differ noticeably from yfinance's top-10 numbers (different date and method).
 - **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2026. Add the next year's dates from the ECB and Federal Reserve calendars.
@@ -207,7 +209,7 @@ python -m pytest tests -q
 ```
 
 - Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
-- They cover ETF parsing and fallbacks, rating merge/alert logic, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
+- They cover ETF parsing and fallbacks, rating merge/alert logic, consensus change alerts, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
 - **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
 
 ---
