@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# one-off debug dumps (the iShares downloader no longer writes these)
+docs/data/debug_*
