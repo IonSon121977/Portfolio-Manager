@@ -55,8 +55,7 @@ def _yahoo_action(raw: str, fg: str, tg: str) -> str:
     return "reit"
 
 
-def get_analyst_upgrades(ticker: str, _ignored: str = "", days_back: int = 7,
-                         finnhub_symbol: str = "") -> list:
+def get_analyst_upgrades(ticker: str, _ignored: str = "", days_back: int = 7) -> list:
     """
     Fetch broker upgrades/downgrades via yfinance.
     - US tickers: yfinance upgrades_downgrades (real broker-by-broker data).

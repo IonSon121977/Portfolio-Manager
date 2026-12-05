@@ -8,8 +8,14 @@ from .core import ALERTS_F, load_json, log, save_json
 # -- EMAIL --------------------------------------------------------------------
 def send_email(subject: str, html: str, cfg: dict) -> bool:
     a = cfg["alerts"]
-    if not a.get("email_enabled") or not a.get("email_from") or not a.get("email_password"):
-        log.info("  Email skipped (not configured)")
+    if not a.get("email_enabled"):
+        log.info("  Email skipped (email_enabled is off)")
+        return False
+    missing = [env for env, key in (("EMAIL_FROM", "email_from"), ("EMAIL_PASSWORD", "email_password"),
+                                    ("EMAIL_TO", "email_to")) if not a.get(key)]
+    if missing:
+        log.warning("  Email NOT sent - missing " + ", ".join(missing) +
+                    " (GitHub Secret, or not passed to this workflow step)")
         return False
     try:
         msg = MIMEMultipart("alternative")

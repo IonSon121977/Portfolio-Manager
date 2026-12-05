@@ -67,7 +67,11 @@ def load_config() -> dict:
 def save_config(cfg: dict):
     safe = json.loads(json.dumps(cfg))
     if os.environ.get("GITHUB_ACTIONS"):
+        # load_config() fills these from the EMAIL_* GitHub Secrets. Never write them back:
+        # portfolio_config.json is committed to a public repo.
         safe["alerts"]["email_password"] = ""
+        safe["alerts"]["email_from"]     = ""
+        safe["alerts"]["email_to"]       = ""
     # preserve morning_prices and last_prices — never wipe them
     CONFIG_F.write_text(json.dumps(safe, indent=2))
 

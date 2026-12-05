@@ -35,26 +35,8 @@ def _holding_row(s: dict) -> str:
 
     # Analyst cell
     rec      = (s.get("recommendation") or "").replace("_", " ")
-    ms_stars = s.get("star_rating")
-    ms_ar    = s.get("analyst_rating") or ""
-    ar_color = (
-        "#b8860b" if ms_ar == "Gold"
-        else "#707070" if ms_ar == "Silver"
-        else "#8B4513" if ms_ar == "Bronze"
-        else "#c0392b" if ms_ar == "Negative"
-        else "#555555"
-    )
 
-    if ms_stars:
-        stars_str = ("★" * ms_stars) + ("☆" * (5 - ms_stars))
-        if ms_ar:
-            analyst_html = (
-                "<span style='color:#b8860b'>" + stars_str + "</span>"
-                " <span style='color:" + ar_color + ";font-size:10px'>" + ms_ar + "</span>"
-            )
-        else:
-            analyst_html = "<span style='color:#b8860b'>" + stars_str + "</span>"
-    elif rec:
+    if rec:
         rc           = "#1a7a3a" if "buy" in rec else "#c0392b" if "sell" in rec else "#b8860b"
         analyst_html = (
             "<span style='color:" + rc + ";font-size:10px;text-transform:uppercase'>"

@@ -70,6 +70,24 @@ def intelligence_issues(intel: dict, today: date = None) -> list:
     return []
 
 
+MACRO_MIN_FUTURE_DATES = 2    # fewer future ECB / FOMC dates than this -> time to add next year
+
+
+def macro_date_issues(ecb_dates: list, fomc_dates: list, today: date = None) -> list:
+    """The hardcoded central-bank dates in macro_calendar.py are about to run out."""
+    today_s = (today or date.today()).isoformat()
+    issues = []
+    for key, label, dates in (("macro-dates-ecb", "ECB", ecb_dates),
+                              ("macro-dates-fomc", "FOMC", fomc_dates)):
+        future = sorted(d for d in dates if d >= today_s)
+        if len(future) < MACRO_MIN_FUTURE_DATES:
+            last = future[-1] if future else (max(dates) if dates else "none")
+            issues.append(_issue(key, "macro",
+                                 f"{label} meeting dates in macro_calendar.py run out (last: {last}). "
+                                 f"Add next year's dates from the official calendar."))
+    return issues
+
+
 def update_health(scope: str, issues: list, cfg: dict, sender=None, path=None,
                   today: date = None) -> list:
     """Record this run's issues for `scope`, e-mail newly persistent ones. Returns those alerted."""

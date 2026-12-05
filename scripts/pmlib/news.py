@@ -216,7 +216,3 @@ def get_company_news(ticker: str, _ignored: str = "",
     merged.sort(key=lambda x: x.get("date", ""), reverse=True)
     return merged[:max_articles]
 
-
-# -- kept for any legacy import -----------------------------------------------
-def to_finnhub_symbol(ticker: str) -> str:
-    return ticker
