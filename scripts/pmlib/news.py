@@ -85,17 +85,33 @@ def get_company_news(ticker: str, _ignored: str = "",
         return results
 
     def _fetch_rss(url: str, default_source: str) -> list:
-        try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; portfolio-bot/1.0)"}
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                raw = resp.read()
-            return _parse_rss(raw, default_source)
-        except Exception as e:
-            log.warning("  " + default_source + " RSS failed for " + ticker + ": " + str(e))
-            return []
+        import time
+        import urllib.error
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; portfolio-bot/1.0)"}
+        )
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    raw = resp.read()
+                return _parse_rss(raw, default_source)
+            except urllib.error.HTTPError as e:
+                # 429 = rate limited (seen from Google News): wait once and try again
+                if e.code == 429 and attempt == 1:
+                    try:
+                        wait = min(int(e.headers.get("Retry-After", 3)), 5)
+                    except (TypeError, ValueError):
+                        wait = 3
+                    time.sleep(wait)
+                    continue
+                log.warning("  " + default_source + " RSS failed for " + ticker + ": " + str(e) +
+                            (" (after 1 retry)" if attempt == 2 else ""))
+                return []
+            except Exception as e:
+                log.warning("  " + default_source + " RSS failed for " + ticker + ": " + str(e))
+                return []
+        return []
 
     # ── source fetch functions (run in threads) ───────────────────────────────
 
@@ -172,7 +188,7 @@ def get_company_news(ticker: str, _ignored: str = "",
     for t_ in threads:
         t_.start()
     for t_ in threads:
-        t_.join(timeout=12)
+        t_.join(timeout=30)      # room for one 429 retry (up to 10 s + 5 s wait + 10 s)
 
     # ── merge: interleave across sources, dedup by normalised title ───────────
     # Priority order: yfinance news first (most relevant), then others

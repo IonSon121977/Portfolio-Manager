@@ -33,6 +33,17 @@ def _get_fx_rate(currency: str) -> float:
         return fallbacks.get(ccy, 1.0)
 
 
+def normalise_currency(raw) -> str:
+    """
+    Yahoo reports London prices in pence as "GBp" (small p). Upper-casing that gives "GBP"
+    and makes a 590p share look like GBP 590, so pence must be detected before .upper().
+    """
+    ccy = str(raw or "EUR").strip()
+    if ccy in ("GBp", "GBX", "GBx"):
+        return "GBX"
+    return ccy.upper()
+
+
 def to_eur(price, currency: str) -> float:
     if price is None:
         return 0.0
@@ -61,7 +72,7 @@ def get_stock_data(holding: dict, _ignored: str = "") -> dict:
             fi       = t.fast_info
             price    = float(fi.last_price    or fi.previous_close or 0)
             prev     = float(fi.previous_close or fi.last_price    or 0)
-            currency = str(fi.currency or "EUR").upper()
+            currency = normalise_currency(fi.currency)
         except Exception as fi_err:
             log.warning("  fast_info failed for " + ticker + " (" + str(fi_err) + ") — using history()")
             try:
@@ -92,6 +103,8 @@ def get_stock_data(holding: dict, _ignored: str = "") -> dict:
             out["error"] = "No price data from yfinance for " + ticker
             return out
 
+        # Pence are normally detected from Yahoo's "GBp". This fallback only catches a
+        # currency guessed from the ticker suffix (or a Yahoo "GBP" that is really pence).
         if currency == "GBP" and price > 500:
             currency = "GBX"
 

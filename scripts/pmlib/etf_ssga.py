@@ -67,7 +67,11 @@ def get_ssga_holdings(ticker: str, max_holdings: int = 25) -> list:
     })
     with urllib.request.urlopen(req, timeout=25) as resp:
         xlsx = resp.read()
-    wb = openpyxl.load_workbook(io.BytesIO(xlsx), read_only=True, data_only=True)
+    import warnings
+    with warnings.catch_warnings():
+        # SSGA's file has no default style; openpyxl warns about it on every run. Harmless.
+        warnings.filterwarnings("ignore", message="Workbook contains no default style")
+        wb = openpyxl.load_workbook(io.BytesIO(xlsx), read_only=True, data_only=True)
     rows = list(wb.active.iter_rows(values_only=True))
     wb.close()
     return parse_ssga_rows(rows, max_holdings)
