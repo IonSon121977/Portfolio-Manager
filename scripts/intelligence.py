@@ -8,6 +8,7 @@ For every holding in the portfolio (stocks + ETFs):
      Falls back to synthesised entries from monthly consensus for EU mid-caps.
   2. Analyst consensus — monthly buy/hold/sell counts (works for all exchanges)
   3. Sends immediate email on new rating changes today
+  4. Sends ONE email per run when a consensus grade flips (Buy / Hold / Sell)
 """
 
 import sys
@@ -23,6 +24,9 @@ from shared import (                                   # noqa: E402
 from pmlib.assets import asset_kind, etf_tickers_from_config, has_analyst_coverage   # noqa: E402
 from pmlib.health import intelligence_issues, update_health                          # noqa: E402
 from pmlib.ratings_history import merge_ratings                                       # noqa: E402
+from pmlib.consensus_alerts import (                                                  # noqa: E402
+    grade_of, grade_change, change_message, consensus_change_html,
+)
 
 RATINGS_DAYS_BACK = 7
 
@@ -54,6 +58,18 @@ def update_consensus(entry: dict, ticker: str) -> None:
         entry["consensus"] = {}              # keep the previous consensus if the fetch returned nothing
 
 
+def send_consensus_alerts(changes: list, cfg: dict) -> None:
+    """All consensus grade changes of one run -> alert log entries + ONE e-mail."""
+    if not changes:
+        return
+    for c in changes:
+        log.info("  CONSENSUS CHANGE: " + c["ticker"] + " " + c["from_grade"] + " -> " + c["to_grade"])
+        append_alert("consensus_change", c["ticker"], change_message(c))
+    names = ", ".join(c["ticker"] + " " + c["to_grade"] for c in changes)
+    send_email("[CONSENSUS] " + str(len(changes)) + " grade change(s): " + names,
+               consensus_change_html(changes), cfg)
+
+
 def main():
     log.info("=== Intelligence run ===")
     cfg        = load_config()
@@ -63,6 +79,7 @@ def main():
     etfs       = etf_tickers_from_config(cfg)
 
     updated = []
+    consensus_changes = []
     for h in cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]:
         ticker = (h.get("ticker") or "").strip()
         name   = h.get("name", ticker)
@@ -78,7 +95,11 @@ def main():
             log.info("  Broker ratings: " + ticker)
             send_rating_alerts(ticker, name, update_ratings(entry, ticker, now), cfg)
             log.info("  Analyst consensus: " + ticker)
+            old_grade = grade_of(entry.get("consensus"))
             update_consensus(entry, ticker)
+            change = grade_change(ticker, name, old_grade, entry.get("consensus"))
+            if change:
+                consensus_changes.append(change)
         else:
             log.info("  " + ticker + ": " + kind + " - no analyst ratings, skipped")
             entry["new_ratings"] = []
@@ -88,6 +109,8 @@ def main():
         entry["news"] = get_company_news(ticker, days_back=3, max_articles=6, holding_name=name)
         log.info("    " + ticker + ": " + str(len(entry["news"])) + " article(s)")
         updated.append(entry)
+
+    send_consensus_alerts(consensus_changes, cfg)
 
     result = {"holdings": updated, "updated": now.strftime("%Y-%m-%d")}
     save_json(INTEL_F, result)
