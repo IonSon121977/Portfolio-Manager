@@ -22,6 +22,7 @@ from shared import (
     saturday_summary_html, next_week_calendar_html,
     log
 )
+from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
 
 WEEK_OPEN_F = DATA_DIR / "week_open.json"
 
@@ -71,99 +72,71 @@ def build_week_movements(snapshot: dict, week_open: dict) -> list:
     return sorted(moves, key=lambda x: abs(x["move_pct"]), reverse=True)
 
 
-def fetch_next_week_calendar(cfg: dict) -> dict:
+def fetch_calendars(cfg: dict) -> tuple:
+    """
+    One pass over all tickers (this used to be three passes, ~65 s).
+
+    Earnings and dividends are fetched for the next 4 weeks; the next-week lists are
+    filtered from those. Only single stocks are asked for earnings / dividends: Yahoo has
+    none for ETFs, crypto or futures and answered every such request with a 404.
+    Splits (next week) are still checked for every ticker - that call never 404s.
+
+    Returns (next_week_calendar, earnings_4w, dividends_4w).
+    """
     next_mon, next_fri = next_weekday_range()
-    all_holdings       = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
+    from_4w = date.today().isoformat()
+    to_4w   = (date.today() + timedelta(weeks=4)).isoformat()
+    etfs    = etf_tickers_from_config(cfg)
 
-    earnings_all  = []
-    dividends_all = []
-    splits_all    = []
+    earnings_4w  = []
+    dividends_4w = []
+    splits_all   = []
 
-    log.info("  Fetching calendar for next week: " + next_mon + " -> " + next_fri)
+    log.info("  Next week: " + next_mon + " -> " + next_fri +
+             "   4 weeks: " + from_4w + " -> " + to_4w)
 
-    for h in all_holdings:
+    for h in cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]:
         ticker = (h.get("ticker") or "").strip()
         name   = h.get("name", ticker)
         if not ticker:
             continue
 
-        log.info("    " + ticker)
+        kind = asset_kind(ticker, etfs)
+        if kind == "stock":
+            log.info("    " + ticker)
+            for e in get_earnings_calendar(ticker, from_date=from_4w, to_date=to_4w):
+                earnings_4w.append(dict(e, ticker=ticker, name=name))
+            for d in get_dividends(ticker, from_date=from_4w, to_date=to_4w):
+                dividends_4w.append(dict(d, ticker=ticker, name=name))
+        else:
+            log.info("    " + ticker + " (" + kind + ": splits only)")
 
-        for e in get_earnings_calendar(ticker, from_date=next_mon, to_date=next_fri):
-            earnings_all.append(dict(e, ticker=ticker, name=name))
+        for sp in get_stock_splits(ticker, from_date=next_mon, to_date=next_fri):
+            splits_all.append(dict(sp, ticker=ticker, name=name))
 
-        for d in get_dividends(ticker, from_date=next_mon, to_date=next_fri):
-            dividends_all.append(dict(d, ticker=ticker, name=name))
-
-        for s in get_stock_splits(ticker, from_date=next_mon, to_date=next_fri):
-            splits_all.append(dict(s, ticker=ticker, name=name))
-
-    earnings_all.sort(key=lambda x: x.get("date", ""))
-    dividends_all.sort(key=lambda x: x.get("ex_date", ""))
+    earnings_4w.sort(key=lambda x: x.get("date", ""))
+    dividends_4w.sort(key=lambda x: x.get("ex_date", ""))
     splits_all.sort(key=lambda x: x.get("date", ""))
 
-    log.info(
-        "  Calendar: " + str(len(earnings_all)) + " earnings, " +
-        str(len(dividends_all)) + " dividends, " +
-        str(len(splits_all)) + " splits"
-    )
-    return {
-        "earnings":  earnings_all,
-        "dividends": dividends_all,
+    def _next_week(rows, key):
+        return [r for r in rows if next_mon <= (r.get(key) or "") <= next_fri]
+
+    calendar = {
+        "earnings":  _next_week(earnings_4w, "date"),
+        "dividends": _next_week(dividends_4w, "ex_date"),
         "splits":    splits_all,
         "next_mon":  next_mon,
         "next_fri":  next_fri,
     }
+    log.info(
+        "  Next week: " + str(len(calendar["earnings"])) + " earnings, " +
+        str(len(calendar["dividends"])) + " dividends, " +
+        str(len(splits_all)) + " splits"
+    )
+    log.info("  4 weeks:   " + str(len(earnings_4w)) + " earnings, " +
+             str(len(dividends_4w)) + " dividends")
+    return calendar, earnings_4w, dividends_4w
 
-
-def fetch_earnings_calendar_4w(cfg: dict) -> list:
-    """
-    Fetch upcoming earnings calls for all holdings over the next 4 weeks.
-    Returns a flat list sorted by date, each entry includes ticker, name,
-    date, hour, eps_estimate, revenue_est, quarter, year.
-    """
-    from_date    = date.today().isoformat()
-    to_date      = (date.today() + timedelta(weeks=4)).isoformat()
-    all_holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
-    results      = []
-
-    for h in all_holdings:
-        ticker = (h.get("ticker") or "").strip()
-        name   = h.get("name", ticker)
-        if not ticker:
-            continue
-        for e in get_earnings_calendar(ticker, from_date=from_date, to_date=to_date):
-            results.append(dict(e, ticker=ticker, name=name))
-
-    results.sort(key=lambda x: x.get("date", ""))
-    log.info("  4-week earnings calendar: " + str(len(results)) + " events")
-    return results
-
-
-def fetch_dividend_calendar_4w(cfg: dict) -> list:
-    """
-    Fetch upcoming ex-dividend dates for all holdings over the next 4 weeks.
-    Returns a flat list sorted by ex_date, each entry includes ticker, name,
-    ex_date, pay_date, amount, currency.
-    """
-    from_date    = date.today().isoformat()
-    to_date      = (date.today() + timedelta(weeks=4)).isoformat()
-    all_holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
-    results      = []
-
-    log.info("  Fetching 4-week dividend calendar: " + from_date + " -> " + to_date)
-
-    for h in all_holdings:
-        ticker = (h.get("ticker") or "").strip()
-        name   = h.get("name", ticker)
-        if not ticker:
-            continue
-        for d in get_dividends(ticker, from_date=from_date, to_date=to_date):
-            results.append(dict(d, ticker=ticker, name=name))
-
-    results.sort(key=lambda x: x.get("ex_date", ""))
-    log.info("  4-week dividend calendar: " + str(len(results)) + " events")
-    return results
 
 def main():
     log.info("=== Saturday Weekly Summary ===")
@@ -183,16 +156,10 @@ def main():
     week_movements = build_week_movements(snapshot, week_open) if week_open else []
     log.info(str(len(week_movements)) + " movers computed")
 
-    log.info("--- Fetching next-week calendar ---")
-    calendar = fetch_next_week_calendar(cfg)
+    log.info("--- Fetching earnings / dividend / split calendar ---")
+    calendar, earnings_calendar_4w, dividend_calendar_4w = fetch_calendars(cfg)
     next_mon = calendar["next_mon"]
     next_fri = calendar["next_fri"]
-
-    log.info("--- Fetching 4-week earnings calendar ---")
-    earnings_calendar_4w = fetch_earnings_calendar_4w(cfg)
-
-    log.info("--- Fetching 4-week dividend calendar ---")
-    dividend_calendar_4w = fetch_dividend_calendar_4w(cfg)
 
 
 

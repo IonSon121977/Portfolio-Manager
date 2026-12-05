@@ -17,6 +17,9 @@ from shared import (
 
 import yfinance as yf
 
+from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
+from pmlib.prices import normalise_currency                    # noqa: E402
+
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
 SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "SNDK"}
 
@@ -99,7 +102,7 @@ def fetch_insider_transactions(t) -> list:
         if df is None or df.empty:
             return []
         cols = list(df.columns)
-        log.info("  insider cols: " + str(cols))
+        log.debug("  insider cols: " + str(cols))
         results = []
         for _, row in df.head(10).iterrows():
             shares = row.get("Shares")
@@ -140,7 +143,12 @@ def fetch_insider_transactions(t) -> list:
         return []
 
 
-def fetch_fundamentals(holding: dict) -> dict:
+def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
+    """
+    kind: asset_kind() of the ticker. Crypto / commodities / indices are skipped. ETFs get
+    price, 52W range and the few ratios Yahoo has; their earnings history, financials and
+    insider data do not exist on Yahoo (those calls only produced 404 lines in the log).
+    """
     ticker = holding.get("ticker", "").strip()
     name   = holding.get("name", ticker)
     isin   = holding.get("isin", "")
@@ -157,8 +165,10 @@ def fetch_fundamentals(holding: dict) -> dict:
     if not ticker:
         return out
 
-    if ticker in SKIP_TICKERS or "=" in ticker or ticker.endswith("-USD"):
+    if ticker in SKIP_TICKERS or kind in ("crypto", "commodity", "index"):
         out["skip"] = True
+        reason = "in SKIP_TICKERS" if ticker in SKIP_TICKERS else kind
+        log.info("  " + ticker + ": skipped (" + reason + ")")
         return out
 
     try:
@@ -173,7 +183,7 @@ def fetch_fundamentals(holding: dict) -> dict:
             fi       = t.fast_info
             price    = float(fi.last_price    or fi.previous_close or 0)
             prev     = float(fi.previous_close or fi.last_price    or 0)
-            currency = str(fi.currency or "EUR").upper()
+            currency = normalise_currency(fi.currency)
         except Exception as fi_err:
             log.warning("  fast_info failed for " + ticker + " (" + str(fi_err) + ") — using history()")
             try:
@@ -249,9 +259,12 @@ def fetch_fundamentals(holding: dict) -> dict:
             out["short_pct_float"] = safe(info.get("shortPercentOfFloat"), 4)
             out["shares_short"]    = info.get("sharesShort")
 
-            # 52-week
-            out["52w_high"] = safe(info.get("fiftyTwoWeekHigh"))
-            out["52w_low"]  = safe(info.get("fiftyTwoWeekLow"))
+            # 52-week - converted to EUR, because the dashboard compares it with price_eur
+            # (Yahoo gives it in the ticker's own currency: USD, GBX pence, SEK ...)
+            w52_high = info.get("fiftyTwoWeekHigh")
+            w52_low  = info.get("fiftyTwoWeekLow")
+            out["52w_high"] = safe(to_eur(w52_high, currency)) if w52_high else None
+            out["52w_low"]  = safe(to_eur(w52_low,  currency)) if w52_low  else None
 
             # Analyst
             out["sector"]  = info.get("sector", "")
@@ -287,17 +300,28 @@ def fetch_fundamentals(holding: dict) -> dict:
             else:
                 out["analyst_upside_pct"] = None
 
-            log.info("  " + ticker + " OK — P/E=" + str(out.get("pe_ratio", "--")) +
-                     "  short=" + str(out.get("short_pct_float", "--")) +
-                     "  upside=" + str(out.get("analyst_upside_pct", "--")) + "%")
+            parts = []
+            if out.get("pe_ratio") is not None:
+                parts.append("P/E=" + str(out["pe_ratio"]))
+            if out.get("short_pct_float") is not None:
+                parts.append("short=" + str(out["short_pct_float"]))
+            if out.get("analyst_upside_pct") is not None:
+                parts.append("upside=" + str(out["analyst_upside_pct"]) + "%")
+            label = " OK (ETF)" if kind == "etf" else " OK"
+            log.info("  " + ticker + label + " — " + ("  ".join(parts) or "price + 52W only"))
 
         except Exception as e:
             log.warning("  " + ticker + " info failed: " + str(e))
 
-        # Extended data
-        out["earnings_surprise"]      = fetch_earnings_surprise(t)
-        out["revenue_earnings_trend"] = fetch_revenue_earnings_trend(t)
-        out["insider_transactions"]   = fetch_insider_transactions(t)
+        # Extended data - single stocks only
+        if kind == "stock":
+            out["earnings_surprise"]      = fetch_earnings_surprise(t)
+            out["revenue_earnings_trend"] = fetch_revenue_earnings_trend(t)
+            out["insider_transactions"]   = fetch_insider_transactions(t)
+        else:
+            out["earnings_surprise"]      = []
+            out["revenue_earnings_trend"] = []
+            out["insider_transactions"]   = []
 
     except Exception as e:
         out["error"] = str(e)
@@ -310,6 +334,7 @@ def main():
     log.info("=== Fundamentals update ===")
     cfg          = load_config()
     all_holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
+    etfs         = etf_tickers_from_config(cfg)
     log.info("Holdings: " + str(len(all_holdings)))
 
     results   = []
@@ -320,7 +345,7 @@ def main():
         if not ticker:
             continue
         log.info("Fetching: " + ticker)
-        data = fetch_fundamentals(h)
+        data = fetch_fundamentals(h, asset_kind(ticker, etfs))
         results.append(data)
         if "error" not in data and not data.get("skip"):
             total_eur += data.get("value_eur") or 0

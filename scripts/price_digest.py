@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from shared import (
     load_config, save_config, save_json, load_json,
     SNAPSHOT_F, DATA_DIR,
-    get_stock_data, get_company_news, get_earnings_calendar,
+    get_stock_data, get_company_news, get_earnings_calendar, to_eur,
     append_alert, send_email,
     digest_html, news_digest_html, _BASE, log
 )
@@ -36,6 +36,16 @@ def _log_quote(data: dict, extra: str = "") -> None:
         log.info("    OK  " + line)
 
 
+def _value_eur(data: dict, shares) -> float:
+    """
+    Position value from the unrounded EUR price. Multiplying the cent-rounded price_eur by
+    the share count made the total differ from fundamentals.py (e.g. 200 shares x 0.005).
+    """
+    if data.get("price_native") is not None and data.get("currency"):
+        return round(to_eur(data["price_native"], data["currency"]) * shares, 2)
+    return round((data.get("price_eur") or 0) * shares, 2)
+
+
 def build_snapshot(cfg: dict) -> dict:
     snapshot = {
         "stocks":    [],
@@ -50,7 +60,7 @@ def build_snapshot(cfg: dict) -> dict:
             continue
         data = get_stock_data(holding)
         data["shares"]    = holding.get("shares", 0)
-        data["value_eur"] = round((data.get("price_eur") or 0) * data["shares"], 2)
+        data["value_eur"] = _value_eur(data, data["shares"])
         snapshot["stocks"].append(data)
         if "error" not in data:
             snapshot["total_eur"] += data["value_eur"]
@@ -64,7 +74,7 @@ def build_snapshot(cfg: dict) -> dict:
             continue
         data = get_stock_data(holding)
         data["shares"]    = holding.get("shares", 0)
-        data["value_eur"] = round((data.get("price_eur") or 0) * data["shares"], 2)
+        data["value_eur"] = _value_eur(data, data["shares"])
         # Fetch top holdings for the ETF holdings tab
         data["holdings"], data["holdings_meta"] = get_etf_holdings_with_meta(data["ticker"])
         snapshot["etfs"].append(data)
@@ -424,9 +434,9 @@ def main():
                 continue
             news = get_company_news(ticker, days_back=news_days_back,
                         max_articles=max_news, holding_name=name)
+            log.info("  " + ticker + ": " + str(len(news)) + " article(s)")
             if news:
                 holdings_with_news.append({"ticker": ticker, "name": name, "news": news})
-                log.info("  " + ticker + ": " + str(len(news)) + " article(s)")
 
         log.info("--- Sending full morning digest ---")
         label = datetime.utcnow().strftime("%H:%M UTC")
