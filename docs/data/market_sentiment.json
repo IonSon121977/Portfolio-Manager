@@ -11,25 +11,25 @@
         "interpretation": "Neutral"
       },
       "eurusd": {
-        "value": 1.083,
-        "chg_pct": 0.13,
+        "value": 1.0813,
+        "chg_pct": -0.02,
         "score": 50,
         "contribution": 0.0,
         "interpretation": "Neutral"
       },
       "stoxx50": {
         "value": 6201.54,
-        "ma50": 6184.875,
-        "pct_from_ma": 0.27,
+        "ma50": 6182.8494,
+        "pct_from_ma": 0.3,
         "above_ma50": true,
         "score": 55,
         "contribution": 1.2,
         "interpretation": "Uptrend"
       },
       "dax": {
-        "value": 25917.05,
-        "ma50": 25592.3355,
-        "pct_from_ma": 1.27,
+        "value": 25917.0508,
+        "ma50": 25602.5037,
+        "pct_from_ma": 1.23,
         "above_ma50": true,
         "score": 55,
         "contribution": 0.8,
@@ -55,9 +55,9 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.083,
+      "price": 1.0813,
       "prev": 1.0815,
-      "chg_pct": 0.13,
+      "chg_pct": -0.02,
       "ma50": 1.1131,
       "above_ma50": false
     },
@@ -67,18 +67,18 @@
       "price": 6201.54,
       "prev": 6224.8198,
       "chg_pct": -0.37,
-      "ma50": 6184.875,
+      "ma50": 6182.8494,
       "above_ma50": true
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25917.05,
+      "price": 25917.0508,
       "prev": 25826.1094,
       "chg_pct": 0.35,
-      "ma50": 25592.3355,
+      "ma50": 25602.5037,
       "above_ma50": true
     }
   },
-  "updated": "2026-12-04T23:41:46.738071"
+  "updated": "2026-12-05T15:44:08.348354"
 }
