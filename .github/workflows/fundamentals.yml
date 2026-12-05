@@ -31,7 +31,11 @@ jobs:
         run: python scripts/market_sentiment.py
       - name: Run macro calendar
         env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          FRED_API_KEY:   ${{ secrets.FRED_API_KEY }}
+          # only used for the one-time health e-mail when the ECB/FOMC dates run out
+          EMAIL_FROM:     ${{ secrets.EMAIL_FROM }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_TO:       ${{ secrets.EMAIL_TO }}
         run: python scripts/macro_calendar.py
       - name: Commit data files
         run: |
