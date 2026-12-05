@@ -137,7 +137,3 @@ from pmlib.html_saturday import (  # noqa: F401
     saturday_summary_html,
     next_week_calendar_html,
 )
-from pmlib.sentiment import (  # noqa: F401
-    get_perplexity_sentiment,
-    sentiment_html,
-)
