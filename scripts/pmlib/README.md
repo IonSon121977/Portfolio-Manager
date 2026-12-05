@@ -14,5 +14,6 @@
 | `news`, `events` | headlines; earnings, dividends, splits |
 | `notify`, `html_emails`, `html_saturday` | e-mail sending, alert log, HTML templates |
 | `health` | detects silent data failures, writes `docs/data/health.json`, e-mails once per problem |
+| `consensus_alerts` | detects consensus grade flips (Buy/Hold/Sell) between runs, builds the alert e-mail |
 
 Run the tests: `python -m pytest tests -q`
