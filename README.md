@@ -63,7 +63,6 @@ scripts/
     notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
     consensus_alerts.py     #   consensus grade-change detection + alert e-mail
-    morningstar.py          #   Morningstar ratings via mstarpy (currently not called by any script)
   price_digest.py           # Snapshot + morning digest (DIGEST_MODE=full) or movement check (DIGEST_MODE=movement)
   intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
   fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
@@ -185,6 +184,7 @@ Sources like Yahoo can go stale without any error - the broker-rating feed once 
 | Failed price | A ticker returns no price at all |
 | ETF holdings fallback | An iShares ETF fell back to yfinance's partial list, or its cached copy is older than 14 days |
 | Broker-rating feed stale | The newest broker rating across all holdings is older than 10 days |
+| Central-bank dates run out | Fewer than 2 future ECB or FOMC dates are left in `macro_calendar.py` (checked by the Fundamentals workflow) |
 
 Issues are written to `docs/data/health.json` and shown as a banner on the dashboard. You get **one e-mail per problem**, and only if it is seen in **two consecutive runs**, so a single Yahoo hiccup stays quiet. When a problem disappears it is forgotten, so it alerts again if it returns.
 
@@ -195,7 +195,7 @@ Issues are written to `docs/data/health.json` and shown as a banner on the dashb
 - **Yahoo's broker-rating feed can go stale** (it stopped updating in November 2026). The code cannot fix that; the health banner reports it. The feed is still queried in case Yahoo fixes it. Meanwhile, **consensus change alerts** (monthly Buy/Hold/Sell counts, which kept updating) tell you when analyst opinion on a stock shifts — without the individual firm. Free per-firm alternatives checked in Dec 2026: Finnhub (upgrade/downgrade is premium-only), FMP free plan (limited fixed symbol list, few of these tickers), so none was added.
 - **iShares blocks some URLs from GitHub's servers.** The old `…/latest-holdings.csv` links answer `400 Unknown site: uk` there; the Excel download endpoint above works. If a download ever fails, the cached copy is used. To refresh the cache from your own PC: `python scripts/refresh_etf_holdings.py`, then commit `docs/data/etf_holdings_cache.json`.
 - Holdings weights come from the provider's own file and can differ noticeably from yfinance's top-10 numbers (different date and method).
-- **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2026. Add the next year's dates from the ECB and Federal Reserve calendars.
+- **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2027 (ECB) and November 2027 (FOMC). The data-health check warns when fewer than 2 future dates are left; then add the next year's dates from the ECB and Federal Reserve calendars. A test checks that every ECB date is a Thursday and every FOMC date a Wednesday.
 - **Google News RSS can rate-limit** (`HTTP 429`) when many tickers are fetched in a row. The request is retried once after a short wait; if it is still refused, that ticker gets fewer articles.
 - **Summer / winter time:** cron schedules are in UTC and are set for CET. Move every cron line 1 hour earlier in late March (CEST) and back in late October.
 
@@ -209,7 +209,7 @@ python -m pytest tests -q
 ```
 
 - Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
-- They cover ETF parsing and fallbacks, rating merge/alert logic, consensus change alerts, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
+- They cover ETF parsing and fallbacks, rating merge/alert logic, consensus change alerts, e-mail addresses never written to the config, the ECB/FOMC date lists and their expiry warning, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
 - **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
 
 ---
@@ -232,7 +232,8 @@ npm run dev
 
 - All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
 - The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
-- The repository and GitHub Pages are public, so `portfolio_config.json` (tickers, shares, ISINs, alert e-mail addresses) and every file in `docs/data/` can be read by anyone.
+- The repository and GitHub Pages are public, so `portfolio_config.json` (tickers, shares, ISINs) and every file in `docs/data/` can be read by anyone.
+- The e-mail addresses come only from the `EMAIL_FROM` / `EMAIL_TO` secrets. When a workflow saves `portfolio_config.json`, the e-mail fields are written empty; older commits in the git history still contain the addresses that were stored before.
 
 ---
 
@@ -315,7 +316,7 @@ npm run dev
 | Hosting | GitHub Pages (free) |
 | CI/CD | GitHub Actions (free tier) |
 | Language | Python 3.11 + vanilla HTML/JS/CSS for the dashboard; Next.js/TypeScript for `webapp/` |
-| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `mstarpy`, `curl_cffi` (tests: `pytest`) |
+| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `curl_cffi` (tests: `pytest`) |
 
 ---
 
@@ -323,9 +324,9 @@ npm run dev
 
 | Secret | Required | Used by | Description |
 |---|---|---|---|
-| `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | SMTP sender address |
-| `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | SMTP app password |
-| `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | Recipient email address |
+| `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP sender address — not stored in the repo |
+| `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP app password |
+| `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | Recipient email address — not stored in the repo |
 | `FRED_API_KEY` | Optional | Fundamentals Update (`macro_calendar.py`) | FRED key — for CPI/NFP/HICP release dates; without it only ECB + FOMC are shown |
 
 ---
