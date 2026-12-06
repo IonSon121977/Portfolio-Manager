@@ -1,0 +1,237 @@
+# Portfolio-Manager — handoff for Claude Code
+
+Read this whole file before doing anything. It summarises two long sessions (5–6 Dec 2026) in
+which the project was reviewed, fixed and extended. **This file contains no private data** (no
+share counts, position values, e-mail addresses or passwords) and is safe to keep in the public repo.
+
+---
+
+## 1. How the owner wants to work (most important)
+
+1. **If anything is unclear, ask first.** Don't guess, don't start building.
+2. **Show a preview / plan for approval before building anything new** (mockup, layout or
+   step list), then wait for a "yes". Bug fixes found along the way: say so clearly in the reply.
+3. **Never hand over code changes without running the full test suite and fixing every failure.**
+   Also check that the new tests actually fail when the feature is broken (see §7: mutation check).
+4. Suggestions must be based on the real code and data (read first), not generic advice.
+   When a fact comes from somewhere else (e.g. an old handoff), verify it — this handoff once
+   said "SPYY has no sector data", which was wrong.
+5. The owner wants **facts presented clearly to make their own decisions** — no buy/sell
+   recommendations, no "business" ideas. When asked "does X make sense?", give the numbers.
+6. **Free only:** no paid APIs or services.
+7. **Delivery: one zip with the repo's folder structure**, cumulative since the original `main`,
+   plus `FILES_TO_DELETE.txt`. Verify each zip by applying it to a clean copy of `main` and
+   running the tests. Pushing from Claude Code failed: the session had no push access to
+   `ionson121977/Portfolio-Manager` (the Claude GitHub App must be installed on the repo with
+   write access, via https://claude.ai/connect-github). If the owner says access is fixed, try
+   `add_repo` again; otherwise keep delivering zips.
+8. Keep replies concise and in English.
+
+---
+
+## 2. Project in one paragraph
+
+Python scripts run as scheduled GitHub Actions jobs, fetch data (yfinance, iShares/SSGA holdings
+files, news RSS feeds, FRED), write JSON to `docs/data/`, and a static dashboard
+(`docs/index.html`, vanilla JS) is served by GitHub Pages:
+https://ionson121977.github.io/Portfolio-Manager/ . E-mails go out via SMTP. Library code lives
+in `scripts/pmlib/` (one module per concern, max 400 lines per module — a test enforces this);
+`scripts/shared.py` is only a facade. **The repo, GitHub Pages and the Actions logs are public.**
+Owner's time zone: Europe/Vienna. Portfolio: 40 stocks/other + 6 ETFs in `portfolio_config.json`;
+only ~10 are real positions (share counts only in the `HOLDINGS` secret), the rest is an
+intentional **watchlist** (shares = 0).
+
+Workflows: `price_digest.yml` (morning digest, cron `03 5` UTC Mon–Fri), `movement_check.yml`
+(6×/day: price_digest in movement mode + intelligence.py), `fundamentals.yml` (6×/day:
+fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 10:02 CET),
+`deploy.yml`, `tests.yml`.
+
+---
+
+## 3. Status — VERIFY FIRST
+
+Delivered last: **`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
+everything of v5 is assumed applied; v10 = 30 changed/new files + 2 to delete;
+**193 tests passed** on a clean copy of `main` + v10). v6–v9 were intermediate zips; v10 contains
+them all. **It is not known whether the owner has applied v10.** Check in the repo:
+
+- [ ] v10 applied? Quick checks: `scripts/pmlib/scores.py`, `etf_breakdown.py`, `etf_geo.py`
+      exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
+      `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
+- [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
+- [ ] `python -m pytest tests -q` → expected **204 passed** (193 with v10 only).
+- [ ] After the first runs on GitHub:
+  - Stock Scores tab: scores present (before the first Fundamentals run it says "Scores appear
+    after the next Fundamentals run"); Momentum filled (needs `chg_6m_pct` / `chg_12m_pct`);
+    ⚠ on SMSN.L and ASML (currency mismatch); INTC shows "P/E Ratio (forward)".
+  - Exposure tab: sector / currency / country / region / market tables; note says QDVE is
+    "United States by a fixed rule"; no "(no breakdown)" lines unless a download failed.
+  - Actions log: search for **"not in the map, kept as-is"** — a sector or country name the
+    mapping does not know yet (add it to `etf_breakdown.py` / `etf_geo.py`).
+  - `docs/data/etf_holdings_cache.json` entries get a `breakdown` (old entries have none until
+    the next successful download); SPYY.DE now appears in it too.
+  - Saturday e-mail: "Top Movers This Week" with columns 1W Ago / Now / 1W Chg.
+  - Stock Scores "Div Yield" shows e.g. 0.87 % for MSFT (was 87 %).
+- [ ] From v5 (owner must check, names only): GitHub Secrets `EMAIL_FROM`, `EMAIL_PASSWORD`,
+      `EMAIL_TO`, `HOLDINGS`, optional `FRED_API_KEY`. In the 6 Dec data there was no
+      "HOLDINGS secret is not set" warning, so `HOLDINGS` appears to be set.
+
+---
+
+## 4. What was changed
+
+### v5 (first session, applied by the owner — confirmed 6 Dec)
+Removed AI weekly brief, Perplexity sentiment, Morningstar, Finnhub leftovers. Fixed 52W in EUR,
+London pence, ETF 404 spam, Saturday calendar passes, Google News 429, rounding, e-mail addresses
+written to the config, ECB/FOMC 2027 dates. Added consensus change alerts, 1W/1M change in EUR,
+"What changed this week", Option A privacy (`HOLDINGS` secret, public files with % only,
+Exposure tab). Details: git history / earlier handoff.
+
+### v6
+- **Privacy fix:** `docs/data/week_open.json` (written on Mon 30 Nov, before v5) still contained
+  share counts, EUR values and the total → cleaned, then deleted (see Q1).
+- **Q1 – Saturday "Top Movers" by 1W:** `build_week_movements(snapshot)` in
+  `saturday_summary.py` uses `chg_1w_pct` (price 1W ago = price / (1 + chg)); stale/error rows
+  skipped; columns 1W Ago / Now / 1W Chg. `week_open.json` and the Monday save in
+  `price_digest.py` removed (nothing else used it). `docs/email_preview.html` headers updated.
+- **Q2 – Sector / currency look-through for ETFs:** new `pmlib/etf_breakdown.py`: split of the
+  **whole** fund from every holding (not only the top 25); cash / FX / futures → "Cash & other"
+  (net-negative bucket dropped); scaled to 100. iShares sector names (German "IT",
+  "Gesundheitsversorgung", … and English GICS) mapped to Yahoo's names; unknown labels kept + logged.
+  Validated: EUNK split from 379 holdings matches iShares' own "Portfolioallokation" within
+  ±0.03 points. Breakdown travels via `holdings_meta["breakdown"]` → `price_digest` moves it to
+  the ETF row → `exposure.py`; stored in the holdings cache.
+
+### v7
+- **SPYY (SSGA) fully split:** the SSGA xlsx has sector, currency and "Trade Country Name" for
+  all ~2,229 holdings (`etf_ssga.ssga_breakdown`, same `breakdown_rows` with SSGA's percent
+  weights). "Unassigned" sector → "Other". Lines rounding to 0.00 are dropped.
+- **Country / region / market:** new `pmlib/etf_geo.py`. Countries: direct stocks = Yahoo
+  `country` (HQ); SPYY = every holding; iShares = top countries from the workbook's
+  "Portfolioallokation" tab (issuer's seat) + "ETF other countries". German names mapped to
+  Yahoo's English names. Regions (continents) and MSCI market (Developed / Emerging with regions
+  under each; Russia "Not classified"). MSCI list checked against the **2026 Market
+  Classification Review (23 Jun 2026)**: Korea stays EM; **Greece moves to Developed with the
+  May 2027 index review → change one line in `etf_geo.py` then.**
+- `etf_spreadsheet.py` split into `spreadsheetml_sheets()` + `holdings_csv()` (one parse, all tabs);
+  `etf_ishares.download_ishares()` returns (CSV, countries).
+- Exposure tab: tables by sector, currency, country, region, market (owner chose: both region
+  views, country kept next to region). Owner's real EUNK / SPYY files added as test fixtures
+  (EUNK trimmed to the two tabs used).
+
+### v8
+- **SPYY fallback:** each successful SSGA download is cached (`_etf_cache_store`), used when the
+  download fails (`source: "ssga-cache"`, dashboard label "SSGA (cached copy)").
+- **Health check** (`health.py`) now covers SPYY too: fallback to yfinance, or cache > 14 days.
+- **QDVE:** its iShares file has no country block (only sub-industries). Owner chose a **fixed
+  rule**: `FIXED_COUNTRY = {"QDVE.DE": "United States"}` in `etf_geo.py`, used only when the
+  provider gives no countries; dashboard says it is a fixed rule. Facts behind it: SSGA lists all
+  QDVE holdings it also holds (99.3 % of QDVE) as United States; by legal seat Accenture,
+  Seagate, TE (Ireland) and NXP (Netherlands) differ ≈ 1.9 % of QDVE. QDVE file added as fixture.
+
+### v9 — stock score rebuilt (owner: "I'm not confident with the scores")
+Verified by running the old browser `calcScore` on the real data. Findings and fixes:
+- **A. Bug:** Yahoo's `debtToEquity` is a percentage (28.5 = 0.285); code treated it as a ratio
+  → 23 of 24 stocks got 0/15 debt points. Now divided by 100.
+- **B. Plausibility guard:** FCF yield outside ±50 %, P/S < 0.05, P/B outside 0.05–200,
+  P/E between 0 and 1 → left out, flagged ⚠ (SMSN.L FCF yield 38,473 %, ASML P/B 1,136).
+  Also ⚠ when Yahoo's `currency` ≠ `financialCurrency` (new field), e.g. SMSN.L USD vs KRW.
+- **C. Missing ≠ 0:** missing values are left out; coverage "n of m metrics" shown; a pillar
+  needs ≥ 50 % of its applicable weight, the total needs 2 of 3 pillars (weights rescaled).
+- **D.** ETFs removed from the score table (owner's choice).
+- **E.** "Financial Services": debt/equity, current ratio, gross margin = n/a.
+- **F. Momentum** = 12M change 50 pts + 6M change 30 pts (EUR, `performance.get_long_changes`,
+  2-year daily closes, that day's FX) + 52W position 20 pts. Analyst upside **shown only**
+  (owner's choice). Quick ratio shown only.
+- **G.** Score computed in Python, `scripts/pmlib/scores.py`, by `fundamentals.py` for stocks
+  only (`data["score"]`); dashboard only displays it (breakdown shows each metric's points /
+  status: ok, missing, implausible, n/a, info). Bands/weights otherwise unchanged; they are the
+  project's own choices, not a published model (the code comment's research citations do not
+  define them).
+- **Also fixed:** "Div Yield" column — Yahoo's `dividendYield` is already a percentage, the
+  dashboard multiplied by 100 (MSFT showed 87 %). README's score section rewritten (it listed
+  beta / analyst upside as inputs and claimed a QVM column on the main dashboard).
+- Duplicate `scripts/pmlib/pmlib_README.md` deleted (owner approved).
+- Real Yahoo rows of 6 Dec frozen in `tests/fixtures/fundamentals_sample.json`.
+
+### v10
+- Forward P/E labelled: `fundamentals.py` stores `pe_source` ("trailing" / "forward" / "");
+  breakdown shows "P/E Ratio (forward)" + note. Relevant for loss-makers (Yahoo has no trailing
+  P/E then; e.g. INTC margin −20 %, forward P/E 32.7 → 10/30 pts).
+
+### v11 (only the 4 files changed since v10; owner treats v10 as committed)
+- **VSTOXX removed (option a2):** Yahoo returns "not found" for `V2TX.DE`, `OVS.EX` and `^V2TX`.
+  `market_sentiment.py` now uses VIX 20 %, EUR/USD 15 %, Euro Stoxx 50 25 %, DAX 15 %.
+- **Missing indicator ≠ neutral:** it is left out and the other weights are rescaled
+  (`weight_pct` per component); `missing`, `used`, `of` in the JSON and logged as a warning.
+  Fewer than 3 of 4 → score `None`, "Not available". Bands unchanged. 6 Dec data: 52 → 53.
+- **Dashboard:** the banner read `vix.value` (the file stores `price`), so VIX always showed "—";
+  fixed. Advice sentences ("consider position sizing", "defensive positioning may be prudent",
+  "may outperform") replaced by one line of facts (`sentimentFacts()`), also used on the Market tab.
+  VSTOXX card and banner item removed. Option a1 (STOXX's own `h_v2tx.txt` file) was not tried:
+  stoxx.com is blocked from the sandbox; the owner would have to check the URL in a browser.
+- Tests: `tests/test_market_sentiment.py` (11 tests; the JS fact line runs in node, skipped if node
+  is missing). Mutation check 13/13 caught. **204 passed.**
+
+**New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
+`test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,
+`test_period_and_weekly.py`, `test_health.py`.
+
+---
+
+## 5. Open questions / decisions
+
+**Answered this session:** Q1 switch movers to 1W + delete `week_open.json` (done);
+Q2 ETF sector/currency look-through (done, extended to country/region/market);
+**Q5 git history cleaning: owner said "don't do it"** — do not propose again.
+
+**Still open (not yet discussed again):**
+1. **Earnings alert speed:** reuse the dates saved by the Saturday job (−21 s every morning) but
+   mid-week announced dates would be missed until Saturday — do it or not?
+2. **Morning digest time:** cron `03 5` UTC = **06:03 CET**, but the workflow comment says 08:03.
+   Which is intended?
+3. Remaining options from the "information to read" list: (2) profit/loss per position (needs
+   purchase price/date, must stay private); (3) context in movement alerts (market/index move +
+   headlines); (4) watchlist table with the owner's own price levels.
+4. SMSN.L: after removing impossible values, its remaining Yahoo values (P/E 2.2, P/B 0.7,
+   revenue growth +127 %) are inside the plausible ranges and give it the top score, with ⚠.
+   Could not be checked live (Yahoo blocked in the cloud sandbox). Just facts so far — nothing asked.
+
+**Declined by the owner (don't propose again):** automatic summer/winter-time cron handling,
+pinning dependency versions, investigating the SMSN.L quote, "business"/product ideas,
+cleaning the git history.
+**Kept on purpose:** `webapp/` (Next.js, not deployed by any workflow; shows 0 for shares/value;
+it has its own score code that was not changed).
+
+---
+
+## 6. Known limitations (facts, checked Dec 2026)
+
+- Yahoo broker up/downgrade feed stale since 2026-11-12 (health check reports it). Free
+  alternatives checked: Finnhub upgrade/downgrade = premium only; FMP free plan = fixed ~87
+  symbols. None added.
+- GitHub Pages on a free account requires a public repo; private Pages needs Enterprise Cloud.
+- Companies "via ETFs" use each ETF's top 25 only (a minimum). Sector / currency use all
+  holdings; iShares countries only the top countries (rest "ETF other countries", ≈ 0.7 % of the
+  portfolio on 6 Dec); QDVE country is a fixed rule.
+- Country definitions differ by source: Yahoo = HQ, iShares = issuer's seat, SSGA = trade country.
+- iShares and SSGA give the trading currency per holding (TSMC → TWD), not the reporting currency.
+- Cosmetic: exposure row "Taiwan Semiconductor Manufacturing Co. L" (SSGA name cut off).
+- Cron times are UTC and set for CET (winter); manual change needed in late March / October.
+- The dashboard password is a client-side check only; it hides the page, it protects no data.
+- The cloud sandbox used for these sessions could not reach Yahoo or iShares (proxy 403), so
+  live values could not be re-checked there; the owner's uploaded files were used instead.
+
+---
+
+## 7. How changes were verified (repeat this)
+
+- Full suite: `pip install -r requirements.txt pytest`, `python -m pytest tests -q`.
+- **Mutation check:** for each new rule, temporarily break the code (one small text replacement
+  per case), run the tests, confirm at least one fails, restore. Every case in v6–v10 was caught
+  (Q1/Q2 12, v7 18, v8 10, v9 18, v10 4). Mutations that slipped through led to new tests.
+- Tests must not touch `docs/data/` (one test once wrote to the real ETF cache — fixed with the
+  `cache` fixture) and must not call Yahoo (stub `get_long_changes`, `_download_rows`, `_get`).
+- Dashboard: served `docs/` locally with test data and rendered the tab with headless Chromium
+  (Playwright), checking for JS errors.
+- Zip: applied to a clean copy of the uploaded `main`, deleted the listed files, ran the suite.
