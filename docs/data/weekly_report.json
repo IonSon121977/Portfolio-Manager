@@ -83,27 +83,44 @@
       "freq": "",
       "ticker": "GOOG",
       "name": "Alphabet (Google) Class C"
-    },
-    {
-      "ex_date": "2026-12-14",
-      "pay_date": "None",
-      "record_date": "",
-      "amount": 0.09,
-      "currency": "EUR",
-      "freq": "",
-      "ticker": "STMPA.PA",
-      "name": "STMicroelectronics"
-    },
-    {
-      "ex_date": "2026-12-31",
-      "pay_date": "None",
-      "record_date": "",
-      "amount": 0.9,
-      "currency": "EUR",
-      "freq": "",
-      "ticker": "TTE.PA",
-      "name": "TotalEnergies SE"
     }
   ],
-  "generated": "2026-12-06T09:36:42.492662"
+  "what_changed": {
+    "since": null,
+    "baseline": true,
+    "grade_changes": [],
+    "target_changes": [],
+    "new_dates": [],
+    "movers": [
+      {
+        "ticker": "BTC-USD",
+        "name": "Bitcoin",
+        "chg_1w_pct": -22.13
+      },
+      {
+        "ticker": "MU",
+        "name": "Micron Technology Inc.",
+        "chg_1w_pct": 13.94
+      },
+      {
+        "ticker": "ANET",
+        "name": "Arista Networks",
+        "chg_1w_pct": 13.75
+      },
+      {
+        "ticker": "SMSN.L",
+        "name": "Samsung Electronics GDR",
+        "chg_1w_pct": 11.14
+      },
+      {
+        "ticker": "MRVL",
+        "name": "Marvell Technology",
+        "chg_1w_pct": 9.58
+      }
+    ],
+    "health": [
+      "Broker rating feed looks stale: newest rating is 2026-11-12 (24 days old). Yahoo may have stopped updating it."
+    ]
+  },
+  "generated": "2026-12-06T19:40:24.564154"
 }
