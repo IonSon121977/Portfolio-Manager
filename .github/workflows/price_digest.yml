@@ -24,6 +24,7 @@ jobs:
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           EMAIL_TO:       ${{ secrets.EMAIL_TO }}
           DIGEST_MODE:    "full"
+          HOLDINGS:       ${{ secrets.HOLDINGS }}   # share counts, never stored in the repo
         run: python scripts/price_digest.py
       - name: Commit snapshot
         run: |
