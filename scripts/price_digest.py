@@ -12,6 +12,7 @@ from pathlib import Path
 from datetime import datetime, date, timedelta
 
 sys.path.insert(0, str(Path(__file__).parent))
+from pmlib.performance import get_period_changes   # noqa: E402
 from shared import (
     load_config, save_config, save_json, load_json,
     SNAPSHOT_F, DATA_DIR,
@@ -21,6 +22,8 @@ from shared import (
 )
 from pmlib.etf_holdings import get_etf_holdings_with_meta   # noqa: E402
 from pmlib.health import snapshot_issues, update_health     # noqa: E402
+from pmlib.holdings import holdings_issues                  # noqa: E402
+from pmlib.public_data import public_snapshot               # noqa: E402
 
 WEEK_OPEN_F    = DATA_DIR / "week_open.json"
 ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
@@ -28,8 +31,9 @@ ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
 
 def _log_quote(data: dict, extra: str = "") -> None:
     """One log line per quote. A stale quote is a WARNING, never a plain 'OK'."""
+    # No position value / share count here: Actions logs of a public repo are public.
     line = ("EUR " + str(data["price_eur"]) + "  (" + "{:+.2f}".format(data["change_pct"]) + "%)" +
-            "  value EUR " + str(data["value_eur"]) + extra)
+            extra)
     if data.get("stale"):
         log.warning("    STALE " + line + "  <- " + data.get("stale_reason", ""))
     else:
@@ -61,6 +65,7 @@ def build_snapshot(cfg: dict) -> dict:
         data = get_stock_data(holding)
         data["shares"]    = holding.get("shares", 0)
         data["value_eur"] = _value_eur(data, data["shares"])
+        data.update(get_period_changes(data))      # 1W / 1M change in EUR
         snapshot["stocks"].append(data)
         if "error" not in data:
             snapshot["total_eur"] += data["value_eur"]
@@ -75,6 +80,7 @@ def build_snapshot(cfg: dict) -> dict:
         data = get_stock_data(holding)
         data["shares"]    = holding.get("shares", 0)
         data["value_eur"] = _value_eur(data, data["shares"])
+        data.update(get_period_changes(data))      # 1W / 1M change in EUR
         # Fetch top holdings for the ETF holdings tab
         data["holdings"], data["holdings_meta"] = get_etf_holdings_with_meta(data["ticker"])
         snapshot["etfs"].append(data)
@@ -400,16 +406,19 @@ def main():
         str(len(cfg["portfolio"]["etfs"])) + " ETFs"
     )
     snapshot = build_snapshot(cfg)
-    log.info("Total portfolio value: EUR " + "{:,.2f}".format(snapshot["total_eur"]))
-    save_json(SNAPSHOT_F, snapshot)
+    public   = public_snapshot(snapshot, cfg)        # no shares / EUR amounts: public repo
+    log.info("Portfolio change: day " + str(public["portfolio"]["day_pct"]) + "%  1W " +
+             str(public["portfolio"]["w1_pct"]) + "%  1M " + str(public["portfolio"]["m1_pct"]) + "%")
+    save_json(SNAPSHOT_F, public)
     log.info("Snapshot saved -> " + str(SNAPSHOT_F))
-    update_health("snapshot", snapshot_issues(snapshot), cfg)
+    update_health("snapshot", snapshot_issues(snapshot) +
+                  holdings_issues(cfg, bool(os.environ.get("GITHUB_ACTIONS"))), cfg)
 
     if datetime.utcnow().weekday() == 0:
         existing  = load_json(WEEK_OPEN_F, {})
         today_str = datetime.utcnow().strftime("%Y-%m-%d")
         if existing.get("timestamp", "")[:10] != today_str:
-            save_json(WEEK_OPEN_F, snapshot)
+            save_json(WEEK_OPEN_F, public)
             log.info("Monday open snapshot saved -> " + str(WEEK_OPEN_F))
 
     if mode == "full":

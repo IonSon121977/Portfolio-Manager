@@ -4,6 +4,8 @@ saturday_summary.py - Triggered every Saturday at 10:00 CET
 
 Sends weekly roundup email:
   - Portfolio total + week-over-week change
+  - What changed this week (grades, targets, new dates, movers, data problems)
+  - 1-week / 1-month change per stock and ETF
   - Top movers of the week
   - Analyst rating changes from past 5 days
   - News from past 5 days
@@ -23,8 +25,34 @@ from shared import (
     log
 )
 from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
+from pmlib.public_data import restore_values                    # noqa: E402
+from pmlib.weekly_changes import (                              # noqa: E402
+    build_state, pick_previous, compare, what_changed_html,
+)
 
-WEEK_OPEN_F = DATA_DIR / "week_open.json"
+WEEK_OPEN_F    = DATA_DIR / "week_open.json"
+WEEKLY_STATE_F = DATA_DIR / "weekly_state.json"
+FUND_F         = DATA_DIR / "fundamentals.json"
+HEALTH_F       = DATA_DIR / "health.json"
+
+
+def what_changed(cfg: dict, snapshot: dict, intel_data: dict,
+                 earnings_4w: list, dividends_4w: list) -> dict:
+    """Compare this Saturday with the previous one and store this week's state."""
+    today  = date.today()
+    names  = {h["ticker"]: h.get("name", h["ticker"])
+              for h in cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"] if h.get("ticker")}
+    stored = load_json(WEEKLY_STATE_F, {})
+    prev   = pick_previous(stored, today)
+    cur    = build_state(intel_data, load_json(FUND_F, {"holdings": []}),
+                         earnings_4w, dividends_4w, today)
+    result = compare(prev, cur, earnings_4w, dividends_4w, snapshot,
+                     load_json(HEALTH_F, {}), names)
+    save_json(WEEKLY_STATE_F, {"current": cur, "previous": prev})
+    log.info("  What changed: " + ("baseline saved" if result["baseline"] else
+             str(len(result["grade_changes"])) + " grade, " + str(len(result["target_changes"])) +
+             " target, " + str(len(result["new_dates"])) + " new date(s)"))
+    return result
 
 
 def next_weekday_range():
@@ -141,17 +169,13 @@ def fetch_calendars(cfg: dict) -> tuple:
 def main():
     log.info("=== Saturday Weekly Summary ===")
     cfg = load_config()
-    snapshot   = load_json(SNAPSHOT_F, {"stocks": [], "etfs": [], "total_eur": 0})
+    snapshot   = load_json(SNAPSHOT_F, {"stocks": [], "etfs": []})
     week_open  = load_json(WEEK_OPEN_F, {})
     intel_data = load_json(INTEL_F, {"holdings": []})
-    if week_open:
-        snapshot["week_start_eur"] = week_open.get("total_eur")
-        log.info(
-            "  Week: EUR " + "{:,.2f}".format(snapshot["week_start_eur"]) +
-            "  ->  EUR " + "{:,.2f}".format(snapshot["total_eur"])
-        )
-    else:
-        log.info("  No week_open.json - week change omitted")
+    # snapshot.json is public (no shares / EUR values): rebuild them from the HOLDINGS secret.
+    # The portfolio week change now comes from each position's 1-week change.
+    restore_values(snapshot, cfg)
+    log.info("  Portfolio 1W change available: " + ("yes" if snapshot.get("week_start_eur") else "no"))
 
     week_movements = build_week_movements(snapshot, week_open) if week_open else []
     log.info(str(len(week_movements)) + " movers computed")
@@ -163,8 +187,13 @@ def main():
 
 
 
+    log.info("--- What changed this week ---")
+    changes = what_changed(cfg, snapshot, intel_data, earnings_calendar_4w, dividend_calendar_4w)
+
     log.info("--- Building and sending Saturday email ---")
     past_html = saturday_summary_html(snapshot, intel_data, week_movements)
+    stocks_marker = "<h2 style='font-size:14px;color:#f0f2f5;margin:0 0 10px'>Stocks</h2>"
+    past_html = past_html.replace(stocks_marker, what_changed_html(changes) + stocks_marker, 1)
     cal_html  = next_week_calendar_html(calendar, fmt_date(next_mon), fmt_date(next_fri))
 
     news_marker   = "<h2 style='font-size:14px;color:#f0f2f5;margin:24px 0 12px'>News This Week</h2>"
@@ -217,6 +246,7 @@ def main():
       "ipos":               [],
       "earnings_calendar":  earnings_calendar_4w,
       "dividend_calendar":  dividend_calendar_4w,
+      "what_changed":       changes,
       "generated":          datetime.utcnow().isoformat(),
     })
     log.info("Weekly report JSON saved -> " + str(WEEKLY_F))

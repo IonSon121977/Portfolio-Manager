@@ -19,6 +19,7 @@ import yfinance as yf
 
 from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
 from pmlib.prices import normalise_currency                    # noqa: E402
+from pmlib.public_data import public_fundamentals              # noqa: E402
 
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
 SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "SNDK"}
@@ -370,9 +371,10 @@ def main():
             return [_sanitize(v) for v in obj]
         return obj
 
-    save_json(FUNDAMENTALS_F, _sanitize(output))
+    # public repo: no share counts / EUR position values in the saved file
+    save_json(FUNDAMENTALS_F, public_fundamentals(_sanitize(output)))
     log.info("Saved " + str(len(results)) + " holdings -> " + str(FUNDAMENTALS_F))
-    log.info("Total portfolio EUR: " + "{:,.2f}".format(total_eur))
+    log.info("Fundamentals saved for " + str(len(results)) + " tickers")
     log.info("=== Done ===")
 
 
