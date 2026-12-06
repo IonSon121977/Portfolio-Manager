@@ -1,7 +1,14 @@
 {
-  "updated": "2026-12-06T09:50:33+00:00",
+  "updated": "2026-12-06T17:36:12+00:00",
   "scopes": {
-    "snapshot": [],
+    "snapshot": [
+      {
+        "key": "holdings-secret",
+        "scope": "snapshot",
+        "message": "HOLDINGS secret is not set - share counts are still read from portfolio_config.json, which is public.",
+        "since": "2026-12-06"
+      }
+    ],
     "intelligence": [
       {
         "key": "ratings-feed-stale",
@@ -12,12 +19,14 @@
     ]
   },
   "streak": {
+    "holdings-secret": 1,
     "ratings-feed-stale": 2
   },
   "alerted": {
     "ratings-feed-stale": "2026-12-06"
   },
   "first_seen": {
+    "holdings-secret": "2026-12-06",
     "ratings-feed-stale": "2026-12-05"
   }
 }
