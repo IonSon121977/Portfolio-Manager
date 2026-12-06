@@ -1,5 +1,11 @@
 [
   {
+    "ts": "2026-12-06 09:50 UTC",
+    "type": "health",
+    "ticker": "",
+    "message": "Broker rating feed looks stale: newest rating is 2026-11-12 (24 days old). Yahoo may have stopped updating it."
+  },
+  {
     "ts": "2026-12-06 09:36 UTC",
     "type": "weekly_summary",
     "ticker": "",
@@ -2992,11 +2998,5 @@
     "type": "movement",
     "ticker": "ANET",
     "message": "ANET UP [CROSSED 3%] | vs morning: +3.4% | vs last check: +3.4% (morning EUR 146.82, last EUR 146.82, now EUR 151.81)"
-  },
-  {
-    "ts": "2026-11-03 12:44 UTC",
-    "type": "earnings",
-    "ticker": "SMHN.DE",
-    "message": "SMHN.DE earnings on 2026-11-05"
   }
 ]
