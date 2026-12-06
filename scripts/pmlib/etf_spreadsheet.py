@@ -17,14 +17,12 @@ def _num_str(v: str, typ: str = "") -> str:
     return v
 
 
-def _spreadsheetml_to_csv(xml_text: str):
+def spreadsheetml_sheets(xml_text: str):
     """
-    Convert an Excel-2003 XML workbook (what iShares' get-fund-document endpoint returns,
-    Content-Type application/vnd.ms-excel) into CSV text of the sheet that holds the
-    holdings table. Returns None if this is not such a workbook.
+    Excel-2003 XML workbook (what iShares' get-fund-document endpoint returns,
+    Content-Type application/vnd.ms-excel) -> [(sheet name, rows)], rows = lists of cell
+    strings. Returns None if this is not such a workbook.
     """
-    import csv as _csv
-    import io as _io
     import xml.etree.ElementTree as ET
 
     head = xml_text.lstrip()[:600]
@@ -75,6 +73,13 @@ def _spreadsheetml_to_csv(xml_text: str):
                 cells.append(_num_str(text, typ))
             rows.append(cells)
         sheets.append((name, rows))
+    return sheets
+
+
+def holdings_csv(sheets: list):
+    """[(sheet name, rows)] -> CSV text of the sheet that holds the holdings table, or None."""
+    import csv as _csv
+    import io as _io
 
     def is_holdings(rows):
         for r in rows[:40]:
@@ -93,3 +98,9 @@ def _spreadsheetml_to_csv(xml_text: str):
     buf = _io.StringIO()
     _csv.writer(buf).writerows(pick)
     return buf.getvalue()
+
+
+def _spreadsheetml_to_csv(xml_text: str):
+    """Workbook XML -> CSV text of the holdings sheet (None if not a workbook / no table)."""
+    sheets = spreadsheetml_sheets(xml_text)
+    return holdings_csv(sheets) if sheets is not None else None

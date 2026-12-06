@@ -11,7 +11,7 @@ disappears it is forgotten, so it alerts again if it comes back.
 from datetime import date, datetime, timezone
 
 from .core import DATA_DIR, load_json, save_json, log
-from .etf_common import ISHARES_PRODUCTS
+from .etf_common import ISHARES_PRODUCTS, SSGA_PRODUCTS
 from .ratings_history import newest_broker_date
 
 HEALTH_F = DATA_DIR / "health.json"
@@ -38,14 +38,18 @@ def snapshot_issues(snapshot: dict, today: date = None) -> list:
 
     for etf in snapshot.get("etfs", []):
         tk, meta = etf.get("ticker", "?"), etf.get("holdings_meta") or {}
-        if tk not in ISHARES_PRODUCTS:
+        if tk in ISHARES_PRODUCTS:
+            provider = "iShares"
+        elif tk in SSGA_PRODUCTS:
+            provider = "SSGA"
+        else:
             continue
         src = meta.get("source")
         if src in ("yfinance", "none"):
             issues.append(_issue(f"etf-fallback:{tk}", "snapshot",
-                                 f"{tk}: iShares download failed, showing only {len(etf.get('holdings', []))} "
-                                 f"holdings from {src}"))
-        elif src == "ishares-cache":
+                                 f"{tk}: {provider} download failed, showing only {len(etf.get('holdings', []))} "
+                                 f"holdings from {src} and no sector / currency / country split"))
+        elif src in ("ishares-cache", "ssga-cache"):
             try:
                 age = (today - date.fromisoformat(meta.get("as_of", ""))).days
             except ValueError:

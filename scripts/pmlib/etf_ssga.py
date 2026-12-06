@@ -1,8 +1,15 @@
-"""etf_ssga.py -- holdings of SPDR/SSGA ETFs from the daily xlsx file (SPYY.DE)."""
+"""
+etf_ssga.py -- holdings of SPDR/SSGA ETFs from the daily xlsx file (SPYY.DE).
+
+The file lists every holding (~2,200 for SPYY) with sector, trading currency and
+"Trade Country Name", so the sector / currency / country split covers the whole fund.
+"""
 
 import io
 import urllib.request
 
+from .core import log
+from .etf_breakdown import breakdown_rows
 from .etf_common import SSGA_PRODUCTS
 
 
@@ -18,8 +25,7 @@ def _weight(raw_w) -> float:
         return 0.0
 
 
-def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
-    """Rows of the workbook -> [{ticker (ISIN), name, weight_pct}, ...]."""
+def _header(all_rows: list) -> int:
     hdr_idx = None
     for i, row in enumerate(all_rows):
         if row is None:
@@ -31,7 +37,21 @@ def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
             break
     if hdr_idx is None:
         raise ValueError("Could not find header row in SSGA xlsx")
+    return hdr_idx
 
+
+def ssga_breakdown(all_rows: list, tag: str = "") -> dict:
+    """Rows of the workbook -> sector / currency / country split of all holdings, or None."""
+    try:
+        return breakdown_rows(all_rows, _header(all_rows), tag, weight_fn=_weight)
+    except Exception as e:
+        log.warning(f"    [{tag}] sector / currency / country breakdown failed: {e}")
+        return None
+
+
+def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
+    """Rows of the workbook -> [{ticker (ISIN), name, weight_pct}, ...]."""
+    hdr_idx = _header(all_rows)
     headers = [str(c).strip().lower() if c else "" for c in all_rows[hdr_idx]]
 
     def col(name):
@@ -59,6 +79,10 @@ def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
 
 def get_ssga_holdings(ticker: str, max_holdings: int = 25) -> list:
     """Download + parse. Raises on failure."""
+    return get_ssga_data(ticker, max_holdings)[0]
+
+
+def _download_rows(ticker: str) -> list:
     import openpyxl
     req = urllib.request.Request(SSGA_PRODUCTS[ticker], headers={
         "User-Agent": "Mozilla/5.0 (compatible; portfolio-bot/1.0)",
@@ -74,4 +98,10 @@ def get_ssga_holdings(ticker: str, max_holdings: int = 25) -> list:
         wb = openpyxl.load_workbook(io.BytesIO(xlsx), read_only=True, data_only=True)
     rows = list(wb.active.iter_rows(values_only=True))
     wb.close()
-    return parse_ssga_rows(rows, max_holdings)
+    return rows
+
+
+def get_ssga_data(ticker: str, max_holdings: int = 25) -> tuple:
+    """One download -> (top holdings, breakdown). Raises on download / parse failure."""
+    rows = _download_rows(ticker)
+    return parse_ssga_rows(rows, max_holdings), ssga_breakdown(rows, ticker)

@@ -19,5 +19,8 @@
 | `holdings` | share counts from the `HOLDINGS` secret; never saved to the public config |
 | `public_data` | strips shares / EUR amounts from public files; restores them for the private Saturday e-mail |
 | `exposure` | exposure in % (companies direct + via ETFs, sector, currency) |
+| `etf_breakdown` | sector / currency (/ country) split of a whole ETF from its holdings file |
+| `scores` | QVM stock score (quality / value / momentum) with plausibility checks; stored in fundamentals.json |
+| `etf_geo` | country names, region and MSCI market; iShares country allocation tab |
 
 Run the tests: `python -m pytest tests -q`

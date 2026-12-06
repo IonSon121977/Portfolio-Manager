@@ -8,11 +8,21 @@ Alphabet class A + C = "ALPHABET"). Ticker symbols are not used for matching: iS
 lists local tickers ("2330", "SU" = Suncor) that collide with other markets.
 
 Only each ETF's top 25 holdings are known, so "via ETFs" is a minimum; the rest is shown
-as one line. ETF holdings lists carry no sector / currency, so by-sector and by-currency
-break down direct positions only and show ETFs as one block.
+as one line. By sector / currency / country look through the ETFs (etf_breakdown.py,
+etf_geo.py): iShares and SSGA give every holding's sector and trading currency; SSGA also
+every holding's country, iShares only its top countries + "ETF other countries". Region
+(continent) and MSCI market (Developed / Emerging, with regions under each) are derived
+from the countries. An ETF without a split stays one block "<ticker> (no breakdown)";
+for countries, etf_geo.FIXED_COUNTRY can stand in (QDVE -> United States).
+Cash, FX hedges and futures inside ETFs are one line "ETF cash & other".
 """
 
 import re
+
+from .etf_breakdown import CASH
+from .etf_geo import NO_COUNTRY, UNKNOWN, fixed_countries, map_country, regions_and_markets
+
+ETF_CASH = "ETF cash & other"
 
 TOP_COMPANIES = 30
 
@@ -49,7 +59,8 @@ def compute_exposure(snapshot: dict, isin_by_ticker: dict = None, names: dict = 
     total  = sum(s["value_eur"] for s in stocks) + sum(e["value_eur"] for e in etfs)
     if total <= 0:
         return {"companies": [], "other_companies_pct": 0.0, "etf_rest_pct": 0.0,
-                "sectors": [], "currencies": []}
+                "sectors": [], "currencies": [], "countries": [], "regions": [], "markets": [],
+                "etfs_without_breakdown": [], "countries_by_fixed_rule": []}
 
     companies = {}          # key -> {name, direct, via, etfs}
     key_by_isin = {}
@@ -88,22 +99,41 @@ def compute_exposure(snapshot: dict, isin_by_ticker: dict = None, names: dict = 
                     "etfs": v["etfs"]} for v in companies.values()),
                   key=lambda r: r["total_pct"], reverse=True)
 
-    sectors, currencies = {}, {}
+    sectors, currencies, countries = {}, {}, {}
     for s in stocks:
         w = s["value_eur"] / total * 100
         kind = _kind(s)
         sector = {"crypto": "Crypto", "commodity": "Commodities"}.get(kind) or s.get("sector") or "Other"
         ccy = (s.get("currency") or "EUR").upper()
         ccy = "GBP" if ccy == "GBX" else ccy
-        sectors[sector] = sectors.get(sector, 0) + w
-        currencies[ccy] = currencies.get(ccy, 0) + w
-    etf_w = sum(e["value_eur"] for e in etfs) / total * 100
-    if etf_w:
-        sectors["ETFs (mixed)"] = etf_w
-        currencies["ETFs (mixed)"] = etf_w
+        country = NO_COUNTRY if kind != "stock" else (map_country(s.get("country")) or UNKNOWN)
+        for target, key in ((sectors, sector), (currencies, ccy), (countries, country)):
+            target[key] = target.get(key, 0) + w
+    no_breakdown, fixed_rule = [], []
+    for etf in etfs:
+        w_etf = etf["value_eur"] / total * 100
+        bd = etf.get("breakdown") or {}
+        etf_countries = bd.get("countries")
+        if not etf_countries:
+            etf_countries = fixed_countries(etf["ticker"], bd)
+            if etf_countries:
+                fixed_rule.append(etf["ticker"])
+        for target, part in ((sectors, bd.get("sectors")), (currencies, bd.get("currencies")),
+                             (countries, etf_countries)):
+            if not part:
+                key = etf["ticker"] + " (no breakdown)"
+                target[key] = target.get(key, 0) + w_etf
+                if etf["ticker"] not in no_breakdown:
+                    no_breakdown.append(etf["ticker"])
+                continue
+            for name, pct in part.items():
+                key = ETF_CASH if name == CASH else name
+                target[key] = target.get(key, 0) + w_etf * pct / 100
+    regions, markets = regions_and_markets(countries)
 
     def _list(d):
-        return [{"name": k, "pct": round(v, 2)} for k, v in sorted(d.items(), key=lambda kv: -kv[1])]
+        return [{"name": k, "pct": round(v, 2)} for k, v in sorted(d.items(), key=lambda kv: -kv[1])
+                if round(v, 2) > 0]                       # no "0.00 %" lines
 
     return {
         "companies":           rows[:TOP_COMPANIES],
@@ -111,4 +141,9 @@ def compute_exposure(snapshot: dict, isin_by_ticker: dict = None, names: dict = 
         "etf_rest_pct":        round(etf_rest, 2),
         "sectors":             _list(sectors),
         "currencies":          _list(currencies),
+        "countries":           _list(countries),
+        "regions":             _list(regions),
+        "markets":             markets,
+        "etfs_without_breakdown": no_breakdown,
+        "countries_by_fixed_rule": fixed_rule,
     }

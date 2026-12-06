@@ -15,8 +15,10 @@ import urllib.request
 from urllib.parse import urljoin
 
 from .core import log
+from .etf_breakdown import breakdown_rows
 from .etf_common import ISHARES_PRODUCTS, safe_str, safe_weight
-from .etf_spreadsheet import _spreadsheetml_to_csv
+from .etf_geo import allocation_countries
+from .etf_spreadsheet import holdings_csv, spreadsheetml_sheets
 
 HOST = "https://www.ishares.com"
 API = ("https://www.blackrock.com/varnish-api/uk-retail01-product-data/product-data/"
@@ -56,6 +58,14 @@ def _looks_like_csv(text: str) -> bool:
 # ── download ────────────────────────────────────────────────────────────────
 def download_ishares_table(prod_id: str, slug: str, tag: str) -> str:
     """Return the holdings table as CSV text. Raises ValueError if nothing works."""
+    return download_ishares(prod_id, slug, tag)[0]
+
+
+def download_ishares(prod_id: str, slug: str, tag: str) -> tuple:
+    """
+    -> (holdings table as CSV text, {country: pct} from the "Portfolioallokation" tab).
+    The country dict is {} for a plain CSV (no such tab). Raises ValueError if nothing works.
+    """
     tried, last = set(), ["no candidates"]
 
     def attempt(url: str):
@@ -70,12 +80,13 @@ def download_ishares_table(prod_id: str, slug: str, tag: str) -> str:
             return None
         if status == 200 and _looks_like_csv(text):
             log.info(f"    [{tag}/{client}] CSV OK: {url}")
-            return text
+            return text, {}
         if status == 200 and text.lstrip().startswith("<?xml"):
-            csv_text = _spreadsheetml_to_csv(text)
+            sheets = spreadsheetml_sheets(text)
+            csv_text = holdings_csv(sheets) if sheets else None
             if csv_text:
                 log.info(f"    [{tag}/{client}] Excel(XML) OK: {url[:90]}")
-                return csv_text
+                return csv_text, allocation_countries(sheets, tag)
         snippet = re.sub(r"\s+", " ", text[:120])
         last[0] = f"HTTP {status} {ctype.split(';')[0]} {snippet!r}"
         log.warning(f"    [{tag}/{client}] {url} -> {last[0]}")
@@ -119,8 +130,8 @@ def download_ishares_table(prod_id: str, slug: str, tag: str) -> str:
 
 
 # ── parse ───────────────────────────────────────────────────────────────────
-def parse_ishares_csv(raw: str, max_holdings: int = 25) -> list:
-    """CSV text (English or German headers) -> [{ticker, name, weight_pct}, ...]."""
+def _find_header(raw: str) -> tuple:
+    """CSV text -> (rows, index of the header row). Raises if there is no holdings table."""
     rows = list(csv.reader(io.StringIO(raw)))
 
     def has_weight(cells):
@@ -140,7 +151,12 @@ def parse_ishares_csv(raw: str, max_holdings: int = 25) -> list:
                 break
     if hdr_idx is None:
         raise ValueError(f"Could not find header row. First 200 chars: {raw[:200]!r}")
+    return rows, hdr_idx
 
+
+def parse_ishares_csv(raw: str, max_holdings: int = 25) -> list:
+    """CSV text (English or German headers) -> [{ticker, name, weight_pct}, ...]."""
+    rows, hdr_idx = _find_header(raw)
     headers = [c.strip().lower() for c in rows[hdr_idx]]
 
     def col(*names):
@@ -174,7 +190,30 @@ def parse_ishares_csv(raw: str, max_holdings: int = 25) -> list:
     return results
 
 
+def ishares_breakdown(raw: str, tag: str = "") -> dict:
+    """CSV text -> sector / currency split of the whole fund (see etf_breakdown.py) or None."""
+    try:
+        rows, hdr_idx = _find_header(raw)
+        return breakdown_rows(rows, hdr_idx, tag)
+    except Exception as e:
+        log.warning(f"    [{tag}] sector / currency breakdown failed: {e}")
+        return None
+
+
+def get_ishares_data(ticker: str, max_holdings: int = 25) -> tuple:
+    """
+    One download -> (top holdings, breakdown). breakdown = sector / currency split of all
+    holdings + "countries" from the allocation tab (top countries + "ETF other countries").
+    Raises on download / parse failure.
+    """
+    prod_id, slug, tag = ISHARES_PRODUCTS[ticker]
+    raw, countries = download_ishares(prod_id, slug, tag)
+    breakdown = ishares_breakdown(raw, tag)
+    if countries and not (breakdown or {}).get("countries"):   # holdings file had no country column
+        breakdown = dict(breakdown or {}, countries=countries)
+    return parse_ishares_csv(raw, max_holdings), breakdown
+
+
 def get_ishares_holdings(ticker: str, max_holdings: int = 25) -> list:
     """Download + parse. Raises on failure; returns [] only if the table had no usable rows."""
-    prod_id, slug, tag = ISHARES_PRODUCTS[ticker]
-    return parse_ishares_csv(download_ishares_table(prod_id, slug, tag), max_holdings)
+    return get_ishares_data(ticker, max_holdings)[0]

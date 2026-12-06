@@ -123,7 +123,7 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
             "<th style='padding:8px 14px;text-align:left;background:#1c2330;"
             "color:#7d8fa8;font-size:10px;text-transform:uppercase;letter-spacing:1px'>"
             + h + "</th>"
-            for h in ["Ticker", "Name", "Mon Open", "Fri Close", "Week Chg"]
+            for h in ["Ticker", "Name", "1W Ago", "Now", "1W Chg"]
         )
         movers_block = (
             "<h2 style='font-size:14px;color:#f0f2f5;margin:24px 0 10px'>"

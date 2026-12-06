@@ -20,11 +20,13 @@ def _etf_cache_load() -> dict:
     return load_json(ETF_CACHE_F, {})
 
 
-def _etf_cache_store(ticker: str, holdings: list) -> None:
-    """Remember the last full holdings list that was downloaded successfully."""
+def _etf_cache_store(ticker: str, holdings: list, breakdown: dict = None) -> None:
+    """Remember the last full holdings list (and sector / currency split) downloaded."""
     try:
         cache = _etf_cache_load()
         cache[ticker] = {"as_of": date.today().isoformat(), "holdings": holdings}
+        if breakdown:
+            cache[ticker]["breakdown"] = breakdown
         save_json(ETF_CACHE_F, cache)
     except Exception as e:
         log.warning(f"    could not write ETF holdings cache: {e}")

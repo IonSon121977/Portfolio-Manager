@@ -1,5 +1,6 @@
 """
-performance.py -- 1-week and 1-month price change in EUR, for every stock and ETF.
+performance.py -- 1-week and 1-month price change in EUR, for every stock and ETF;
+6-month and 12-month change for single stocks (momentum part of the stock score).
 
 Reference price = Yahoo's daily close on the last trading day ON OR BEFORE the reference
 date (7 days ago / same day one month ago), converted to EUR with that DAY's exchange rate.
@@ -33,8 +34,10 @@ def months_back(d: date, n: int = 1) -> date:
     return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
 
 
-def reference_dates(today: date) -> dict:
-    return {"1w": today - timedelta(days=7), "1m": months_back(today, 1)}
+def reference_dates(today: date, periods=("1w", "1m")) -> dict:
+    refs = {"1w": today - timedelta(days=7), "1m": months_back(today, 1),
+            "6m": months_back(today, 6), "12m": months_back(today, 12)}
+    return {k: refs[k] for k in periods}
 
 
 def close_on_or_before(closes: dict, target: date):
@@ -60,11 +63,11 @@ def fx_rate_on(currency: str, day: date, fx_hist: dict):
 
 
 def compute_changes(price_eur_now, closes: dict, currency: str, fx_hist: dict,
-                    today: date) -> dict:
-    out = {"chg_1w_pct": None, "chg_1m_pct": None}
+                    today: date, periods=("1w", "1m")) -> dict:
+    out = {"chg_" + k + "_pct": None for k in periods}
     if not price_eur_now:
         return out
-    for key, ref in reference_dates(today).items():
+    for key, ref in reference_dates(today, periods).items():
         close = close_on_or_before(closes, ref)
         rate  = fx_rate_on(currency, ref, fx_hist)
         if close and rate:
@@ -73,8 +76,8 @@ def compute_changes(price_eur_now, closes: dict, currency: str, fx_hist: dict,
     return out
 
 
-def _daily_closes(symbol: str) -> dict:
-    hist = yf.Ticker(symbol).history(period="3mo", interval="1d", auto_adjust=False)
+def _daily_closes(symbol: str, period: str = "3mo") -> dict:
+    hist = yf.Ticker(symbol).history(period=period, interval="1d", auto_adjust=False)
     if hist is None or hist.empty:
         return {}
     return {idx.date(): float(v) for idx, v in hist["Close"].items() if v == v and v > 0}
@@ -89,7 +92,7 @@ def _fx_history(currency: str) -> dict:
     if ccy not in _fx_hist_cache:
         pair = "GBPEUR=X" if ccy == "GBP" else ccy + "EUR=X"
         try:
-            _fx_hist_cache[ccy] = _daily_closes(pair)
+            _fx_hist_cache[ccy] = _daily_closes(pair, "2y")      # covers 12-month refs too
         except Exception as e:
             log.warning("  FX history failed for " + pair + ": " + str(e))
             _fx_hist_cache[ccy] = {}
@@ -108,4 +111,20 @@ def get_period_changes(data: dict, today: date = None) -> dict:
                                today or date.today())
     except Exception as e:
         log.warning("  1W/1M change failed for " + str(data.get("ticker")) + ": " + str(e))
+        return empty
+
+
+def get_long_changes(data: dict, today: date = None) -> dict:
+    """{"chg_6m_pct": .., "chg_12m_pct": ..} in EUR for one stock; None values on any problem."""
+    periods = ("6m", "12m")
+    empty = {"chg_" + k + "_pct": None for k in periods}
+    if data.get("error") or not data.get("price_eur") or data.get("stale"):
+        return empty
+    try:
+        closes   = _daily_closes(data["ticker"], "2y")
+        currency = data.get("currency") or "EUR"
+        return compute_changes(data["price_eur"], closes, currency, _fx_history(currency),
+                               today or date.today(), periods)
+    except Exception as e:
+        log.warning("  6M/12M change failed for " + str(data.get("ticker")) + ": " + str(e))
         return empty
