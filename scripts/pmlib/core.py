@@ -3,7 +3,8 @@ import os
 
 """
 core.py -- logging, file paths, config and JSON helpers.
-Everything else in pmlib imports from here; this module imports nothing from pmlib.
+Everything else in pmlib imports from here; this module imports nothing from pmlib except
+holdings.py, which itself imports nothing from pmlib (so there is no import cycle).
 """
 
 import json
@@ -16,6 +17,8 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
 )
 log = logging.getLogger("portfolio")
+
+from .holdings import apply_holdings, strip_for_saving   # noqa: E402
 
 # -- PATHS --------------------------------------------------------------------
 ROOT       = Path(__file__).resolve().parent.parent.parent      # repo root
@@ -58,6 +61,8 @@ def load_config() -> dict:
         for env_var, (section, key) in env_map.items():
             if os.environ.get(env_var):
                 cfg[section][key] = os.environ[env_var]
+        # share counts: HOLDINGS secret (falls back to the file while the secret is missing)
+        apply_holdings(cfg, os.environ.get("HOLDINGS"))
         return cfg
     cfg = DEFAULT_CONFIG.copy()
     save_config(cfg)
@@ -72,6 +77,8 @@ def save_config(cfg: dict):
         safe["alerts"]["email_password"] = ""
         safe["alerts"]["email_from"]     = ""
         safe["alerts"]["email_to"]       = ""
+    # share counts from the HOLDINGS secret are never written back (public repo)
+    strip_for_saving(safe, bool(os.environ.get("GITHUB_ACTIONS")))
     # preserve morning_prices and last_prices — never wipe them
     CONFIG_F.write_text(json.dumps(safe, indent=2))
 

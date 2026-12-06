@@ -1,0 +1,78 @@
+"""
+public_data.py -- what may be written to the public repo (docs/data/*.json).
+
+The repo and the dashboard are public, so share counts and EUR amounts never go there:
+  public_snapshot()     -> no shares / value_eur / total_eur; adds weight_pct per position,
+                           portfolio % changes (day / 1W / 1M) and the exposure view
+  public_fundamentals() -> no shares / value_eur / total_eur
+E-mails are private: they use the full in-memory snapshot, and the Saturday job rebuilds the
+EUR values with restore_values() from the HOLDINGS secret.
+"""
+
+import copy
+
+from .exposure import compute_exposure
+
+PRIVATE_KEYS = ("shares", "value_eur")
+
+
+def _rows(snapshot: dict) -> list:
+    return [r for r in snapshot.get("stocks", []) + snapshot.get("etfs", []) if not r.get("error")]
+
+
+def portfolio_change(snapshot: dict, field: str):
+    """% change of the held positions together, from each position's own % change (EUR)."""
+    now = before = 0.0
+    for r in _rows(snapshot):
+        v, c = r.get("value_eur") or 0, r.get(field)
+        if v > 0 and c is not None and c > -100:
+            now += v
+            before += v / (1 + c / 100)
+    return round((now - before) / before * 100, 2) if before else None
+
+
+def public_snapshot(snapshot: dict, cfg: dict) -> dict:
+    holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
+    isin  = {h["ticker"]: h["isin"] for h in holdings if h.get("ticker") and h.get("isin")}
+    names = {h["ticker"]: h["name"] for h in holdings if h.get("ticker") and h.get("name")}
+    total = sum(r.get("value_eur") or 0 for r in _rows(snapshot))
+
+    pub = copy.deepcopy(snapshot)
+    for r in pub.get("stocks", []) + pub.get("etfs", []):
+        v = r.get("value_eur") or 0
+        r["weight_pct"] = round(v / total * 100, 2) if total > 0 and v > 0 else None
+        for k in PRIVATE_KEYS:
+            r.pop(k, None)
+    pub.pop("total_eur", None)
+    pub.pop("week_start_eur", None)
+    pub["portfolio"] = {
+        "day_pct": portfolio_change(snapshot, "change_pct"),
+        "w1_pct":  portfolio_change(snapshot, "chg_1w_pct"),
+        "m1_pct":  portfolio_change(snapshot, "chg_1m_pct"),
+    }
+    pub["exposure"] = compute_exposure(snapshot, isin, names)
+    return pub
+
+
+def public_fundamentals(output: dict) -> dict:
+    pub = copy.deepcopy(output)
+    pub.pop("total_eur", None)
+    for h in pub.get("holdings", []):
+        for k in PRIVATE_KEYS:
+            h.pop(k, None)
+    return pub
+
+
+def restore_values(snapshot: dict, cfg: dict) -> dict:
+    """Saturday e-mail: put shares / EUR values back from the (secret) config; in place."""
+    shares = {h["ticker"]: h.get("shares", 0) or 0
+              for h in cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"] if h.get("ticker")}
+    total = 0.0
+    for r in snapshot.get("stocks", []) + snapshot.get("etfs", []):
+        r["shares"] = shares.get(r.get("ticker"), 0)
+        r["value_eur"] = round((r.get("price_eur") or 0) * r["shares"], 2) if not r.get("error") else 0.0
+        total += r["value_eur"]
+    snapshot["total_eur"] = round(total, 2)
+    w1 = portfolio_change(snapshot, "chg_1w_pct")
+    snapshot["week_start_eur"] = round(total / (1 + w1 / 100), 2) if w1 is not None and total else None
+    return snapshot

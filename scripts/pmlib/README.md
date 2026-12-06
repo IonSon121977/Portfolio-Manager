@@ -14,5 +14,10 @@
 | `notify`, `html_emails`, `html_saturday` | e-mail sending, alert log, HTML templates |
 | `health` | detects silent data failures, writes `docs/data/health.json`, e-mails once per problem |
 | `consensus_alerts` | detects consensus grade flips (Buy/Hold/Sell) between runs, builds the alert e-mail |
+| `performance` | 1-week / 1-month change in EUR for each snapshot row |
+| `weekly_changes` | Saturday "what changed this week": state file, comparison, e-mail section |
+| `holdings` | share counts from the `HOLDINGS` secret; never saved to the public config |
+| `public_data` | strips shares / EUR amounts from public files; restores them for the private Saturday e-mail |
+| `exposure` | exposure in % (companies direct + via ETFs, sector, currency) |
 
 Run the tests: `python -m pytest tests -q`

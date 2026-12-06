@@ -31,12 +31,13 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
         + week_chg_html + "</div>"
     )
 
-    # -- Holdings table with week change --
-    def _week_chg_for(ticker: str) -> float:
-        for m in week_movements:
-            if m.get("ticker") == ticker:
-                return m.get("move_pct", 0)
-        return 0.0
+    # -- Holdings table with 1-week / 1-month change (EUR, from snapshot chg_1w_pct / chg_1m_pct) --
+    def _chg_cell(v) -> str:
+        if v is None:
+            return "<span style='color:#555555'>&ndash;</span>"
+        color = "#1a7a3a" if v >= 0 else "#c0392b"
+        return ("<span style='color:" + color + ";font-weight:600;white-space:nowrap'>"
+                + ("+" if v >= 0 else "-") + "{:.2f}".format(abs(v)) + "%</span>")
 
     def _holding_row_weekly(s: dict) -> str:
         ticker   = s.get("ticker", "")
@@ -49,15 +50,6 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
         if v_str == "--" and p_str != "--" and shares:
             v_str = "{:.2f}".format(float(p_str) * float(shares))
 
-        wchg     = _week_chg_for(ticker)
-        wcolor   = "#1a7a3a" if wchg >= 0 else "#c0392b"
-        warrow   = "+" if wchg >= 0 else "-"
-        wchg_cell = (
-            "<span style='color:" + wcolor + ";font-weight:600'>"
-            + warrow + " " + "{:.2f}".format(abs(wchg)) + "%"
-            + "</span>"
-        )
-
         rec      = (s.get("recommendation") or "").replace("_", " ")
         if rec:
             rc           = "#1a7a3a" if "buy" in rec else "#c0392b" if "sell" in rec else "#b8860b"
@@ -68,22 +60,23 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
         bd = "border-bottom:1px solid #21293a;background:#87CEFB;color:#0a0a0a"
         return (
             "<tr>"
-            "<td style='padding:8px 12px;" + bd + ";color:#06402B;font-weight:700'>" + ticker + "</td>"
-            "<td style='padding:8px 12px;" + bd + ";color:#06402B;font-weight:600'>" + name + "</td>"
-            "<td style='padding:8px 12px;" + bd + "'>" + (("EUR " + p_str) if p_str != "--" else "--") + "</td>"
-            "<td style='padding:8px 12px;" + bd + "'>" + wchg_cell + "</td>"
-            "<td style='padding:8px 12px;" + bd + "'>" + (str(shares) if shares else "--") + "</td>"
-            "<td style='padding:8px 12px;" + bd + ";font-weight:700'>" + (("EUR " + v_str) if v_str != "--" else "--") + "</td>"
-            "<td style='padding:8px 12px;" + bd + "'>" + analyst_html + "</td>"
+            "<td style='padding:8px 7px;" + bd + ";color:#06402B;font-weight:700'>" + ticker + "</td>"
+            "<td style='padding:8px 7px;" + bd + ";color:#06402B;font-weight:600'>" + name + "</td>"
+            "<td style='padding:8px 7px;" + bd + "'>" + (("EUR " + p_str) if p_str != "--" else "--") + "</td>"
+            "<td style='padding:8px 7px;" + bd + "'>" + _chg_cell(s.get("chg_1w_pct")) + "</td>"
+            "<td style='padding:8px 7px;" + bd + "'>" + _chg_cell(s.get("chg_1m_pct")) + "</td>"
+            "<td style='padding:8px 7px;" + bd + "'>" + (str(shares) if shares else "--") + "</td>"
+            "<td style='padding:8px 7px;" + bd + ";font-weight:700'>" + (("EUR " + v_str) if v_str != "--" else "--") + "</td>"
+            "<td style='padding:8px 7px;" + bd + "'>" + analyst_html + "</td>"
             "</tr>"
         )
 
     def _holdings_table(items: list) -> str:
         heads = "".join(
-            "<th style='padding:8px 12px;text-align:left;background:#87CEFB;"
+            "<th style='padding:8px 7px;text-align:left;background:#87CEFB;"
             "color:#0a0a0a;font-size:10px;text-transform:uppercase;letter-spacing:1px'>"
             + h + "</th>"
-            for h in ["Ticker", "Name", "Price EUR", "Week Chg", "Shares", "Value EUR", "Analyst"]
+            for h in ["Ticker", "Name", "Price EUR", "1W", "1M", "Shares", "Value EUR", "Analyst"]
         )
         rows = "".join(
             _holding_row_weekly(s)
