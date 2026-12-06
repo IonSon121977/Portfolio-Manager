@@ -62,6 +62,11 @@ scripts/
     news.py, events.py      #   multi-source headlines; earnings, dividends, splits
     notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
+    holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
+    public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
+    exposure.py             #   exposure in %: companies (direct + via ETF top-25), sector, currency
+    performance.py          #   1-week / 1-month change in EUR (daily closes + that day's FX rate)
+    weekly_changes.py       #   "What changed this week": weekly state, comparison, e-mail section
     consensus_alerts.py     #   consensus grade-change detection + alert e-mail
   price_digest.py           # Snapshot + morning digest (DIGEST_MODE=full) or movement check (DIGEST_MODE=movement)
   intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
@@ -76,22 +81,23 @@ docs/
   index.html                # Single-page dashboard (vanilla JS)
   email_preview.html        # Static preview of the e-mail layout
   data/
-    snapshot.json           # Latest prices, EUR values, ETF top-25 holdings
+    snapshot.json           # Latest prices, % weights, portfolio % change, exposure, ETF top-25 holdings (no shares / EUR amounts)
     intelligence.json       # Analyst ratings, consensus, 6-month history, news
     ratings_history.json    # Stored broker ratings (used for de-duplication and alerts)
-    fundamentals.json       # Fundamentals per stock
+    fundamentals.json       # Fundamentals per stock (no shares / EUR amounts)
     market_sentiment.json   # Composite score + market indicators
     macro_calendar.json     # ECB/FOMC/CPI/NFP/HICP — rolling 4-week window
-    weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars
+    weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars + "what changed"
+    weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
     alerts.json             # Alert log (last 500 entries)
-    week_open.json          # Monday snapshot for the weekly change
+    week_open.json          # Monday snapshot (prices + % weights, no shares / EUR amounts)
     52w_alerted_today.json  # 52W alert de-duplication (resets daily)
     health.json             # Current data-health issues (shown as dashboard banner)
     etf_holdings_cache.json # Last full ETF holdings list (fallback if a download fails)
 
 webapp/                     # Separate Next.js app (see below) - not built or deployed by any workflow
 tests/                      # pytest suite + a real iShares workbook as fixture
-portfolio_config.json       # Tickers, shares, ISINs, alert settings, last/morning prices
+portfolio_config.json       # Tickers, names, ISINs, alert settings, last/morning prices (share counts: HOLDINGS secret)
 requirements.txt            # Python dependencies for all workflows
 ```
 
@@ -100,8 +106,8 @@ requirements.txt            # Python dependencies for all workflows
 ## 📈 Dashboard Tabs
 
 ### 🏠 Dashboard
-- Total portfolio value in EUR with week-over-week change
-- Per-holding table: live price, day change %, EUR value, analyst mean target, upside %, QVM score
+- Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public)
+- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %, QVM score
 - Reload button + last-updated timestamp
 - **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
 - **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
@@ -131,6 +137,12 @@ requirements.txt            # Python dependencies for all workflows
   - 30-day broker change timeline: colour-coded dots (🟢 upgrade / 🔴 downgrade / ⚪ reiteration), hover for firm + grade detail
   - News: up to 6 articles from yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
 
+### 🧭 Exposure
+- Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-25 list) and the **total**, with the ETFs that hold it
+- The same company is matched across ETFs and direct positions by ISIN, otherwise by a normalised name (e.g. Alphabet class A + C = one row)
+- "Via ETFs" is a minimum: providers publish only the top 25 holdings; the rest of each ETF is shown as one line
+- By sector and by currency: direct positions broken down, ETFs as one block (ETF holdings lists have no sector / currency)
+
 ### 🗂 ETF Holdings
 - Top 25 holdings per ETF with proportional weight % bar
 - A **source line** under each ETF shows where the list came from and its date (e.g. `Source: iShares, as of 2026-12-03`); it turns amber for a partial list (yfinance top 10) or cached data older than 7 days
@@ -144,6 +156,7 @@ requirements.txt            # Python dependencies for all workflows
 
 ### 📅 Weekly Report
 - **Sentiment banner**: composite score + emoji, VIX level (colour-coded), VSTOXX level
+- **What changed this week** (same as in the Saturday e-mail): consensus grade changes, analyst mean target changes of ±5% or more, new earnings / ex-dividend dates in the next 4 weeks, top 5 movers by 1-week change, open data problems. The first Saturday only saves the starting point (`weekly_state.json`)
 - **Analyst Targets table**: all holdings sorted by analyst upside, with 52W range bar and consensus grade
 - **Earnings Calls**: next 4 weeks — date, ticker, company, quarter, EPS estimate, revenue estimate
 - **Ex-Dividend Calendar**: rolling 4-week forward view — ex-date, ticker, company, amount, currency, pay date; grouped by week
@@ -151,7 +164,7 @@ requirements.txt            # Python dependencies for all workflows
 - **Macro Event Calendar**: ECB decision + press conference, FOMC, US CPI, US NFP, Eurozone HICP — next 4 weeks, filterable by All / High Impact / EUR / USD / GBP
 
 ### ⚙ Configure
-- Add/remove stocks and ETFs via form UI
+- Add/remove stocks and ETFs via form UI (ticker, name, ISIN — share counts are set in the `HOLDINGS` secret)
 - Set password, alert thresholds
 - Download updated `portfolio_config.json`
 
@@ -169,7 +182,7 @@ All emails are sent via SMTP (any provider — Gmail, Outlook etc.).
 | Consensus Change | A stock's analyst consensus grade flips (Buy / Hold / Sell) since the previous run — all stocks incl. watchlist, all exchanges; one e-mail per run listing every change |
 | 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker |
 | Earnings Alert | A stock reports earnings within the next 2 days (checked in the morning digest run) |
-| Weekly Summary | Saturday 10:02 CET — week change, movers, rating changes, news, next-week calendar |
+| Weekly Summary | Saturday 10:02 CET — "What changed this week", 1W / 1M change per stock and ETF, movers, rating changes, news, next-week calendar |
 | Data Health Warning | A data problem persists for 2 runs in a row (see below) - sent once per problem |
 
 ---
@@ -209,14 +222,14 @@ python -m pytest tests -q
 ```
 
 - Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
-- They cover ETF parsing and fallbacks, rating merge/alert logic, consensus change alerts, e-mail addresses never written to the config, the ECB/FOMC date lists and their expiry warning, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
+- They cover ETF parsing and fallbacks, rating merge/alert logic, 1W / 1M change (weekends, holidays, currency effect, London pence), "what changed this week", consensus change alerts, e-mail addresses never written to the config, the ECB/FOMC date lists and their expiry warning, the HOLDINGS secret and that no share counts / EUR amounts reach public files or logs, the exposure calculation, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
 - **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
 
 ---
 
 ## 🌐 webapp (Next.js)
 
-`webapp/` is a separate Next.js 15 app ("Portfolio Monitor"): a stock list with an investment score, filters, sorting, a detail page per symbol and PDF export (jsPDF). Its API route `/api/stocks` reads `docs/data/fundamentals.json` and `docs/data/snapshot.json` from `raw.githubusercontent.com`.
+`webapp/` is a separate Next.js 15 app ("Portfolio Monitor"): a stock list with an investment score, filters, sorting, a detail page per symbol and PDF export (jsPDF). Its API route `/api/stocks` reads `docs/data/fundamentals.json` and `docs/data/snapshot.json` from `raw.githubusercontent.com`. Since these files no longer contain share counts or EUR values, its shares / value fields show 0.
 
 No workflow in this repository builds or deploys it. To run it locally:
 
@@ -232,14 +245,16 @@ npm run dev
 
 - All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
 - The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
-- The repository and GitHub Pages are public, so `portfolio_config.json` (tickers, shares, ISINs) and every file in `docs/data/` can be read by anyone.
+- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts and no EUR amounts** — only prices, % changes and % weights.
+- **Share counts live only in the `HOLDINGS` secret** (`{"TICKER": shares, …}`; tickers not listed = watchlist). Workflows read it while they run; when the config is saved, share counts are left out. If the secret is missing or not valid JSON, the share counts are still read from `portfolio_config.json` (nothing breaks) and the data-health banner warns that they are public.
+- The e-mails (private) still show shares and EUR values. Older commits in the git history still contain the share counts and EUR values that were stored before.
 - The e-mail addresses come only from the `EMAIL_FROM` / `EMAIL_TO` secrets. When a workflow saves `portfolio_config.json`, the e-mail fields are written empty; older commits in the git history still contain the addresses that were stored before.
 
 ---
 
 ## 💹 Tracked tickers
 
-`portfolio_config.json` lists 40 stocks/other assets and 6 ETFs. A ticker with `shares > 0` is a holding; a ticker with `shares: 0` is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
+`portfolio_config.json` lists 40 stocks/other assets and 6 ETFs. A ticker listed in the `HOLDINGS` secret with shares > 0 is a holding; every other ticker is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
 
 ### Stocks, crypto and commodities (40)
 
@@ -327,6 +342,7 @@ npm run dev
 | `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP sender address — not stored in the repo |
 | `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP app password |
 | `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | Recipient email address — not stored in the repo |
+| `HOLDINGS` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | Share counts as JSON, e.g. `{"MSFT": 5, "SPYY.DE": 30}` — never stored in the repo |
 | `FRED_API_KEY` | Optional | Fundamentals Update (`macro_calendar.py`) | FRED key — for CPI/NFP/HICP release dates; without it only ECB + FOMC are shown |
 
 ---
