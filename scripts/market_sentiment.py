@@ -2,11 +2,12 @@
 """
 market_sentiment.py - Fetch market sentiment indicators.
 Calculates a composite sentiment score (0-100) from:
-  - VSTOXX  (European fear gauge)
   - VIX     (US fear gauge)
   - EUR/USD (risk appetite)
   - Euro Stoxx 50 vs 50-day MA (EU momentum)
   - DAX vs 50-day MA (German/EU momentum)
+An indicator without data is left out and the other weights are rescaled.
+VSTOXX was removed (Dec 2026): Yahoo no longer serves V2TX.DE, OVS.EX or ^V2TX.
 Saves to docs/data/market_sentiment.json
 """
 
@@ -33,7 +34,7 @@ def fetch_indicator(ticker: str, label: str, fallbacks: list = None) -> dict:
             price = 0.0
             prev  = 0.0
 
-            # Try fast_info first; some index tickers (e.g. V2TX.DE) trigger yfinance
+            # Try fast_info first; some index tickers  trigger yfinance
             # regressions ('NoneType not iterable' or missing exchangeTimezoneName).
             # Fall back to history() which is more robust for index tickers.
             try:
@@ -86,236 +87,103 @@ def fetch_indicator(ticker: str, label: str, fallbacks: list = None) -> dict:
     return {"ticker": ticker, "label": label, "error": str(last_err)}
 
 
+# Volatility bands (VIX): (upper bound exclusive, score, interpretation); last = fallback
+_VOL_BANDS = [(12, 90, "Extreme greed"), (15, 75, "Greed"), (20, 60, "Calm"),
+              (25, 50, "Neutral"), (30, 35, "Fear"), (40, 20, "High fear"),
+              (None, 10, "Extreme fear")]
+_MA_BANDS = [(5, 80), (2, 65), (0, 55), (-2, 45), (-5, 35), (None, 20)]     # % vs MA50 (above)
+
+# Indicator weights (VSTOXX removed Dec 2026: Yahoo no longer has any VSTOXX symbol).
+WEIGHTS = {"vix": 0.20, "eurusd": 0.15, "stoxx50": 0.25, "dax": 0.15}
+LABELS  = {"vix": "VIX", "eurusd": "EUR/USD", "stoxx50": "Euro Stoxx 50", "dax": "DAX"}
+MIN_INDICATORS = 3
+
+
+def _ok(ind: dict) -> bool:
+    return bool(ind) and "error" not in ind
+
+
+def _vix_component(ind: dict):
+    p = ind.get("price")
+    if not _ok(ind) or not p:
+        return None
+    for bound, sc, interp in _VOL_BANDS:
+        if bound is None or p < bound:
+            return {"value": p, "score": sc, "interpretation": interp}
+
+
+def _eurusd_component(ind: dict):
+    chg = ind.get("chg_pct")
+    if not _ok(ind) or chg is None:
+        return None
+    sc = 80 if chg > 1.0 else 65 if chg > 0.3 else 50 if chg > -0.3 else 35 if chg > -1.0 else 20
+    return {"value": ind.get("price"), "chg_pct": chg, "score": sc,
+            "interpretation": "Risk-on" if chg > 0.3 else "Neutral" if chg > -0.3 else "Risk-off"}
+
+
+def _trend_component(ind: dict):
+    above = ind.get("above_ma50")
+    if not _ok(ind) or above is None:
+        return None
+    pct = None
+    if ind.get("ma50") and ind.get("price"):
+        pct = (ind["price"] - ind["ma50"]) / ind["ma50"] * 100
+    if pct is None:
+        sc = 55 if above else 45
+    else:
+        sc = next(s for b, s in _MA_BANDS if b is None or pct > b)
+    p = pct or 0
+    return {"value": ind.get("price"), "ma50": ind.get("ma50"),
+            "pct_from_ma": round(pct, 2) if pct is not None else None,
+            "above_ma50": above, "score": sc,
+            "interpretation": ("Strong uptrend" if p > 5 else "Uptrend" if p > 0 else
+                               "Downtrend" if p > -5 else "Strong downtrend")}
+
+
 def calc_composite_score(indicators: dict) -> dict:
     """
-    Calculate composite sentiment score 0-100.
-    50 = neutral, >60 = bullish, >75 = greedy, <40 = fearful, <25 = extreme fear.
-
-    Weights:
-      VSTOXX  25%  — low volatility = bullish
-      VIX     20%  — low volatility = bullish
-      EURUSD  15%  — rising EUR = risk-on = bullish
-      Stoxx50 25%  — above MA50 = bullish
-      DAX     15%  — above MA50 = bullish
+    Composite sentiment score 0-100 (50 = neutral) from the indicators in WEIGHTS.
+    An indicator without data is left out (not counted as neutral) and the weights of
+    the others are rescaled; listed in "missing". With fewer than MIN_INDICATORS
+    usable indicators the score is None ("Not available").
+    "contribution" = points the indicator moves the score away from 50 (rescaled weight).
     """
+    makers = {"vix": _vix_component, "eurusd": _eurusd_component,
+              "stoxx50": _trend_component, "dax": _trend_component}
+    comps = {k: makers[k](indicators.get(k) or {}) for k in WEIGHTS}
+    avail = {k: c for k, c in comps.items() if c is not None}
+    missing = [LABELS[k] for k in WEIGHTS if k not in avail]
+    if len(avail) < MIN_INDICATORS:
+        return {"score": None, "label": "Not available", "color": "#888888",
+                "components": {}, "missing": missing, "used": len(avail), "of": len(WEIGHTS)}
+
+    wsum = sum(WEIGHTS[k] for k in avail)
     score = 50.0
-    components = {}
-
-    # ── VSTOXX (25%) — fear gauge, lower = more bullish ──────────────────
-    vstoxx = indicators.get("vstoxx", {})
-    vstoxx_price = vstoxx.get("price")
-    if vstoxx_price and "error" not in vstoxx:
-        # Historical range roughly 10-90, normal ~18-22
-        # Below 15 = extreme greed, above 35 = extreme fear
-        if vstoxx_price < 12:
-            v_score = 90
-        elif vstoxx_price < 15:
-            v_score = 75
-        elif vstoxx_price < 20:
-            v_score = 60
-        elif vstoxx_price < 25:
-            v_score = 50
-        elif vstoxx_price < 30:
-            v_score = 35
-        elif vstoxx_price < 40:
-            v_score = 20
-        else:
-            v_score = 10
-        contribution = (v_score - 50) * 0.25
+    for k, c in avail.items():
+        contribution = (c["score"] - 50) * WEIGHTS[k] / wsum
+        c["contribution"] = round(contribution, 1)
+        c["weight_pct"] = round(WEIGHTS[k] / wsum * 100, 1)
         score += contribution
-        components["vstoxx"] = {
-            "value": vstoxx_price,
-            "score": v_score,
-            "contribution": round(contribution, 1),
-            "interpretation": (
-                "Extreme greed" if vstoxx_price < 12 else
-                "Greed"         if vstoxx_price < 15 else
-                "Calm"          if vstoxx_price < 20 else
-                "Neutral"       if vstoxx_price < 25 else
-                "Fear"          if vstoxx_price < 30 else
-                "High fear"     if vstoxx_price < 40 else
-                "Extreme fear"
-            )
-        }
-
-    # ── VIX (20%) ─────────────────────────────────────────────────────────
-    vix = indicators.get("vix", {})
-    vix_price = vix.get("price")
-    if vix_price and "error" not in vix:
-        if vix_price < 12:
-            v_score = 90
-        elif vix_price < 15:
-            v_score = 75
-        elif vix_price < 20:
-            v_score = 60
-        elif vix_price < 25:
-            v_score = 50
-        elif vix_price < 30:
-            v_score = 35
-        elif vix_price < 40:
-            v_score = 20
-        else:
-            v_score = 10
-        contribution = (v_score - 50) * 0.20
-        score += contribution
-        components["vix"] = {
-            "value": vix_price,
-            "score": v_score,
-            "contribution": round(contribution, 1),
-            "interpretation": (
-                "Extreme greed" if vix_price < 12 else
-                "Greed"         if vix_price < 15 else
-                "Calm"          if vix_price < 20 else
-                "Neutral"       if vix_price < 25 else
-                "Fear"          if vix_price < 30 else
-                "High fear"     if vix_price < 40 else
-                "Extreme fear"
-            )
-        }
-
-    # ── EUR/USD (15%) — rising EUR = risk-on ─────────────────────────────
-    eurusd = indicators.get("eurusd", {})
-    eurusd_chg = eurusd.get("chg_pct")
-    if eurusd_chg is not None and "error" not in eurusd:
-        if eurusd_chg > 1.0:
-            e_score = 80
-        elif eurusd_chg > 0.3:
-            e_score = 65
-        elif eurusd_chg > -0.3:
-            e_score = 50
-        elif eurusd_chg > -1.0:
-            e_score = 35
-        else:
-            e_score = 20
-        contribution = (e_score - 50) * 0.15
-        score += contribution
-        components["eurusd"] = {
-            "value": eurusd.get("price"),
-            "chg_pct": eurusd_chg,
-            "score": e_score,
-            "contribution": round(contribution, 1),
-            "interpretation": (
-                "Risk-on"     if eurusd_chg > 0.3  else
-                "Neutral"     if eurusd_chg > -0.3 else
-                "Risk-off"
-            )
-        }
-
-    # ── Euro Stoxx 50 vs MA50 (25%) ────────────────────────────────────────
-    stoxx = indicators.get("stoxx50", {})
-    stoxx_above = stoxx.get("above_ma50")
-    if stoxx_above is not None and "error" not in stoxx:
-        pct_from_ma = None
-        if stoxx.get("ma50") and stoxx.get("price"):
-            pct_from_ma = (stoxx["price"] - stoxx["ma50"]) / stoxx["ma50"] * 100
-
-        if pct_from_ma is not None:
-            if pct_from_ma > 5:
-                s_score = 80
-            elif pct_from_ma > 2:
-                s_score = 65
-            elif pct_from_ma > 0:
-                s_score = 55
-            elif pct_from_ma > -2:
-                s_score = 45
-            elif pct_from_ma > -5:
-                s_score = 35
-            else:
-                s_score = 20
-        else:
-            s_score = 55 if stoxx_above else 45
-
-        contribution = (s_score - 50) * 0.25
-        score += contribution
-        components["stoxx50"] = {
-            "value": stoxx.get("price"),
-            "ma50": stoxx.get("ma50"),
-            "pct_from_ma": round(pct_from_ma, 2) if pct_from_ma else None,
-            "above_ma50": stoxx_above,
-            "score": s_score,
-            "contribution": round(contribution, 1),
-            "interpretation": (
-                "Strong uptrend" if (pct_from_ma or 0) > 5  else
-                "Uptrend"        if (pct_from_ma or 0) > 0  else
-                "Downtrend"      if (pct_from_ma or 0) > -5 else
-                "Strong downtrend"
-            )
-        }
-
-    # ── DAX vs MA50 (15%) ─────────────────────────────────────────────────
-    dax = indicators.get("dax", {})
-    dax_above = dax.get("above_ma50")
-    if dax_above is not None and "error" not in dax:
-        pct_from_ma = None
-        if dax.get("ma50") and dax.get("price"):
-            pct_from_ma = (dax["price"] - dax["ma50"]) / dax["ma50"] * 100
-
-        if pct_from_ma is not None:
-            if pct_from_ma > 5:
-                d_score = 80
-            elif pct_from_ma > 2:
-                d_score = 65
-            elif pct_from_ma > 0:
-                d_score = 55
-            elif pct_from_ma > -2:
-                d_score = 45
-            elif pct_from_ma > -5:
-                d_score = 35
-            else:
-                d_score = 20
-        else:
-            d_score = 55 if dax_above else 45
-
-        contribution = (d_score - 50) * 0.15
-        score += contribution
-        components["dax"] = {
-            "value": dax.get("price"),
-            "ma50": dax.get("ma50"),
-            "pct_from_ma": round(pct_from_ma, 2) if pct_from_ma else None,
-            "above_ma50": dax_above,
-            "score": d_score,
-            "contribution": round(contribution, 1),
-            "interpretation": (
-                "Strong uptrend" if (pct_from_ma or 0) > 5  else
-                "Uptrend"        if (pct_from_ma or 0) > 0  else
-                "Downtrend"      if (pct_from_ma or 0) > -5 else
-                "Strong downtrend"
-            )
-        }
 
     final_score = max(0, min(100, round(score)))
-
     if final_score >= 75:
-        label = "Extreme Greed"
-        color = "#52d68a"
+        label, color = "Extreme Greed", "#52d68a"
     elif final_score >= 60:
-        label = "Greed"
-        color = "#a8d68a"
+        label, color = "Greed", "#a8d68a"
     elif final_score >= 45:
-        label = "Neutral"
-        color = "#f6ad55"
+        label, color = "Neutral", "#f6ad55"
     elif final_score >= 30:
-        label = "Fear"
-        color = "#f56565"
+        label, color = "Fear", "#f56565"
     else:
-        label = "Extreme Fear"
-        color = "#c0392b"
-
-    return {
-        "score":       final_score,
-        "label":       label,
-        "color":       color,
-        "components":  components,
-    }
+        label, color = "Extreme Fear", "#c0392b"
+    return {"score": final_score, "label": label, "color": color, "components": avail,
+            "missing": missing, "used": len(avail), "of": len(WEIGHTS)}
 
 
 def main():
     log.info("=== Market Sentiment ===")
 
     indicators = {}
-
-    log.info("Fetching VSTOXX (European fear gauge)...")
-    indicators["vstoxx"] = fetch_indicator("V2TX.DE", "VSTOXX", fallbacks=["OVS.EX", "^V2TX"])
 
     log.info("Fetching VIX (US fear gauge)...")
     indicators["vix"]    = fetch_indicator("^VIX",      "VIX")
@@ -331,8 +199,10 @@ def main():
 
     sentiment = calc_composite_score(indicators)
 
-    log.info("Composite score: " + str(sentiment["score"]) +
-             " — " + sentiment["label"])
+    log.info("Composite score: " + str(sentiment["score"]) + " — " + sentiment["label"] +
+             " (" + str(sentiment["used"]) + " of " + str(sentiment["of"]) + " indicators)")
+    if sentiment["missing"]:
+        log.warning("  Not available, left out of the score: " + ", ".join(sentiment["missing"]))
 
     output = {
         "composite":  sentiment,
