@@ -329,7 +329,9 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     </div>
   </div>
   <p style="color:var(--muted);font-size:11px;margin-bottom:16px">
-    Investment scores (0–100) calculated from P/E, P/B, ROE, margins, growth and more. Updated every 2h during market hours via GitHub Actions.
+    QVM score (0–100) for single stocks: Quality 40% (ROE, margins, growth, debt, liquidity), Value 35% (P/B, P/E, FCF yield, P/S), Momentum 25% (12M / 6M change in EUR, 52-week position).
+    Calculated by the Fundamentals job (<code>scripts/pmlib/scores.py</code>). Missing or implausible values are left out, not counted as 0; ⚠ = data warning, click a row for details.
+    Bands and weights are the project's own choices, not a published model. ETFs are not scored.
   </p>
 
   <!-- Search + Filters -->
@@ -563,7 +565,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 <div class="page" id="pg-exposure">
   <div class="sh">
     <div class="st">🧭 Exposure — where your money really sits</div>
-    <div class="shr"><span style="color:var(--muted);font-size:11px">% of portfolio · direct positions + ETF top-25 holdings</span></div>
+    <div class="shr"><span style="color:var(--muted);font-size:11px">% of portfolio · direct positions + look-through into the ETFs</span></div>
   </div>
   <div class="tbox"><table>
     <thead><tr><th>Company</th><th>Direct</th><th>Via ETFs</th><th>Total</th><th>In ETFs</th></tr></thead>
@@ -573,9 +575,20 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     <div class="tbox"><table><thead><tr><th>By sector</th><th>%</th></tr></thead><tbody id="tb-exp-sec"></tbody></table></div>
     <div class="tbox"><table><thead><tr><th>By currency</th><th>%</th></tr></thead><tbody id="tb-exp-ccy"></tbody></table></div>
   </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px">
+    <div class="tbox"><table><thead><tr><th>By country</th><th>%</th></tr></thead><tbody id="tb-exp-cty"></tbody></table></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="tbox"><table><thead><tr><th>By region</th><th>%</th></tr></thead><tbody id="tb-exp-reg"></tbody></table></div>
+      <div class="tbox"><table><thead><tr><th>By market (MSCI)</th><th>%</th></tr></thead><tbody id="tb-exp-mkt"></tbody></table></div>
+    </div>
+  </div>
   <div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6">
-    Only each ETF's top 25 holdings are published by the providers, so "Via ETFs" is a minimum; the rest is one line.
-    ETF holdings lists have no sector or currency, so those views break down direct positions only and show ETFs as one block.
+    Companies: only each ETF's top 25 holdings are used, so "Via ETFs" is a minimum; the rest is one line.
+    Sector and currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency).
+    Country: direct positions (Yahoo: headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (their top countries, issuer's seat; the rest is "ETF other countries").
+    Region and market are grouped from the countries; market = MSCI classification (Developed / Emerging).
+    Cash, FX hedges and futures inside the ETFs are one line "ETF cash &amp; other".
+    <span id="exp-nobd"></span>
     No share counts or EUR amounts are shown here — the page is public.
   </div>
 </div>
@@ -1087,11 +1100,11 @@ function etfSourceLine(e) {
   const m = e.holdings_meta;
   if (!m) return '';
   const age = m.as_of ? Math.floor((Date.now() - new Date(m.as_of).getTime()) / 86400000) : null;
-  const labels = {ishares:'iShares', 'ishares-cache':'iShares (cached copy)', ssga:'SSGA', yfinance:'Yahoo Finance', none:'no source'};
+  const labels = {ishares:'iShares', 'ishares-cache':'iShares (cached copy)', ssga:'SSGA', 'ssga-cache':'SSGA (cached copy)', yfinance:'Yahoo Finance', none:'no source'};
   let txt = `Source: ${labels[m.source]||m.source}` + (m.as_of ? `, as of ${m.as_of}` : '');
   let bad = false;
   if (m.source === 'yfinance' || m.source === 'none') { txt += ' — partial list (top 10 only)'; bad = true; }
-  if (m.source === 'ishares-cache' && age != null && age > 7) { txt += ` — ${age} days old`; bad = true; }
+  if (m.source.endsWith('-cache') && age != null && age > 7) { txt += ` — ${age} days old`; bad = true; }
   return `<div class="src-line${bad?' bad':''}">${txt}</div>`;
 }
 
@@ -1510,7 +1523,7 @@ function renderExposure() {
   const tb = document.getElementById('tb-exp');
   if (!x || !(x.companies||[]).length) {
     tb.innerHTML = '<tr><td colspan="5" class="empty">No exposure data yet — appears after the next price run.</td></tr>';
-    document.getElementById('tb-exp-sec').innerHTML = document.getElementById('tb-exp-ccy').innerHTML = '';
+    ['tb-exp-sec','tb-exp-ccy','tb-exp-cty','tb-exp-reg','tb-exp-mkt'].forEach(id => document.getElementById(id).innerHTML = '');
     return;
   }
   const p = v => v ? Number(v).toFixed(2)+'%' : '<span class="dm">—</span>';
@@ -1524,6 +1537,19 @@ function renderExposure() {
     rows.map(r => `<tr><td>${r.name}</td><td class="mn">${p(r.pct)}</td></tr>`).join('');
   lst('tb-exp-sec', x.sectors||[]);
   lst('tb-exp-ccy', x.currencies||[]);
+  lst('tb-exp-cty', x.countries||[]);
+  lst('tb-exp-reg', x.regions||[]);
+  document.getElementById('tb-exp-mkt').innerHTML = (x.markets||[]).map(m =>
+    `<tr><td style="font-weight:600">${m.name}</td><td class="mn" style="font-weight:600">${p(m.pct)}</td></tr>` +
+    (m.regions||[]).map(r => `<tr><td class="dm" style="padding-left:28px">${r.name}</td><td class="mn dm">${p(r.pct)}</td></tr>`).join('')
+  ).join('');
+  const fx = x.countries_by_fixed_rule||[];
+  const nb = x.etfs_without_breakdown||[];
+  document.getElementById('exp-nobd').textContent = nb.length
+    ? nb.join(', ') + ': no split available for every view right now — shown as one block "… (no breakdown)" there.'
+    : '';
+  if (fx.length) document.getElementById('exp-nobd').textContent +=
+    ' ' + fx.join(', ') + ': the provider publishes no countries; counted as United States by a fixed rule (not provider data).';
 }
 
 function renderWhatChanged() {
@@ -1786,263 +1812,14 @@ let scSortDir   = 'desc';
 let scPage      = 1;
 let scFiltered  = [];
 
-function calcScore(h) {
-  /**
-   * QVM Score (0-100) — Quality + Value + Momentum
-   * Based on Stockopedia StockRanks, Fintel QVM, and academic research:
-   * - Piotroski (2002): profitability, leverage, efficiency signals
-   * - Springer (2020): P/B + ROE + momentum as optimal factor combination
-   * - Gray & Vogel "Quantitative Momentum": value+momentum outperforms
-   *
-   * Three pillars, each scored 0-100, then weighted:
-   *   QUALITY  40% — profitability, financial health, earnings quality
-   *   VALUE    35% — how cheap vs fundamentals (P/B most important per research)
-   *   MOMENTUM 25% — 52-week price trend, analyst upgrades
-   *
-   * Final score = 0.40*Q + 0.35*V + 0.25*M  → scaled to 0-100
-   */
-
-  const roe    = h.roe           != null ? h.roe           * 100 : null;
-  const roa    = h.roa           != null ? h.roa           * 100 : null;
-  const margin = h.profit_margin != null ? h.profit_margin * 100 : null;
-  const gmarg  = h.gross_margin  != null ? h.gross_margin  * 100 : null;
-  const revG   = h.revenue_growth!= null ? h.revenue_growth* 100 : null;
-  const epsG   = h.earnings_growth!=null ? h.earnings_growth*100 : null;
-  const dYield = h.dividend_yield!= null ? h.dividend_yield* 100 : null;
-  const pe     = h.pe_ratio;
-  const pb     = h.pb_ratio;
-  const ps     = h.ps_ratio;
-  const de     = h.debt_to_equity;
-  const cr     = h.current_ratio;
-  const qr     = h.quick_ratio;
-
-  // 52W position: where is price between 52W low and high (0-100%)
-  let fw52pos = null;
-  if (h['52w_high'] && h['52w_low'] && h.price_eur) {
-    const range = h['52w_high'] - h['52w_low'];
-    if (range > 0) fw52pos = Math.min(100, Math.max(0,
-      (h.price_eur - h['52w_low']) / range * 100
-    ));
-  }
-
-  // Analyst upside (already in %)
-  const upside = h.analyst_upside_pct;
-
-  // ── QUALITY PILLAR (0-100) ──────────────────────────────────────────────
-  // Based on Piotroski F-score components + profitability metrics
-  // Weighted: ROE 25%, profit margin 20%, gross margin 15%, revenue growth 15%, debt 15%, liquidity 10%
-  const bd = { quality: {}, value: {}, momentum: {} };
-  let qPoints = 0, qMax = 0;
-
-  function qAdd(label, val, pts, maxPts, reason) {
-    bd.quality[label] = { value: val, contribution: pts, max: maxPts, reason };
-    qPoints += pts; qMax += maxPts;
-  }
-
-  // ROE — Springer (2020): primary quality signal, weight 25%
-  if (roe != null) {
-    const p = roe > 25 ? 25 : roe > 15 ? 18 : roe > 10 ? 12 : roe > 0 ? 6 : 0;
-    const r = roe > 25 ? 'Excellent — top quartile (>25%)' :
-              roe > 15 ? 'Good (15-25%)' :
-              roe > 10 ? 'Fair (10-15%)' :
-              roe > 0  ? 'Weak but positive (<10%)' : 'Negative — destroying equity value';
-    qAdd('ROE', roe, p, 25, r);
-  } else qAdd('ROE', null, 0, 25, 'Not available');
-
-  // Profit margin — Piotroski: earnings quality signal, weight 20%
-  if (margin != null) {
-    const p = margin > 20 ? 20 : margin > 10 ? 14 : margin > 5 ? 9 :
-              margin > 0  ? 4  : 0;
-    const r = margin > 20 ? 'Excellent — high-margin business (>20%)' :
-              margin > 10 ? 'Good (10-20%)' :
-              margin > 5  ? 'Moderate (5-10%)' :
-              margin > 0  ? 'Thin margin (<5%)' : 'Loss-making — negative margin';
-    qAdd('Profit Margin', margin, p, 20, r);
-  } else qAdd('Profit Margin', null, 0, 20, 'Not available');
-
-  // Gross margin — moat indicator: high gross margin = pricing power / competitive advantage, weight 15%
-  if (gmarg != null) {
-    const p = gmarg > 60 ? 15 : gmarg > 40 ? 12 : gmarg > 25 ? 8 :
-              gmarg > 10 ? 4  : 0;
-    const r = gmarg > 60 ? 'Exceptional — strong moat / pricing power (>60%)' :
-              gmarg > 40 ? 'Good — solid competitive advantage (40-60%)' :
-              gmarg > 25 ? 'Moderate — typical for industrials/retail (25-40%)' :
-              gmarg > 10 ? 'Thin gross margin (<25%) — cost-driven business' :
-                           'Very thin or negative gross margin';
-    qAdd('Gross Margin', gmarg, p, 15, r);
-  } else qAdd('Gross Margin', null, 0, 15, 'Not available');
-
-  // Revenue growth — forward-looking quality signal, weight 15%
-  if (revG != null) {
-    const p = revG > 20 ? 15 : revG > 10 ? 11 : revG > 5 ? 8 :
-              revG > 0  ? 4  : revG > -5 ? 1 : 0;
-    const r = revG > 20 ? 'Strong growth (>20%)' :
-              revG > 10 ? 'Good growth (10-20%)' :
-              revG > 5  ? 'Moderate growth (5-10%)' :
-              revG > 0  ? 'Slow growth (<5%)' :
-              revG > -5 ? 'Slight decline' : 'Revenue declining significantly';
-    qAdd('Revenue Growth', revG, p, 15, r);
-  } else qAdd('Revenue Growth', null, 0, 15, 'Not available');
-
-  // Debt/Equity — Piotroski: financial leverage signal, weight 15%
-  if (de != null) {
-    const p = de < 0.3 ? 15 : de < 0.7 ? 12 : de < 1.5 ? 8 :
-              de < 3   ? 4  : 0;
-    const r = de < 0.3  ? 'Very low debt — strong balance sheet' :
-              de < 0.7  ? 'Low debt (D/E < 0.7)' :
-              de < 1.5  ? 'Moderate debt (D/E 0.7-1.5)' :
-              de < 3    ? 'High debt (D/E 1.5-3) — watch cash flows' :
-                          'Very high debt (D/E > 3) — financial risk';
-    qAdd('Debt/Equity', de, p, 15, r);
-  } else qAdd('Debt/Equity', null, 0, 15, 'Not available');
-
-  // Current ratio — Piotroski: liquidity signal, weight 10%
-  if (cr != null) {
-    const p = cr > 2 ? 10 : cr > 1.5 ? 8 : cr > 1 ? 5 : 0;
-    const r = cr > 2   ? 'Strong liquidity (CR > 2)' :
-              cr > 1.5 ? 'Good liquidity (CR 1.5-2)' :
-              cr > 1   ? 'Adequate liquidity (CR 1-1.5)' :
-                         'Weak liquidity (CR < 1) — short-term risk';
-    qAdd('Current Ratio', cr, p, 10, r);
-  } else qAdd('Current Ratio', null, 0, 10, 'Not available');
-
-  // Quick Ratio — display-only (no score weight): excludes inventory, more conservative
-  // Shown in breakdown panel to complement Current Ratio
-  if (qr != null) {
-    const r = qr > 1.5 ? 'Strong (QR > 1.5) — ample liquid assets' :
-              qr > 1   ? 'Good (QR 1-1.5) — covers short-term obligations' :
-              qr > 0.7 ? 'Adequate (QR 0.7-1) — watch closely' :
-                         'Weak (QR < 0.7) — potential short-term stress';
-    qAdd('Quick Ratio ℹ', qr, 0, 0, r + ' [informational — not scored]');
-  }
-
-  const qualityScore = qMax > 0 ? Math.round(qPoints / qMax * 100) : 50;
-
-  // ── VALUE PILLAR (0-100) ────────────────────────────────────────────────
-  // Springer (2020): P/B is most important value factor, P/E secondary
-  // P/B 35%, P/E 30%, FCF Yield 25%, P/S 10%
-  let vPoints = 0, vMax = 0;
-
-  // FCF Yield = free_cashflow / market_cap (both from yfinance)
-  const fcfYield = (h.free_cashflow != null && h.market_cap != null && h.market_cap > 0)
-    ? (h.free_cashflow / h.market_cap) * 100
-    : null;
-
-  function vAdd(label, val, pts, maxPts, reason) {
-    bd.value[label] = { value: val, contribution: pts, max: maxPts, reason };
-    vPoints += pts; vMax += maxPts;
-  }
-
-  // P/B — Springer (2020): primary value factor, weight 35%
-  if (pb != null && pb > 0) {
-    const p = pb < 1   ? 35 : pb < 1.5 ? 28 : pb < 2.5 ? 21 :
-              pb < 4   ? 14 : pb < 6   ? 7  : 0;
-    const r = pb < 1   ? 'Trading below book value — deep value' :
-              pb < 1.5 ? 'Good value (P/B < 1.5)' :
-              pb < 2.5 ? 'Fair value (P/B 1.5-2.5)' :
-              pb < 4   ? 'Moderate premium (P/B 2.5-4)' :
-              pb < 6   ? 'High premium (P/B 4-6)' : 'Very expensive vs book value';
-    vAdd('P/B Ratio', pb, p, 35, r);
-  } else vAdd('P/B Ratio', null, 0, 35, 'Not available');
-
-  // P/E — weight 30%
-  if (pe != null && pe > 0) {
-    const p = pe < 12  ? 30 : pe < 18 ? 24 : pe < 25 ? 18 :
-              pe < 35  ? 10 : pe < 50 ? 4  : 0;
-    const r = pe < 12  ? 'Cheap — potentially undervalued (P/E < 12)' :
-              pe < 18  ? 'Good value (P/E 12-18)' :
-              pe < 25  ? 'Fair (P/E 18-25) — market average' :
-              pe < 35  ? 'Moderate premium (P/E 25-35)' :
-              pe < 50  ? 'Expensive (P/E 35-50) — needs high growth' :
-                         'Very expensive (P/E > 50)';
-    vAdd('P/E Ratio', pe, p, 30, r);
-  } else vAdd('P/E Ratio', null, 0, 30, 'Not available');
-
-  // FCF Yield — cash actually generated vs market cap; negative = cash burn, weight 25%
-  if (fcfYield != null) {
-    const p = fcfYield > 8  ? 25 : fcfYield > 5 ? 20 : fcfYield > 3 ? 14 :
-              fcfYield > 0  ? 7  : 0;
-    const r = fcfYield > 8  ? 'Excellent FCF yield (>8%) — cheap on cash generation' :
-              fcfYield > 5  ? 'Good FCF yield (5-8%)' :
-              fcfYield > 3  ? 'Moderate FCF yield (3-5%)' :
-              fcfYield > 0  ? 'Low FCF yield (<3%) — limited cash return' :
-                              'Negative FCF — burning cash';
-    vAdd('FCF Yield', fcfYield, p, 25, r);
-  } else vAdd('FCF Yield', null, 0, 25, 'Not available');
-
-  // P/S — weight 10%
-  if (ps != null && ps > 0) {
-    const p = ps < 1  ? 10 : ps < 2 ? 8 : ps < 4 ? 6 :
-              ps < 8  ? 3  : ps < 12? 1  : 0;
-    const r = ps < 1  ? 'Excellent — trading near revenue (P/S < 1)' :
-              ps < 2  ? 'Good (P/S 1-2)' :
-              ps < 4  ? 'Moderate (P/S 2-4)' :
-              ps < 8  ? 'High (P/S 4-8)' : 'Very expensive vs revenue';
-    vAdd('P/S Ratio', ps, p, 10, r);
-  } else vAdd('P/S Ratio', null, 0, 10, 'Not available');
-
-  const valueScore = vMax > 0 ? Math.round(vPoints / vMax * 100) : 50;
-
-  // ── MOMENTUM PILLAR (0-100) ─────────────────────────────────────────────
-  // Gray & Vogel "Quantitative Momentum": 52W position + analyst sentiment
-  // 52W position 60%, analyst upside 40%
-  let mPoints = 0, mMax = 0;
-
-  function mAdd(label, val, pts, maxPts, reason) {
-    bd.momentum[label] = { value: val, contribution: pts, max: maxPts, reason };
-    mPoints += pts; mMax += maxPts;
-  }
-
-  // 52W position — where in the range (higher = stronger momentum)
-  if (fw52pos != null) {
-    // Research shows stocks near 52W highs outperform (momentum effect)
-    // But extreme proximity can mean overbought — peak at 70-85% range
-    const p = fw52pos > 85 ? 52 : fw52pos > 70 ? 60 : fw52pos > 50 ? 48 :
-              fw52pos > 35 ? 36 : fw52pos > 20 ? 24 : 12;
-    const r = fw52pos > 85 ? 'Near 52W high — strong uptrend (watch for pullback)' :
-              fw52pos > 70 ? 'Strong momentum — upper range' :
-              fw52pos > 50 ? 'Positive — above midpoint of 52W range' :
-              fw52pos > 35 ? 'Below midpoint — moderate weakness' :
-              fw52pos > 20 ? 'Near 52W low — significant downtrend' :
-                             'At/near 52W low — strong downtrend or deep value';
-    mAdd('52W Position', fw52pos, p, 60, r);
-  } else mAdd('52W Position', null, 0, 60, 'Not available');
-
-  // Analyst upside — consensus price target vs current price
-  if (upside != null) {
-    const p = upside > 30 ? 40 : upside > 20 ? 32 : upside > 10 ? 24 :
-              upside > 0  ? 16 : upside > -10 ? 8 : 0;
-    const r = upside > 30 ? 'Strong analyst conviction — >30% upside' :
-              upside > 20 ? 'Good upside — 20-30% to analyst target' :
-              upside > 10 ? 'Moderate upside — 10-20% to target' :
-              upside > 0  ? 'Limited upside — <10% to target' :
-              upside > -10? 'At/above analyst target — limited reward' :
-                            'Above analyst target — downside risk';
-    mAdd('Analyst Upside', upside, p, 40, r);
-  } else mAdd('Analyst Upside', null, 0, 40, 'Not available');
-
-  const momentumScore = mMax > 0 ? Math.round(mPoints / mMax * 100) : 50;
-
-  // ── COMPOSITE SCORE ─────────────────────────────────────────────────────
-  // Quality 40%, Value 35%, Momentum 25% — based on academic research weights
-  const composite = Math.round(0.40 * qualityScore + 0.35 * valueScore + 0.25 * momentumScore);
-  const final = Math.max(0, Math.min(100, composite));
-
-  return {
-    score: final,
-    qualityScore,
-    valueScore,
-    momentumScore,
-    breakdown: bd
-  };
-}
-
 function scoreBadgeColor(s) {
+  if (s == null) return 'var(--muted)';
   if (s >= 70) return 'var(--up)';
   if (s >= 50) return 'var(--warn)';
   return 'var(--dn)';
 }
 function pillarColor(s) {
+  if (s == null) return 'var(--muted)';
   if (s >= 65) return 'var(--up)';
   if (s >= 45) return 'var(--warn)';
   return 'var(--dn)';
@@ -2059,10 +1836,15 @@ function renderScores() {
   const upd = fundamentals.updated || '';
   document.getElementById('sc-updated').textContent = upd ? 'Updated ' + upd.slice(0,16).replace('T',' ') + ' UTC' : '';
 
-  // Build scored list
+  // Build scored list: single stocks with a score from the Fundamentals job (ETFs have none)
   const scored = fundamentals.holdings
-    .filter(h => !h.error && !h.skip && h.price_eur)
-    .map(h => ({ h, ...calcScore(h) }));
+    .filter(h => !h.error && !h.skip && h.price_eur && h.score)
+    .map(h => ({ h, score: h.score.total }));
+  if (!scored.length) {
+    document.getElementById('tb-scores').innerHTML =
+      '<tr><td colspan="12" class="empty">Scores appear after the next Fundamentals run.</td></tr>';
+    return;
+  }
 
   document.getElementById('sc-count').textContent = scored.length;
 
@@ -2088,8 +1870,8 @@ function renderScores() {
   scFiltered = scored.filter(({h, score}) => {
     if (q && !h.ticker.toLowerCase().includes(q) && !(h.name||'').toLowerCase().includes(q)) return false;
     if (sectorF && (h.sector||'') !== sectorF) return false;
-    if (minScore != null && score < minScore) return false;
-    if (maxScore != null && score > maxScore) return false;
+    if (minScore != null && (score == null || score < minScore)) return false;
+    if (maxScore != null && (score == null || score > maxScore)) return false;
     if (minPrice != null && (h.price_eur||0) < minPrice) return false;
     if (maxPrice != null && (h.price_eur||0) > maxPrice) return false;
     if (minChg   != null && (h.change_pct||0) < minChg) return false;
@@ -2104,7 +1886,7 @@ function renderScores() {
     switch(scSortField) {
       case 'symbol': av = a.h.ticker;       bv = b.h.ticker;       break;
       case 'name':   av = a.h.name||'';     bv = b.h.name||'';     break;
-      case 'score':  av = a.score;          bv = b.score;          break;
+      case 'score':  av = a.score ?? -1;    bv = b.score ?? -1;    break;
       case 'price':  av = a.h.price_eur||0; bv = b.h.price_eur||0; break;
       case 'change': av = a.h.change_pct||0;bv = b.h.change_pct||0;break;
       case 'pe':     av = a.h.pe_ratio||0;  bv = b.h.pe_ratio||0;  break;
@@ -2112,9 +1894,9 @@ function renderScores() {
       case 'roe':    av = (a.h.roe||0)*100; bv = (b.h.roe||0)*100; break;
       case 'margin': av = (a.h.profit_margin||0)*100; bv = (b.h.profit_margin||0)*100; break;
       case 'beta':     av = a.h.beta||0;                      bv = b.h.beta||0;                      break;
-      case 'divyield': av = (a.h.dividend_yield||0)*100;       bv = (b.h.dividend_yield||0)*100;       break;
+      case 'divyield': av = a.h.dividend_yield||0;             bv = b.h.dividend_yield||0;             break;
       case 'sector':   av = a.h.sector||'';                    bv = b.h.sector||'';                    break;
-      default:       av = a.score;          bv = b.score;
+      default:       av = a.score ?? -1;    bv = b.score ?? -1;
     }
     if (typeof av === 'string') return av.localeCompare(bv) * dir;
     return (av - bv) * dir;
@@ -2149,12 +1931,14 @@ function renderScores() {
     const sectorPill = h.sector
       ? '<span style="background:var(--s3);border:1px solid var(--border);border-radius:4px;padding:1px 7px;font-size:10px;color:var(--muted)">'+h.sector+'</span>'
       : '<span style="color:var(--dim)">—</span>';
-    const divY = h.dividend_yield != null ? (h.dividend_yield * 100).toFixed(2) + '%' : '—';
-    const divYCol = h.dividend_yield > 0.04 ? 'color:var(--up);font-weight:600' : h.dividend_yield > 0 ? 'color:var(--lime)' : 'color:var(--dim)';
+    // Yahoo's dividendYield is already in percent (0.87 = 0.87 %)
+    const divY = h.dividend_yield != null ? Number(h.dividend_yield).toFixed(2) + '%' : '—';
+    const divYCol = h.dividend_yield > 4 ? 'color:var(--up);font-weight:600' : h.dividend_yield > 0 ? 'color:var(--lime)' : 'color:var(--dim)';
     return '<tr onclick="showBreakdown('+idx+')" style="cursor:pointer" title="Click for score breakdown">'
       + '<td class="tk">'+h.ticker+'</td>'
       + '<td class="nm">'+((h.name||'').slice(0,22))+'</td>'
-      + '<td><span style="background:'+col+'22;border:1px solid '+col+'44;color:'+col+';border-radius:12px;padding:3px 10px;font-weight:700;font-size:12px">'+score+'</span></td>'
+      + '<td title="'+(h.score.coverage ? h.score.coverage.used+' of '+h.score.coverage.of+' metrics used' : '')+'"><span style="background:'+col+'22;border:1px solid '+col+'44;color:'+col+';border-radius:12px;padding:3px 10px;font-weight:700;font-size:12px">'+(score ?? '—')+'</span>'
+      + ((h.score.warnings||[]).length ? ' <span style="color:var(--warn)" title="'+h.score.warnings.join(' · ').replace(/"/g,'&quot;')+'">⚠</span>' : '')+'</td>'
       + '<td class="mn">'+fe(h.price_eur)+'</td>'
       + '<td>'+chgCell(h.change_pct)+'</td>'
       + '<td class="dm">'+fn(h.pe_ratio)+'</td>'
@@ -2186,66 +1970,71 @@ function clearScoreFilters() {
 
 function showBreakdown(idx) {
   const h = (window._scHoldings || [])[idx];
-  if (!h) return;
-  const ticker = h.ticker;
-  const {score, qualityScore, valueScore, momentumScore, breakdown} = calcScore(h);
-  document.getElementById('sc-bd-ticker').textContent = ticker;
+  if (!h || !h.score) return;
+  const sc = h.score;
+  document.getElementById('sc-bd-ticker').textContent = h.ticker;
   document.getElementById('sc-bd-name').textContent   = h.name || '';
+  const tcol = scoreBadgeColor(sc.total);
+  const show = s => s == null ? '—' : s;
 
-  const tcol = scoreBadgeColor(score);
-
-  // Three pillar summary bars
   function pillarBar(label, s, weight, icon) {
     const col = pillarColor(s);
     return `<div style="background:var(--s2);border-radius:10px;padding:14px 16px;flex:1;min-width:140px">
       <div style="font-size:10px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">${icon} ${label} <span style="color:var(--dim)">${weight}%</span></div>
-      <div style="font-size:24px;font-weight:700;color:${col};font-family:var(--fh)">${s}</div>
+      <div style="font-size:24px;font-weight:700;color:${col};font-family:var(--fh)">${show(s)}</div>
       <div style="margin-top:8px;height:4px;background:var(--s3);border-radius:2px;overflow:hidden">
-        <div style="height:100%;width:${s}%;background:${col};border-radius:2px;transition:width .4s"></div>
+        <div style="height:100%;width:${s||0}%;background:${col};border-radius:2px;transition:width .4s"></div>
       </div>
+      ${s == null ? '<div style="font-size:10px;color:var(--dim);margin-top:6px">not enough data</div>' : ''}
     </div>`;
   }
 
-  const pillarsHtml = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-    ${pillarBar('Quality', qualityScore, 40, '🏆')}
-    ${pillarBar('Value', valueScore, 35, '💰')}
-    ${pillarBar('Momentum', momentumScore, 25, '📈')}
+  const warn = (sc.warnings||[]).length
+    ? `<div style="background:var(--warn)18;border:1px solid var(--warn)55;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--warn);grid-column:1/-1">
+        ⚠ ${sc.warnings.join('<br>⚠ ')}</div>` : '';
+  const cov = sc.coverage ? `${sc.coverage.used} of ${sc.coverage.of} metrics used` : '';
+  const pillarsHtml = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;grid-column:1/-1">
+    ${pillarBar('Quality', sc.quality, 40, '🏆')}
+    ${pillarBar('Value', sc.value, 35, '💰')}
+    ${pillarBar('Momentum', sc.momentum, 25, '📈')}
     <div style="background:${tcol}18;border:1px solid ${tcol}44;border-radius:10px;padding:14px 16px;flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center">
       <div style="font-size:10px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">⭐ QVM Score</div>
-      <div style="font-size:32px;font-weight:700;color:${tcol};font-family:var(--fh)">${score}</div>
-      <div style="font-size:10px;color:var(--muted);margin-top:4px">/ 100</div>
+      <div style="font-size:32px;font-weight:700;color:${tcol};font-family:var(--fh)">${show(sc.total)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">/ 100 · ${cov}</div>
     </div>
   </div>`;
 
-  // Detail cards per pillar
+  const TAG = {
+    ok:          d => [d.points > 0 ? 'var(--up)' : 'var(--muted)', `${d.points}/${d.max}`],
+    missing:     d => ['var(--dim)', 'not available · left out'],
+    implausible: d => ['var(--warn)', '⚠ implausible · left out'],
+    'n/a':       d => ['var(--dim)', 'n/a'],
+    info:        d => ['var(--intel)', 'ℹ info · not scored'],
+  };
   function pillarSection(title, icon, items, col) {
-    const cards = Object.entries(items).map(([label, d]) => {
-      const isInfo = d.max === 0; // informational-only, not scored
-      const c = isInfo ? 'var(--intel)' : d.contribution > 0 ? 'var(--up)' : d.contribution === 0 ? 'var(--muted)' : 'var(--dn)';
-      const valStr = d.value != null ? (typeof d.value === 'number' ? d.value.toFixed(2) : d.value) : '—';
-      const scoreTag = isInfo
-        ? `<span style="font-size:10px;color:var(--intel);font-style:italic">ℹ info</span>`
-        : `<span style="font-size:11px;font-weight:600;color:${c}">${d.contribution}/${d.max}</span>`;
+    const cards = (items||[]).map(d => {
+      const [c, tag] = (TAG[d.status] || TAG.missing)(d);
+      const valStr = d.value != null ? Number(d.value).toFixed(2) : '—';
       return `<div style="padding:10px 12px;background:var(--s3);border-radius:7px;border-left:2px solid ${c}">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
-          <span style="font-size:10px;color:var(--muted)">${label}</span>
-          ${scoreTag}
+          <span style="font-size:10px;color:var(--muted)">${d.label}</span>
+          <span style="font-size:10px;font-weight:600;color:${c}">${tag}</span>
         </div>
         <div style="font-size:11px;color:var(--text);margin-bottom:2px">${valStr}</div>
         <div style="font-size:10px;color:var(--dim);font-style:italic">${d.reason}</div>
       </div>`;
     }).join('');
-    return `<div style="margin-bottom:12px">
+    return `<div style="margin-bottom:12px;grid-column:1/-1">
       <div style="font-size:11px;font-weight:600;color:${col};margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px">${icon} ${title}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px">${cards}</div>
     </div>`;
   }
 
   document.getElementById('sc-bd-grid').innerHTML =
-    pillarsHtml +
-    pillarSection('Quality — 40%', '🏆', breakdown.quality, 'var(--up)') +
-    pillarSection('Value — 35%', '💰', breakdown.value, 'var(--accent)') +
-    pillarSection('Momentum — 25%', '📈', breakdown.momentum, 'var(--intel)');
+    warn + pillarsHtml +
+    pillarSection('Quality — 40%', '🏆', sc.items.quality, 'var(--up)') +
+    pillarSection('Value — 35%', '💰', sc.items.value, 'var(--accent)') +
+    pillarSection('Momentum — 25%', '📈', sc.items.momentum, 'var(--intel)');
 
   document.getElementById('sc-breakdown').style.display = 'block';
   document.getElementById('sc-breakdown').scrollIntoView({behavior:'smooth',block:'nearest'});
