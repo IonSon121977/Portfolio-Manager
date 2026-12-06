@@ -290,6 +290,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
   <div class="tab"       onclick="go('market',this)">🌍 Market Intelligence</div>
   <div class="tab intel" onclick="go('intelligence',this)">🧠 Intelligence</div>
   <div class="tab"       onclick="go('etf',this)">ETF Holdings</div>
+  <div class="tab"       onclick="go('exposure',this)">🧭 Exposure</div>
   <div class="tab"       onclick="go('alerts',this)">Alerts <span id="ac"></span></div>
   <div class="tab"       onclick="go('weekly',this)">📅 Weekly Report</div>
   <div class="tab"       onclick="go('config',this)">⚙ Configure</div>
@@ -299,7 +300,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 <!-- DASHBOARD -->
 <div class="page on" id="pg-dashboard">
   <div class="stats">
-    <div class="stat"><div class="slbl">Total Portfolio</div><div class="sval ca" id="s-tot">—</div><div class="ssub">EUR</div></div>
+    <div class="stat"><div class="slbl">Portfolio Change</div><div class="sval ca" id="s-tot">—</div><div class="ssub" id="s-tot-sub">1W — · 1M —</div></div>
     <div class="stat"><div class="slbl">Stocks</div><div class="sval" id="s-stk">—</div><div class="ssub">positions</div></div>
     <div class="stat"><div class="slbl">ETFs</div><div class="sval" id="s-etf">—</div><div class="ssub">positions</div></div>
     <div class="stat"><div class="slbl">Data From</div><div class="sval" style="font-size:16px" id="s-ts">—</div><div class="ssub">GitHub Actions run</div></div>
@@ -307,14 +308,14 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 
   <div class="sh"><div class="st">📈 Stocks</div><div class="bdg" id="b-stk">0</div></div>
   <div class="tbox"><table>
-    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th>Shares</th><th>Value EUR</th><th>Analyst</th><th>Target</th><th>P/E</th><th>Beta</th><th>Sector</th></tr></thead>
-    <tbody id="tb-stk"><tr><td colspan="11" class="empty">Loading snapshot…</td></tr></tbody>
+    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>Analyst</th><th>Target</th><th>P/E</th><th>Beta</th><th>Sector</th></tr></thead>
+    <tbody id="tb-stk"><tr><td colspan="12" class="empty">Loading snapshot…</td></tr></tbody>
   </table></div>
 
   <div class="sh"><div class="st">🗂 ETFs</div><div class="bdg" id="b-etf">0</div></div>
   <div class="tbox"><table>
-    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th>Shares</th><th>Value EUR</th><th>52W Low</th><th>52W High</th></tr></thead>
-    <tbody id="tb-etf"><tr><td colspan="8" class="empty">Loading snapshot…</td></tr></tbody>
+    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>52W Low</th><th>52W High</th></tr></thead>
+    <tbody id="tb-etf"><tr><td colspan="9" class="empty">Loading snapshot…</td></tr></tbody>
   </table></div>
 </div>
 
@@ -558,6 +559,27 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 </div>
 
 <!-- ALERTS -->
+<!-- EXPOSURE -->
+<div class="page" id="pg-exposure">
+  <div class="sh">
+    <div class="st">🧭 Exposure — where your money really sits</div>
+    <div class="shr"><span style="color:var(--muted);font-size:11px">% of portfolio · direct positions + ETF top-25 holdings</span></div>
+  </div>
+  <div class="tbox"><table>
+    <thead><tr><th>Company</th><th>Direct</th><th>Via ETFs</th><th>Total</th><th>In ETFs</th></tr></thead>
+    <tbody id="tb-exp"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+  </table></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px">
+    <div class="tbox"><table><thead><tr><th>By sector</th><th>%</th></tr></thead><tbody id="tb-exp-sec"></tbody></table></div>
+    <div class="tbox"><table><thead><tr><th>By currency</th><th>%</th></tr></thead><tbody id="tb-exp-ccy"></tbody></table></div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6">
+    Only each ETF's top 25 holdings are published by the providers, so "Via ETFs" is a minimum; the rest is one line.
+    ETF holdings lists have no sector or currency, so those views break down direct positions only and show ETFs as one block.
+    No share counts or EUR amounts are shown here — the page is public.
+  </div>
+</div>
+
 <div class="page" id="pg-alerts">
   <div class="sh">
     <div class="st">🔔 Alert Log</div>
@@ -585,10 +607,10 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 
   <div class="cb2">
     <h3>📈 Stocks</h3>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Share counts are not set here: they live in the <b>HOLDINGS</b> GitHub Secret (Settings → Secrets → Actions), because this repo is public.</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:6px">
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Ticker</span>
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Name</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Shares</span>
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">ISIN</span>
     </div>
     <div id="sl" class="fl"></div>
@@ -600,7 +622,6 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:6px">
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Ticker</span>
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Name</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Shares</span>
       <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">ISIN</span>
     </div>
     <div id="el" class="fl"></div>
@@ -636,6 +657,15 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
   <div id="wr-sentiment-banner" class="sent-banner" style="display:none"></div>
 
   <div id="wr-pills" style="margin-bottom:22px;display:flex;flex-wrap:wrap;gap:8px"></div>
+
+  <!-- WHAT CHANGED THIS WEEK -->
+  <div class="sh" style="margin-top:4px">
+    <div class="st" style="font-size:13px;color:var(--lime)">🔄 What changed this week</div>
+    <div class="bdg" id="wr-changes-since">—</div>
+  </div>
+  <div class="tbox" id="wr-changes-wrap" style="padding:14px 18px">
+    <div class="empty">Loading…</div>
+  </div>
 
   <!-- ANALYST TARGETS & 52W RANGE -->
   <div class="sh" style="margin-top:4px">
@@ -785,6 +815,7 @@ function go(id, el) {
   document.getElementById('pg-'+id).classList.add('on');
   if (id==='config')  loadCfg();
   if (id==='weekly')  { renderWeekly(); renderMacro(); }
+  if (id==='exposure') renderExposure();
   if (id==='scores')  renderScores();
   if (id==='market')  renderMarket();
 }
@@ -799,6 +830,11 @@ function chgCell(p) {
   const w = Math.min(Math.abs(p||0)*10,70);
   return `<div class="cc"><span class="${cc(p)}">${fp(p)}</span><div class="cb ${p>=0?'bu':'bd'}" style="width:${w}px"></div></div>`;
 }
+// 1W / 1M change: plain coloured %, "—" when there is no data
+const pctCell = p => p==null ? '<span class="dm">—</span>' : `<span class="${cc(p)}">${fp(p)}</span>`;
+// share of the portfolio; "—" for watchlist rows
+const wCell = w => w==null ? '<span class="dm">—</span>' : Number(w).toFixed(2)+'%';
+
 function recTag(r) {
   if(!r) return '—';
   const c = r.includes('buy')?'tbu':r.includes('sell')?'tse':'tho';
@@ -814,10 +850,13 @@ function rColor(r) {
 // ── DASHBOARD ───────────────────────────────────────────────────────────────
 function renderDashboard() {
   if (!snap) {
-    ['tb-stk','tb-etf'].forEach(id=>document.getElementById(id).innerHTML=`<tr><td colspan="11" class="empty">No data yet — GitHub Actions hasn't run yet. Trigger a workflow manually in your GitHub repo Actions tab.</td></tr>`);
+    ['tb-stk','tb-etf'].forEach(id=>document.getElementById(id).innerHTML=`<tr><td colspan="12" class="empty">No data yet — GitHub Actions hasn't run yet. Trigger a workflow manually in your GitHub repo Actions tab.</td></tr>`);
     return;
   }
-  document.getElementById('s-tot').textContent = fe(snap.total_eur);
+  // No EUR total on the public dashboard: share counts / amounts are private (HOLDINGS secret)
+  const pf = snap.portfolio || {};
+  document.getElementById('s-tot').innerHTML = pf.day_pct!=null ? `<span class="${cc(pf.day_pct)}">${fp(pf.day_pct)}</span>` : '—';
+  document.getElementById('s-tot-sub').innerHTML = `today · 1W ${pctCell(pf.w1_pct)} · 1M ${pctCell(pf.m1_pct)}`;
   document.getElementById('s-stk').textContent = snap.stocks?.length || 0;
   document.getElementById('s-etf').textContent = snap.etfs?.length  || 0;
   document.getElementById('s-ts').textContent  = (snap.timestamp||'').slice(11,16) + ' UTC';
@@ -825,14 +864,15 @@ function renderDashboard() {
   document.getElementById('b-etf').textContent = snap.etfs?.length  || 0;
 
   const sRow = s => {
-    if (s.error) return `<tr><td class="tk">${s.ticker}</td><td colspan="10" class="cd">Error: ${s.error}</td></tr>`;
+    if (s.error) return `<tr><td class="tk">${s.ticker}</td><td colspan="11" class="cd">Error: ${s.error}</td></tr>`;
     return `<tr>
       <td class="tk">${s.ticker}${staleMark(s)}</td>
       <td class="nm" title="${s.name}">${s.name}</td>
       <td class="mn">${fe(s.price_eur)}</td>
       <td>${chgCell(s.change_pct)}</td>
-      <td class="dm">${s.shares}</td>
-      <td class="vl mn">${fe(s.value_eur)}</td>
+      <td>${pctCell(s.chg_1w_pct)}</td>
+      <td>${pctCell(s.chg_1m_pct)}</td>
+      <td class="vl mn">${wCell(s.weight_pct)}</td>
       <td>${recTag(s.recommendation)}</td>
       <td class="dm">${s.analyst_target_mean?fe(s.analyst_target_mean):'—'}</td>
       <td class="dm">${fn(s.pe_ratio)}</td>
@@ -841,20 +881,21 @@ function renderDashboard() {
     </tr>`;
   };
   const eRow = e => {
-    if (e.error) return `<tr><td class="tk">${e.ticker}</td><td colspan="7" class="cd">Error: ${e.error}</td></tr>`;
+    if (e.error) return `<tr><td class="tk">${e.ticker}</td><td colspan="8" class="cd">Error: ${e.error}</td></tr>`;
     return `<tr>
       <td class="tk">${e.ticker}${staleMark(e)}</td>
       <td class="nm" title="${e.name}">${e.name}</td>
       <td class="mn">${fe(e.price_eur)}</td>
       <td>${chgCell(e.change_pct)}</td>
-      <td class="dm">${e.shares}</td>
-      <td class="vl mn">${fe(e.value_eur)}</td>
+      <td>${pctCell(e.chg_1w_pct)}</td>
+      <td>${pctCell(e.chg_1m_pct)}</td>
+      <td class="vl mn">${wCell(e.weight_pct)}</td>
       <td class="dm">${fe(e['52w_low'])}</td>
       <td class="dm">${fe(e['52w_high'])}</td>
     </tr>`;
   };
-  document.getElementById('tb-stk').innerHTML = snap.stocks?.length ? snap.stocks.map(sRow).join('') : `<tr><td colspan="11" class="empty">No stocks in snapshot.</td></tr>`;
-  document.getElementById('tb-etf').innerHTML = snap.etfs?.length   ? snap.etfs.map(eRow).join('')   : `<tr><td colspan="8"  class="empty">No ETFs in snapshot.</td></tr>`;
+  document.getElementById('tb-stk').innerHTML = snap.stocks?.length ? snap.stocks.map(sRow).join('') : `<tr><td colspan="12" class="empty">No stocks in snapshot.</td></tr>`;
+  document.getElementById('tb-etf').innerHTML = snap.etfs?.length   ? snap.etfs.map(eRow).join('')   : `<tr><td colspan="9" class="empty">No ETFs in snapshot.</td></tr>`;
 }
 
 // ── INTELLIGENCE ─────────────────────────────────────────────────────────────
@@ -1136,12 +1177,11 @@ function renderRows(t, list) {
     <div class="hr" style="flex-wrap:wrap">
       <input class="ht" type="text" placeholder="Ticker e.g. MSFT" value="${h.ticker||''}" onchange="updH('${t}',${i},'ticker',this.value)">
       <input type="text" placeholder="Name e.g. Microsoft" value="${h.name||''}" onchange="updH('${t}',${i},'name',this.value)">
-      <input class="hs" type="number" placeholder="Shares" value="${h.shares||0}" min="0" step="0.001" onchange="updH('${t}',${i},'shares',+this.value)">
       <input type="text" placeholder="ISIN (optional)" value="${h.isin||''}" style="max-width:140px;flex:0 0 140px" onchange="updH('${t}',${i},'isin',this.value)">
       <button class="btn sm" style="background:var(--dn);color:#fff;flex-shrink:0" onclick="remH('${t}',${i})">✕</button>
     </div>`).join('');
 }
-function addRow(t) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k].push({ticker:'',name:'',shares:0}); renderRows(t,cfg.portfolio[k]); }
+function addRow(t) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k].push({ticker:'',name:''}); renderRows(t,cfg.portfolio[k]); }
 function remH(t,i) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k].splice(i,1); renderRows(t,cfg.portfolio[k]); }
 function updH(t,i,f,v) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k][i][f]=v; }
 
@@ -1465,8 +1505,51 @@ function renderTargets() {
 }
 
 
+function renderExposure() {
+  const x = snap && snap.exposure;
+  const tb = document.getElementById('tb-exp');
+  if (!x || !(x.companies||[]).length) {
+    tb.innerHTML = '<tr><td colspan="5" class="empty">No exposure data yet — appears after the next price run.</td></tr>';
+    document.getElementById('tb-exp-sec').innerHTML = document.getElementById('tb-exp-ccy').innerHTML = '';
+    return;
+  }
+  const p = v => v ? Number(v).toFixed(2)+'%' : '<span class="dm">—</span>';
+  tb.innerHTML = x.companies.map(c => `<tr>
+      <td class="nm" style="max-width:none">${c.name}</td><td class="mn">${p(c.direct_pct)}</td>
+      <td class="mn">${p(c.via_etf_pct)}</td><td class="vl mn">${p(c.total_pct)}</td>
+      <td class="dm" style="font-size:11px">${(c.etfs||[]).join(', ')||'—'}</td></tr>`).join('') +
+    `<tr><td class="dm" colspan="3">Other companies in the ETF top-25 lists</td><td class="mn">${p(x.other_companies_pct)}</td><td></td></tr>
+     <tr><td class="dm" colspan="3">Rest of the ETFs (beyond their top 25, not published)</td><td class="mn">${p(x.etf_rest_pct)}</td><td></td></tr>`;
+  const lst = (id, rows) => document.getElementById(id).innerHTML =
+    rows.map(r => `<tr><td>${r.name}</td><td class="mn">${p(r.pct)}</td></tr>`).join('');
+  lst('tb-exp-sec', x.sectors||[]);
+  lst('tb-exp-ccy', x.currencies||[]);
+}
+
+function renderWhatChanged() {
+  const el = document.getElementById('wr-changes-wrap');
+  const sinceEl = document.getElementById('wr-changes-since');
+  if (!el) return;
+  const ch = weeklyReport && weeklyReport.what_changed;
+  if (!ch) { el.innerHTML = '<div class="empty">Appears after the next Saturday run.</div>'; return; }
+  if (sinceEl) sinceEl.textContent = ch.since ? 'since ' + ch.since : 'starting point';
+  const base = 'Comparison starts next Saturday (this week\'s values are saved as the starting point).';
+  const none = ch.baseline ? base : 'No changes';
+  const tk = t => `<span class="tk">${t}</span>`;
+  const sec = (title, items, empty) => `
+    <div style="margin:0 0 12px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">${title}</div>
+    ${items.length ? items.map(i=>`<div style="padding:3px 0">${i}</div>`).join('') : `<div class="dm" style="padding:3px 0">${empty}</div>`}</div>`;
+  el.innerHTML =
+    sec('Analyst consensus grade', (ch.grade_changes||[]).map(c=>`${tk(c.ticker)} ${c.from} → <b>${c.to}</b>`), none) +
+    sec('Analyst target (mean), change ≥ 5%', (ch.target_changes||[]).map(c=>`${tk(c.ticker)} ${fe(c.from)} → ${fe(c.to)} (${pctCell(c.pct)})`), none) +
+    sec('New earnings / ex-dividend dates (next 4 weeks)', (ch.new_dates||[]).map(d=>`${tk(d.ticker)} ${d.type} ${d.date}${d.detail?' '+d.detail:''}`), none) +
+    sec('Biggest movers (1 week)', (ch.movers||[]).map(m=>`${tk(m.ticker)} ${pctCell(m.chg_1w_pct)}`), 'No 1-week data yet') +
+    sec('Open data problems', ch.health||[], 'None');
+}
+
 function renderWeekly() {
   renderSentimentBanner();
+  renderWhatChanged();
   renderTargets();
   renderDividendCalendar();
 
