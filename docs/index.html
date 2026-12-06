@@ -1364,13 +1364,30 @@ function renderDividendCalendar() {
 }
 
 
+// Composite + indicator facts as one sentence (dashboard banner and Market tab)
+function sentimentFacts(sent) {
+  const c = sent?.composite || {}, ind = sent?.indicators || {};
+  if (c.score == null) {
+    const miss = (c.missing || []).join(', ');
+    return 'Sentiment score not available' + (miss ? ' — no data for: ' + miss : '') + '.';
+  }
+  const parts = [`Composite ${c.score} (${c.label})` + (c.used != null ? `, from ${c.used} of ${c.of} indicators` : '')];
+  if (ind.vix?.price != null && !ind.vix.error) parts.push(`VIX ${Number(ind.vix.price).toFixed(1)}`);
+  for (const [k, name] of [['stoxx50', 'Euro Stoxx 50'], ['dax', 'DAX']]) {
+    const p = c.components?.[k]?.pct_from_ma;
+    if (p != null) parts.push(`${name} ${p >= 0 ? '+' : ''}${p.toFixed(1)}% vs 50-day average`);
+  }
+  let txt = parts.join(' · ') + '.';
+  if ((c.missing || []).length) txt += ' Not available (left out): ' + c.missing.join(', ') + '.';
+  return txt;
+}
+
 function renderSentimentBanner() {
   const el = document.getElementById('wr-sentiment-banner');
   if (!el || !sentiment) return;
 
   const comp   = sentiment.composite   || {};
   const vix    = sentiment.indicators?.vix    || {};
-  const vstoxx = sentiment.indicators?.vstoxx || {};
 
   const score  = comp.score ?? null;
   const label  = comp.label || '—';
@@ -1381,27 +1398,14 @@ function renderSentimentBanner() {
     : score >= 70 ? '😄' : score >= 55 ? '🙂' : score >= 40 ? '😐'
     : score >= 25 ? '😟' : '😰';
 
-  const fmtIndicator = (ind) => {
-    if (!ind || ind.value == null) return '—';
-    return Number(ind.value).toFixed(1);
-  };
-  const vixVal    = fmtIndicator(vix);
-  const vstoxxVal = fmtIndicator(vstoxx);
+  // indicators store the level as "price"
+  const vixP     = vix.error ? null : (vix.price ?? null);
+  const vixVal   = vixP == null ? '—' : Number(vixP).toFixed(1);
+  const vixColor = vixP == null ? 'var(--muted)' : vixP > 30 ? 'var(--dn)' : vixP > 20 ? 'var(--warn)' : 'var(--up)';
+  const vixDesc  = vixP == null ? 'Not available' : vixP > 30 ? 'Above 30' : vixP > 20 ? 'Above 20' : '20 or below';
 
-  const vixColor    = vix.value    == null ? 'var(--muted)' : vix.value    > 30 ? 'var(--dn)' : vix.value    > 20 ? 'var(--warn)' : 'var(--up)';
-  const vstoxxColor = vstoxx.value == null ? 'var(--muted)' : vstoxx.value > 30 ? 'var(--dn)' : vstoxx.value > 20 ? 'var(--warn)' : 'var(--up)';
-
-  const vixDesc    = vix.value    == null ? '' : vix.value    > 30 ? 'High fear' : vix.value    > 20 ? 'Elevated' : 'Calm';
-  const vstoxxDesc = vstoxx.value == null ? '' : vstoxx.value > 30 ? 'High fear' : vstoxx.value > 20 ? 'Elevated' : 'Calm';
-
-  // Plain-English summary
-  const summaryText = (() => {
-    if (score == null) return 'Sentiment data unavailable.';
-    const mood  = score >= 60 ? 'positive' : score >= 40 ? 'neutral' : 'cautious';
-    const vol   = (vix.value || 0) > 25 || (vstoxx.value || 0) > 25 ? 'Volatility is elevated — consider position sizing carefully.' : 'Volatility is moderate to low.';
-    const risk  = score < 35 ? ' Risk-off tone dominates; defensive positioning may be prudent.' : score > 65 ? ' Risk-on tone — growth and momentum names may outperform.' : '';
-    return `Market sentiment is ${mood} entering the week. ${vol}${risk}`;
-  })();
+  // Plain facts only: no advice
+  const summaryText = sentimentFacts(sentiment);
 
   el.style.display = 'flex';
   el.innerHTML = `
@@ -1415,12 +1419,6 @@ function renderSentimentBanner() {
       <span class="sent-lbl">VIX (US)</span>
       <span class="sent-val" style="color:${vixColor}">${vixVal}</span>
       <span class="sent-sub">${vixDesc}</span>
-    </div>
-    <div class="sent-divider"></div>
-    <div class="sent-item">
-      <span class="sent-lbl">VSTOXX (EU)</span>
-      <span class="sent-val" style="color:${vstoxxColor}">${vstoxxVal}</span>
-      <span class="sent-sub">${vstoxxDesc}</span>
     </div>
     <div class="sent-summary">${summaryText}</div>`;
 }
@@ -2174,14 +2172,14 @@ function renderSentiment() {
   const desc   = document.getElementById('mi-score-desc');
 
   if (circle) circle.style.borderColor = color;
-  if (num)    { num.textContent = score; num.style.color = color; }
+  if (num)    { num.textContent = score ?? '—'; num.style.color = color; }
   if (label)  { label.textContent = c.label; label.style.color = color; }
-  if (needle) needle.style.left = score + '%';
+  if (needle) needle.style.display = score == null ? 'none' : '';
+  if (needle && score != null) needle.style.left = score + '%';
 
   // Indicator cards
   const ind = sentiment.indicators || {};
   const cards = [
-    { key: 'vstoxx',  icon: '🇪🇺', name: 'VSTOXX',        fmt: v => v.price?.toFixed(2), unit: '' },
     { key: 'vix',     icon: '🇺🇸', name: 'VIX',           fmt: v => v.price?.toFixed(2), unit: '' },
     { key: 'eurusd',  icon: '💱',  name: 'EUR/USD',        fmt: v => v.price?.toFixed(4), unit: '' },
     { key: 'stoxx50', icon: '📈',  name: 'Euro Stoxx 50',  fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—', unit: '' },
@@ -2209,13 +2207,7 @@ function renderSentiment() {
     }).join('');
   }
 
-  if (desc) {
-    const comps = c.components || {};
-    const parts = Object.values(comps).map(v => v.interpretation).filter(Boolean);
-    desc.textContent = parts.length
-      ? 'Signals: ' + parts.join(' · ')
-      : 'Composite score based on 5 European market indicators.';
-  }
+  if (desc) desc.textContent = sentimentFacts(sentiment);
 }
 
 function renderUpsideTable() {
