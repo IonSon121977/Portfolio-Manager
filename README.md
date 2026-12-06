@@ -65,6 +65,8 @@ scripts/
     holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
     public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
     exposure.py             #   exposure in %: companies (direct + via ETF top-25), sector, currency
+    etf_breakdown.py        #   sector / currency (/ country) split of a whole ETF (all holdings)
+    etf_geo.py              #   country names, region, MSCI market; iShares country allocation
     performance.py          #   1-week / 1-month change in EUR (daily closes + that day's FX rate)
     weekly_changes.py       #   "What changed this week": weekly state, comparison, e-mail section
     consensus_alerts.py     #   consensus grade-change detection + alert e-mail
@@ -90,10 +92,9 @@ docs/
     weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars + "what changed"
     weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
     alerts.json             # Alert log (last 500 entries)
-    week_open.json          # Monday snapshot (prices + % weights, no shares / EUR amounts)
     52w_alerted_today.json  # 52W alert de-duplication (resets daily)
     health.json             # Current data-health issues (shown as dashboard banner)
-    etf_holdings_cache.json # Last full ETF holdings list (fallback if a download fails)
+    etf_holdings_cache.json # Last successful iShares / SSGA download: top holdings + sector / currency / country split (fallback)
 
 webapp/                     # Separate Next.js app (see below) - not built or deployed by any workflow
 tests/                      # pytest suite + a real iShares workbook as fixture
@@ -107,17 +108,22 @@ requirements.txt            # Python dependencies for all workflows
 
 ### 🏠 Dashboard
 - Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public)
-- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %, QVM score
+- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %
 - Reload button + last-updated timestamp
 - **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
 - **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
 
 ### 📊 Stock Scores (QVM)
-- Quality-Value-Momentum composite score (0–100) per holding
-- Quality inputs: ROE, profit margin, revenue growth, debt/equity, current ratio
-- Value inputs: P/E, P/B, P/S, analyst upside vs mean target
-- Momentum inputs: 52W range position, beta
-- Sortable table, click-through score breakdown, export to CSV/JSON/XML/HTML/PDF
+- Quality-Value-Momentum score (0–100) for **single stocks** (ETFs are not scored), calculated by the Fundamentals job in `scripts/pmlib/scores.py` and stored in `fundamentals.json`; the dashboard only displays it
+- Quality 40 %: ROE, profit margin, gross margin, revenue growth, debt/equity, current ratio (quick ratio shown, not scored)
+- Value 35 %: P/B, P/E (loss = 0 points; Yahoo's forward P/E is used when it has no trailing one, and is labelled "P/E Ratio (forward)" in the breakdown), FCF yield, P/S
+- Momentum 25 %: 12-month and 6-month price change in EUR, position in the 52-week range (analyst upside shown, not scored)
+- Yahoo's debt/equity is a percentage and is converted (28.5 → 0.285); its dividend yield is a percentage too
+- Missing values are left out (not counted as 0); implausible values (FCF yield beyond ±50 %, P/S < 0.05, P/B outside 0.05–200, P/E between 0 and 1) are left out and flagged ⚠; a pillar needs half of its weight in usable values, the total needs 2 of 3 pillars (weights rescaled)
+- Banks / insurers ("Financial Services"): debt/equity, current ratio and gross margin are "n/a"
+- ⚠ also when Yahoo quotes a stock in a different currency than the company reports in (e.g. SMSN.L: USD vs KRW) — Yahoo's ratios are often distorted there
+- Bands and weights are the project's own choices, not a published model
+- Sortable table, click-through score breakdown with each metric's points / status, export to CSV/JSON/XML/HTML/PDF
 
 ### 🌍 Market Intelligence
 - **Composite Sentiment Score** (0–100): weighted average of VSTOXX, VIX, EUR/USD trend, Euro Stoxx 50 vs MA50, DAX vs MA50
@@ -141,7 +147,9 @@ requirements.txt            # Python dependencies for all workflows
 - Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-25 list) and the **total**, with the ETFs that hold it
 - The same company is matched across ETFs and direct positions by ISIN, otherwise by a normalised name (e.g. Alphabet class A + C = one row)
 - "Via ETFs" is a minimum: providers publish only the top 25 holdings; the rest of each ETF is shown as one line
-- By sector and by currency: direct positions broken down, ETFs as one block (ETF holdings lists have no sector / currency)
+- By sector and by currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency, from the iShares and SSGA files; sector names mapped to Yahoo's); cash / FX hedges / futures inside ETFs are one line "ETF cash & other"
+- By country: direct positions (Yahoo, headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (top countries from the "Portfolioallokation" tab, issuer's seat; the rest is "ETF other countries"); QDVE publishes no countries and is counted as United States by a fixed rule (`FIXED_COUNTRY` in `etf_geo.py`, noted on the dashboard)
+- By region (continent) and by market (MSCI Developed / Emerging, with regions under each), grouped from the countries; MSCI list as of the June 2026 review (Greece moves to Developed in May 2027 — one line in `etf_geo.py`)
 
 ### 🗂 ETF Holdings
 - Top 25 holdings per ETF with proportional weight % bar
@@ -195,7 +203,7 @@ Sources like Yahoo can go stale without any error - the broker-rating feed once 
 |---|---|
 | Stale / dead price | A `+0.00%` quote has no recent price history (wrong ticker, delisted). Logged as `STALE`, never as `OK`; never triggers movement or 52W alerts |
 | Failed price | A ticker returns no price at all |
-| ETF holdings fallback | An iShares ETF fell back to yfinance's partial list, or its cached copy is older than 14 days |
+| ETF holdings fallback | An iShares or SSGA ETF fell back to yfinance's partial list (no split), or its cached copy is older than 14 days |
 | Broker-rating feed stale | The newest broker rating across all holdings is older than 10 days |
 | Central-bank dates run out | Fewer than 2 future ECB or FOMC dates are left in `macro_calendar.py` (checked by the Fundamentals workflow) |
 
