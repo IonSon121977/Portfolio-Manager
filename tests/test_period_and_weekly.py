@@ -159,7 +159,7 @@ def saturday(tmp_path, monkeypatch):
     (d / "fundamentals.json").write_text(json.dumps(fund({"NVDA": 200.0})))
     monkeypatch.setattr(saturday_summary, "load_config", lambda: cfg)
     for name, f in (("SNAPSHOT_F", "snapshot.json"), ("INTEL_F", "intelligence.json"),
-                    ("WEEK_OPEN_F", "week_open.json"), ("WEEKLY_STATE_F", "weekly_state.json"),
+                    ("WEEKLY_STATE_F", "weekly_state.json"),
                     ("FUND_F", "fundamentals.json"), ("HEALTH_F", "health.json")):
         monkeypatch.setattr(saturday_summary, name, d / f)
     monkeypatch.setattr(saturday_summary, "DATA_DIR", d)

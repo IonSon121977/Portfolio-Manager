@@ -115,3 +115,15 @@ def test_since_is_the_day_the_problem_first_appeared(env):
     run(env, [issue()], day=date(2026, 12, 3))
     (i,) = health.load_json(env[0], {})["scopes"]["snapshot"]
     assert i["since"] == "2026-12-01"
+
+
+def test_spyy_ssga_fallback_and_old_cache_are_flagged():
+    def etf(tk, source, as_of="2026-12-03", n=25):
+        return {"ticker": tk, "holdings": [{}] * n, "holdings_meta": {"source": source, "as_of": as_of}}
+    old = {"stocks": [], "etfs": [etf("SPYY.DE", "ssga-cache", "2026-11-01")]}
+    assert keys(health.snapshot_issues(old, TODAY)) == {"etf-cache-old:SPYY.DE"}
+    recent = {"stocks": [], "etfs": [etf("SPYY.DE", "ssga-cache", "2026-12-02")]}
+    assert keys(health.snapshot_issues(recent, TODAY)) == set()
+    failed = {"stocks": [], "etfs": [etf("SPYY.DE", "yfinance", n=10)]}
+    issues = health.snapshot_issues(failed, TODAY)
+    assert keys(issues) == {"etf-fallback:SPYY.DE"} and "SSGA download failed" in issues[0]["message"]

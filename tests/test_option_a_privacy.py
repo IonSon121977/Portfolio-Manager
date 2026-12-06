@@ -123,8 +123,9 @@ def test_exposure_combines_direct_and_etf_parts():
     total = sum(c["total_pct"] for c in x["companies"]) + x["other_companies_pct"] + x["etf_rest_pct"]
     assert total == pytest.approx(100.0, abs=0.05)
     assert {s["name"]: s["pct"] for s in x["sectors"]} == {
-        "ETFs (mixed)": 70.0, "Technology": 20.0, "Communication Services": 10.0}
-    assert {s["name"]: s["pct"] for s in x["currencies"]} == {"ETFs (mixed)": 70.0, "USD": 30.0}
+        "SPYY.DE (no breakdown)": 70.0, "Technology": 20.0, "Communication Services": 10.0}
+    assert {s["name"]: s["pct"] for s in x["currencies"]} == {"SPYY.DE (no breakdown)": 70.0, "USD": 30.0}
+    assert x["etfs_without_breakdown"] == ["SPYY.DE"]
 
 
 def test_exposure_without_holdings_is_empty_not_an_error():
@@ -164,7 +165,6 @@ def test_saturday_restores_eur_values_from_the_secret():
 def test_price_digest_writes_no_private_data_and_logs_no_amounts(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("DIGEST_MODE", "movement")
     monkeypatch.setattr(price_digest, "SNAPSHOT_F", tmp_path / "snapshot.json")
-    monkeypatch.setattr(price_digest, "WEEK_OPEN_F", tmp_path / "week_open.json")
     monkeypatch.setattr(price_digest, "load_config", cfg)
     monkeypatch.setattr(price_digest, "get_stock_data",
                         lambda h, _="": {"ticker": h["ticker"], "name": h["name"], "price_eur": 123.45,
@@ -176,7 +176,7 @@ def test_price_digest_writes_no_private_data_and_logs_no_amounts(tmp_path, monke
     monkeypatch.setattr(price_digest, "check_52w_alerts", lambda s, c: None)
     monkeypatch.setattr(price_digest, "update_health", lambda *a, **k: None)
 
-    class Monday:                                                       # also writes week_open.json
+    class Monday:                                       # used to write week_open.json on Mondays
         @staticmethod
         def utcnow():
             import datetime as dt
@@ -184,8 +184,8 @@ def test_price_digest_writes_no_private_data_and_logs_no_amounts(tmp_path, monke
     monkeypatch.setattr(price_digest, "datetime", Monday)
     with caplog.at_level("INFO"):
         price_digest.main()
-    for f in ("snapshot.json", "week_open.json"):
-        assert private_keys(json.loads((tmp_path / f).read_text())) == [], f
+    assert private_keys(json.loads((tmp_path / "snapshot.json").read_text())) == []
+    assert not (tmp_path / "week_open.json").exists()                  # no longer written at all
     # 5 x 123.45 = 617.25 etc. must not appear in the (public) Actions log
     for amount in ("617.25", "246.9", "1234.5", "value EUR", "Total portfolio"):
         assert amount not in caplog.text
@@ -196,6 +196,7 @@ def test_fundamentals_file_has_no_private_data(tmp_path, monkeypatch):
     import fundamentals
     monkeypatch.setattr(fundamentals, "FUNDAMENTALS_F", tmp_path / "fundamentals.json")
     monkeypatch.setattr(fundamentals, "load_config", cfg)
+    monkeypatch.setattr(fundamentals, "get_long_changes", lambda d: {})      # no network in tests
     monkeypatch.setattr(fundamentals, "fetch_fundamentals",
                         lambda h, kind="stock": {"ticker": h["ticker"], "shares": h.get("shares", 0),
                                                  "price_eur": 10.0, "value_eur": 10.0 * h.get("shares", 0),
