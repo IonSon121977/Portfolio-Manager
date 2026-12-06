@@ -127,7 +127,47 @@
         "name": "SANOFI SA",
         "weight_pct": 0.88
       }
-    ]
+    ],
+    "breakdown": {
+      "sectors": {
+        "Financial Services": 24.04,
+        "Industrials": 18.13,
+        "Healthcare": 14.66,
+        "Consumer Defensive": 9.33,
+        "Technology": 7.95,
+        "Consumer Cyclical": 6.08,
+        "Energy": 5.42,
+        "Basic Materials": 5.37,
+        "Utilities": 5.07,
+        "Communication Services": 3.09,
+        "Real Estate": 0.51,
+        "Cash & other": 0.33
+      },
+      "currencies": {
+        "EUR": 51.78,
+        "GBP": 22.25,
+        "CHF": 15.28,
+        "SEK": 4.73,
+        "DKK": 2.7,
+        "USD": 1.9,
+        "NOK": 1.02,
+        "Cash & other": 0.33
+      },
+      "countries": {
+        "United Kingdom": 22.92,
+        "Switzerland": 15.27,
+        "France": 14.97,
+        "Germany": 13.29,
+        "Netherlands": 8.01,
+        "Spain": 5.99,
+        "Sweden": 5.44,
+        "Italy": 4.88,
+        "ETF other countries": 4.24,
+        "Denmark": 2.71,
+        "Belgium": 1.95,
+        "Cash & other": 0.34
+      }
+    }
   },
   "IS3N.DE": {
     "as_of": "2026-12-06",
@@ -257,7 +297,65 @@
         "name": "ANGLOGOLD ASHANTI PLC",
         "weight_pct": 0.33
       }
-    ]
+    ],
+    "breakdown": {
+      "sectors": {
+        "Technology": 38.38,
+        "Financial Services": 20.4,
+        "Consumer Cyclical": 8.02,
+        "Industrials": 7.38,
+        "Basic Materials": 5.9,
+        "Communication Services": 5.55,
+        "Healthcare": 3.83,
+        "Energy": 3.36,
+        "Consumer Defensive": 3.06,
+        "Utilities": 2.04,
+        "Real Estate": 1.56,
+        "Cash & other": 0.51
+      },
+      "currencies": {
+        "TWD": 27.21,
+        "KRW": 18.89,
+        "INR": 14.7,
+        "HKD": 14.39,
+        "ZAR": 3.12,
+        "BRL": 2.88,
+        "CNY": 2.78,
+        "SAR": 2.36,
+        "USD": 2.11,
+        "MXN": 1.76,
+        "AED": 1.49,
+        "PLN": 1.28,
+        "THB": 1.19,
+        "MYR": 1.11,
+        "EUR": 0.65,
+        "KWD": 0.61,
+        "QAR": 0.57,
+        "CLP": 0.51,
+        "Cash & other": 0.51,
+        "IDR": 0.5,
+        "TRY": 0.42,
+        "HUF": 0.3,
+        "PHP": 0.29,
+        "COP": 0.17,
+        "CZK": 0.12,
+        "EGP": 0.07
+      },
+      "countries": {
+        "Taiwan": 26.95,
+        "South Korea": 18.64,
+        "China": 18.25,
+        "India": 14.76,
+        "ETF other countries": 7.55,
+        "Brazil": 3.32,
+        "South Africa": 3.11,
+        "Saudi Arabia": 2.36,
+        "Mexico": 1.74,
+        "Ver. Arabische Emirate": 1.52,
+        "Poland": 1.27,
+        "Cash & other": 0.53
+      }
+    }
   },
   "SXRV.DE": {
     "as_of": "2026-12-06",
@@ -387,7 +485,26 @@
         "name": "LINDE PLC",
         "weight_pct": 1.12
       }
-    ]
+    ],
+    "breakdown": {
+      "sectors": {
+        "Technology": 54.35,
+        "Communication Services": 14.54,
+        "Consumer Cyclical": 11.93,
+        "Consumer Defensive": 7.19,
+        "Healthcare": 5.06,
+        "Industrials": 3.77,
+        "Utilities": 1.22,
+        "Basic Materials": 1.12,
+        "Energy": 0.46,
+        "Financial Services": 0.23,
+        "Cash & other": 0.13
+      },
+      "currencies": {
+        "USD": 99.87,
+        "Cash & other": 0.13
+      }
+    }
   },
   "SEMI.AS": {
     "as_of": "2026-12-06",
@@ -517,7 +634,43 @@
         "name": "MICROCHIP TECHNOLOGY INC",
         "weight_pct": 0.53
       }
-    ]
+    ],
+    "breakdown": {
+      "sectors": {
+        "Technology": 99.59,
+        "Cash & other": 0.41
+      },
+      "currencies": {
+        "USD": 63.84,
+        "TWD": 15.15,
+        "JPY": 6.86,
+        "EUR": 6.55,
+        "KRW": 5.62,
+        "CNY": 0.7,
+        "ILS": 0.45,
+        "Cash & other": 0.41,
+        "HKD": 0.21,
+        "INR": 0.06,
+        "NOK": 0.05,
+        "MYR": 0.05,
+        "CHF": 0.03,
+        "SGD": 0.03
+      },
+      "countries": {
+        "United States": 63.86,
+        "Taiwan": 15.17,
+        "Japan": 6.86,
+        "South Korea": 5.61,
+        "Netherlands": 4.94,
+        "Germany": 1.12,
+        "China": 0.82,
+        "France": 0.47,
+        "Israel": 0.44,
+        "Cash & other": 0.41,
+        "ETF other countries": 0.24,
+        "Malaysia": 0.06
+      }
+    }
   },
   "QDVE.DE": {
     "as_of": "2026-12-06",
@@ -647,6 +800,248 @@
         "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
         "weight_pct": 0.59
       }
-    ]
+    ],
+    "breakdown": {
+      "sectors": {
+        "Technology": 99.72,
+        "Cash & other": 0.28
+      },
+      "currencies": {
+        "USD": 99.72,
+        "Cash & other": 0.28
+      }
+    }
+  },
+  "SPYY.DE": {
+    "as_of": "2026-12-06",
+    "holdings": [
+      {
+        "ticker": "US0378331005",
+        "name": "Apple Inc.",
+        "weight_pct": 5.1498
+      },
+      {
+        "ticker": "US67066G1040",
+        "name": "NVIDIA Corporation",
+        "weight_pct": 3.508
+      },
+      {
+        "ticker": "US5949181045",
+        "name": "Microsoft Corporation",
+        "weight_pct": 3.3452
+      },
+      {
+        "ticker": "US0231351067",
+        "name": "Amazon.com Inc.",
+        "weight_pct": 2.5511
+      },
+      {
+        "ticker": "TW0002330008",
+        "name": "Taiwan Semiconductor Manufacturing Co. L",
+        "weight_pct": 1.7578
+      },
+      {
+        "ticker": "US02079K3059",
+        "name": "Alphabet Inc. Class A",
+        "weight_pct": 1.7456
+      },
+      {
+        "ticker": "US11135F1012",
+        "name": "Broadcom Inc.",
+        "weight_pct": 1.5849
+      },
+      {
+        "ticker": "US30303M1027",
+        "name": "Meta Platforms Inc Class A",
+        "weight_pct": 1.4052
+      },
+      {
+        "ticker": "US02079K1079",
+        "name": "Alphabet Inc. Class C",
+        "weight_pct": 1.3634
+      },
+      {
+        "ticker": "US88160R1014",
+        "name": "Tesla Inc.",
+        "weight_pct": 1.2357
+      },
+      {
+        "ticker": "US5324571083",
+        "name": "Eli Lilly and Company",
+        "weight_pct": 1.1291
+      },
+      {
+        "ticker": "US5951121038",
+        "name": "Micron Technology Inc.",
+        "weight_pct": 0.875
+      },
+      {
+        "ticker": "US46625H1005",
+        "name": "JPMorgan Chase & Co.",
+        "weight_pct": 0.8629
+      },
+      {
+        "ticker": "US0846707026",
+        "name": "Berkshire Hathaway Inc. Class B",
+        "weight_pct": 0.8182
+      },
+      {
+        "ticker": "US0079031078",
+        "name": "Advanced Micro Devices Inc.",
+        "weight_pct": 0.8133
+      },
+      {
+        "ticker": "US92826C8394",
+        "name": "Visa Inc. Class A",
+        "weight_pct": 0.7453
+      },
+      {
+        "ticker": "KR7005930003",
+        "name": "Samsung Electronics Co. Ltd.",
+        "weight_pct": 0.7275
+      },
+      {
+        "ticker": "US30233Q1085",
+        "name": "Exxonmobil Holdings Corporation",
+        "weight_pct": 0.6792
+      },
+      {
+        "ticker": "US4781601046",
+        "name": "Johnson & Johnson",
+        "weight_pct": 0.6421
+      },
+      {
+        "ticker": "KR7000660001",
+        "name": "SK hynix Inc.",
+        "weight_pct": 0.5821
+      },
+      {
+        "ticker": "US9311421039",
+        "name": "Walmart Inc.",
+        "weight_pct": 0.5603
+      },
+      {
+        "ticker": "US57636Q1040",
+        "name": "Mastercard Incorporated Class A",
+        "weight_pct": 0.5464
+      },
+      {
+        "ticker": "NL0010273215",
+        "name": "ASML Holding NV",
+        "weight_pct": 0.5387
+      },
+      {
+        "ticker": "US00287Y1091",
+        "name": "AbbVie Inc.",
+        "weight_pct": 0.5065
+      },
+      {
+        "ticker": "US22160K1051",
+        "name": "Costco Wholesale Corporation",
+        "weight_pct": 0.4942
+      }
+    ],
+    "breakdown": {
+      "sectors": {
+        "Technology": 29.56,
+        "Financial Services": 16.81,
+        "Industrials": 10.55,
+        "Healthcare": 9.61,
+        "Consumer Cyclical": 9.09,
+        "Communication Services": 7.41,
+        "Consumer Defensive": 5.24,
+        "Energy": 4.13,
+        "Basic Materials": 3.5,
+        "Utilities": 2.59,
+        "Real Estate": 1.51
+      },
+      "currencies": {
+        "USD": 65.17,
+        "EUR": 7.18,
+        "JPY": 5.07,
+        "TWD": 3.09,
+        "GBP": 3.08,
+        "CAD": 3.05,
+        "KRW": 2.16,
+        "HKD": 2.08,
+        "CHF": 2.08,
+        "INR": 1.51,
+        "AUD": 1.39,
+        "SEK": 0.66,
+        "CNY": 0.38,
+        "BRL": 0.38,
+        "DKK": 0.37,
+        "ZAR": 0.33,
+        "SGD": 0.31,
+        "SAR": 0.28,
+        "AED": 0.2,
+        "MXN": 0.2,
+        "ILS": 0.18,
+        "NOK": 0.14,
+        "PLN": 0.12,
+        "THB": 0.11,
+        "MYR": 0.1,
+        "KWD": 0.06,
+        "QAR": 0.05,
+        "IDR": 0.05,
+        "CLP": 0.04,
+        "HUF": 0.04,
+        "TRY": 0.04,
+        "NZD": 0.04,
+        "PHP": 0.02,
+        "CZK": 0.01,
+        "COP": 0.01,
+        "EGP": 0.01
+      },
+      "countries": {
+        "United States": 64.66,
+        "Japan": 5.07,
+        "United Kingdom": 3.17,
+        "Taiwan": 3.09,
+        "Canada": 3.05,
+        "China": 2.18,
+        "South Korea": 2.16,
+        "Switzerland": 2.08,
+        "France": 2.06,
+        "Germany": 1.83,
+        "India": 1.51,
+        "Australia": 1.39,
+        "Netherlands": 1.08,
+        "Spain": 0.84,
+        "Sweden": 0.75,
+        "Italy": 0.65,
+        "Brazil": 0.43,
+        "Hong Kong": 0.39,
+        "Denmark": 0.37,
+        "Singapore": 0.34,
+        "South Africa": 0.33,
+        "Saudi Arabia": 0.28,
+        "Belgium": 0.26,
+        "Israel": 0.25,
+        "Finland": 0.22,
+        "United Arab Emirates": 0.2,
+        "Mexico": 0.2,
+        "Norway": 0.14,
+        "Poland": 0.12,
+        "Thailand": 0.11,
+        "Malaysia": 0.1,
+        "Ireland": 0.09,
+        "Greece": 0.08,
+        "Austria": 0.07,
+        "Kuwait": 0.06,
+        "Portugal": 0.05,
+        "Qatar": 0.05,
+        "Indonesia": 0.05,
+        "Chile": 0.04,
+        "Hungary": 0.04,
+        "Peru": 0.04,
+        "Turkey": 0.04,
+        "New Zealand": 0.04,
+        "Philippines": 0.02,
+        "Czech Republic": 0.01,
+        "Colombia": 0.01,
+        "Egypt": 0.01
+      }
+    }
   }
 }
