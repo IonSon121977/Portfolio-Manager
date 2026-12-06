@@ -6,7 +6,7 @@ Sends weekly roundup email:
   - Portfolio total + week-over-week change
   - What changed this week (grades, targets, new dates, movers, data problems)
   - 1-week / 1-month change per stock and ETF
-  - Top movers of the week
+  - Top movers of the week (by 1-week change in EUR)
   - Analyst rating changes from past 5 days
   - News from past 5 days
   - Next week: earnings, dividends, splits
@@ -30,7 +30,6 @@ from pmlib.weekly_changes import (                              # noqa: E402
     build_state, pick_previous, compare, what_changed_html,
 )
 
-WEEK_OPEN_F    = DATA_DIR / "week_open.json"
 WEEKLY_STATE_F = DATA_DIR / "weekly_state.json"
 FUND_F         = DATA_DIR / "fundamentals.json"
 HEALTH_F       = DATA_DIR / "health.json"
@@ -70,32 +69,22 @@ def fmt_date(d: str) -> str:
         return d
 
 
-def build_week_movements(snapshot: dict, week_open: dict) -> list:
-    now_map = {
-        s["ticker"]: s
-        for s in snapshot.get("stocks", []) + snapshot.get("etfs", [])
-        if "error" not in s and s.get("price_eur")
-    }
-    open_map = {
-        s["ticker"]: s
-        for s in week_open.get("stocks", []) + week_open.get("etfs", [])
-        if "error" not in s and s.get("price_eur")
-    }
+def build_week_movements(snapshot: dict) -> list:
+    """
+    Movers by 1-week change in EUR (chg_1w_pct, the same number as the dashboard and the
+    1W column). The price a week ago is derived from it, so it includes the currency effect.
+    """
     moves = []
-    for ticker, now in now_map.items():
-        opened = open_map.get(ticker)
-        if not opened:
-            continue
-        p_now  = now["price_eur"]
-        p_open = opened["price_eur"]
-        if p_open == 0:
+    for s in snapshot.get("stocks", []) + snapshot.get("etfs", []):
+        chg, p_now = s.get("chg_1w_pct"), s.get("price_eur")
+        if "error" in s or s.get("stale") or chg is None or not p_now or chg <= -100:
             continue
         moves.append({
-            "ticker":   ticker,
-            "name":     now.get("name", ticker),
-            "from_eur": round(p_open, 2),
-            "to_eur":   round(p_now,  2),
-            "move_pct": round((p_now - p_open) / p_open * 100, 2),
+            "ticker":   s["ticker"],
+            "name":     s.get("name", s["ticker"]),
+            "from_eur": round(p_now / (1 + chg / 100), 2),
+            "to_eur":   round(p_now, 2),
+            "move_pct": round(chg, 2),
         })
     return sorted(moves, key=lambda x: abs(x["move_pct"]), reverse=True)
 
@@ -170,14 +159,13 @@ def main():
     log.info("=== Saturday Weekly Summary ===")
     cfg = load_config()
     snapshot   = load_json(SNAPSHOT_F, {"stocks": [], "etfs": []})
-    week_open  = load_json(WEEK_OPEN_F, {})
     intel_data = load_json(INTEL_F, {"holdings": []})
     # snapshot.json is public (no shares / EUR values): rebuild them from the HOLDINGS secret.
     # The portfolio week change now comes from each position's 1-week change.
     restore_values(snapshot, cfg)
     log.info("  Portfolio 1W change available: " + ("yes" if snapshot.get("week_start_eur") else "no"))
 
-    week_movements = build_week_movements(snapshot, week_open) if week_open else []
+    week_movements = build_week_movements(snapshot)
     log.info(str(len(week_movements)) + " movers computed")
 
     log.info("--- Fetching earnings / dividend / split calendar ---")

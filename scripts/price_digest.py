@@ -25,7 +25,6 @@ from pmlib.health import snapshot_issues, update_health     # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
 from pmlib.public_data import public_snapshot               # noqa: E402
 
-WEEK_OPEN_F    = DATA_DIR / "week_open.json"
 ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
 
 
@@ -83,6 +82,7 @@ def build_snapshot(cfg: dict) -> dict:
         data.update(get_period_changes(data))      # 1W / 1M change in EUR
         # Fetch top holdings for the ETF holdings tab
         data["holdings"], data["holdings_meta"] = get_etf_holdings_with_meta(data["ticker"])
+        data["breakdown"] = data["holdings_meta"].pop("breakdown", None)   # sector / currency split
         snapshot["etfs"].append(data)
         if "error" not in data:
             snapshot["total_eur"] += data["value_eur"]
@@ -413,13 +413,6 @@ def main():
     log.info("Snapshot saved -> " + str(SNAPSHOT_F))
     update_health("snapshot", snapshot_issues(snapshot) +
                   holdings_issues(cfg, bool(os.environ.get("GITHUB_ACTIONS"))), cfg)
-
-    if datetime.utcnow().weekday() == 0:
-        existing  = load_json(WEEK_OPEN_F, {})
-        today_str = datetime.utcnow().strftime("%Y-%m-%d")
-        if existing.get("timestamp", "")[:10] != today_str:
-            save_json(WEEK_OPEN_F, public)
-            log.info("Monday open snapshot saved -> " + str(WEEK_OPEN_F))
 
     if mode == "full":
         cfg["morning_prices"] = {

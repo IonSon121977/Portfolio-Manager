@@ -20,6 +20,8 @@ import yfinance as yf
 from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
 from pmlib.prices import normalise_currency                    # noqa: E402
 from pmlib.public_data import public_fundamentals              # noqa: E402
+from pmlib.performance import get_long_changes                  # noqa: E402
+from pmlib.scores import calc_score                             # noqa: E402
 
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
 SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "SNDK"}
@@ -230,13 +232,17 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
             out["name"] = info.get("shortName") or info.get("longName") or name
 
             # Basic ratios
+            # Yahoo has no trailing P/E when the last 12 months were a loss; the forward P/E
+            # (analysts' estimate) is used then and marked, so the breakdown can say so.
             out["pe_ratio"]       = safe(info.get("trailingPE") or info.get("forwardPE"))
+            out["pe_source"]      = ("trailing" if info.get("trailingPE") else
+                                     "forward" if info.get("forwardPE") else "")
             out["pb_ratio"]       = safe(info.get("priceToBook"))
             out["ps_ratio"]       = safe(info.get("priceToSalesTrailing12Months"))
             out["beta"]           = safe(info.get("beta"))
             out["market_cap"]     = info.get("marketCap")
             out["eps_ttm"]        = safe(info.get("trailingEps"), 3)
-            out["dividend_yield"] = safe(info.get("dividendYield"), 4)
+            out["dividend_yield"] = safe(info.get("dividendYield"), 4)   # already percent (0.87 = 0.87 %)
 
             # Profitability
             out["roe"]           = safe(info.get("returnOnEquity"),  4)
@@ -250,6 +256,7 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
             out["current_ratio"]  = safe(info.get("currentRatio"))
             out["quick_ratio"]    = safe(info.get("quickRatio"))
             out["free_cashflow"]  = info.get("freeCashflow")
+            out["financial_currency"] = info.get("financialCurrency") or ""
 
             # Growth
             out["revenue_growth"]  = safe(info.get("revenueGrowth"),  4)
@@ -346,7 +353,14 @@ def main():
         if not ticker:
             continue
         log.info("Fetching: " + ticker)
-        data = fetch_fundamentals(h, asset_kind(ticker, etfs))
+        kind = asset_kind(ticker, etfs)
+        data = fetch_fundamentals(h, kind)
+        if kind == "stock" and "error" not in data and not data.get("skip"):
+            data.update(get_long_changes(data))         # 6M / 12M change in EUR (momentum)
+            data["score"] = calc_score(data)            # ETFs get no score
+            log.info("  score " + str(data["score"]["total"]) + "  (Q " +
+                     str(data["score"]["quality"]) + " / V " + str(data["score"]["value"]) +
+                     " / M " + str(data["score"]["momentum"]) + ")")
         results.append(data)
         if "error" not in data and not data.get("skip"):
             total_eur += data.get("value_eur") or 0
