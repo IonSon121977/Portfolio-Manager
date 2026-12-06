@@ -74,7 +74,7 @@ scripts/
   intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
   fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
                             # revenue trends, insider transactions, analyst targets, short interest
-  market_sentiment.py       # Composite sentiment: VSTOXX, VIX, EUR/USD, DAX, Euro Stoxx 50
+  market_sentiment.py       # Composite sentiment: VIX, EUR/USD, DAX, Euro Stoxx 50
   macro_calendar.py         # ECB/FOMC dates (hardcoded) + US CPI/NFP/Eurozone HICP via FRED
   saturday_summary.py       # Weekly summary e-mail + next-week and 4-week calendars
   refresh_etf_holdings.py   # Optional: refresh the ETF holdings cache from your own PC
@@ -126,7 +126,7 @@ requirements.txt            # Python dependencies for all workflows
 - Sortable table, click-through score breakdown with each metric's points / status, export to CSV/JSON/XML/HTML/PDF
 
 ### 🌍 Market Intelligence
-- **Composite Sentiment Score** (0–100): weighted average of VSTOXX, VIX, EUR/USD trend, Euro Stoxx 50 vs MA50, DAX vs MA50
+- **Composite Sentiment Score** (0–100): weighted average of VIX (20 %), EUR/USD daily change (15 %), Euro Stoxx 50 vs MA50 (25 %), DAX vs MA50 (15 %). An indicator without data is left out and the other weights are rescaled; at least 3 of the 4 are needed, otherwise "Not available". VSTOXX was removed in Dec 2026 (Yahoo no longer serves any VSTOXX symbol).
 - **Analyst Targets & 52W Range**: all holdings sorted by upside %, visual 52W bar, consensus grade
 - **Short Interest**: short % of float + days-to-cover ranked table with squeeze risk indicator
 - **Earnings Surprise History**: last 4 quarters beat/miss per holding, streak badge (✓✓✓✗), portfolio beat rate
@@ -163,7 +163,7 @@ requirements.txt            # Python dependencies for all workflows
 - Last 500 entries with timestamp, ticker, type, message
 
 ### 📅 Weekly Report
-- **Sentiment banner**: composite score + emoji, VIX level (colour-coded), VSTOXX level
+- **Sentiment banner**: composite score + emoji, VIX level (colour-coded), one line of facts (indicators used, VIX, Euro Stoxx 50 / DAX vs 50-day average, indicators not available)
 - **What changed this week** (same as in the Saturday e-mail): consensus grade changes, analyst mean target changes of ±5% or more, new earnings / ex-dividend dates in the next 4 weeks, top 5 movers by 1-week change, open data problems. The first Saturday only saves the starting point (`weekly_state.json`)
 - **Analyst Targets table**: all holdings sorted by analyst upside, with 52W range bar and consensus grade
 - **Earnings Calls**: next 4 weeks — date, ticker, company, quarter, EPS estimate, revenue estimate
