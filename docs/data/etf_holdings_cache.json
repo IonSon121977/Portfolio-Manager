@@ -5,37 +5,37 @@
       {
         "ticker": "ASML",
         "name": "ASML HOLDING",
-        "weight_pct": 3.83
+        "weight_pct": 3.75
       },
       {
         "ticker": "ROP",
         "name": "ROCHE PS PAR AG",
-        "weight_pct": 2.49
+        "weight_pct": 2.47
       },
       {
         "ticker": "NOVN",
         "name": "NOVARTIS AG",
-        "weight_pct": 2.13
+        "weight_pct": 2.12
       },
       {
         "ticker": "AZN",
         "name": "ASTRAZENECA PLC",
-        "weight_pct": 2.12
+        "weight_pct": 2.11
       },
       {
         "ticker": "SHEL",
         "name": "SHELL",
-        "weight_pct": 2.09
+        "weight_pct": 2.1
       },
       {
         "ticker": "HSBA",
         "name": "HSBC HOLDINGS PLC",
-        "weight_pct": 2.06
+        "weight_pct": 2.07
       },
       {
         "ticker": "NESN",
         "name": "NESTLE SA",
-        "weight_pct": 1.96
+        "weight_pct": 1.94
       },
       {
         "ticker": "SIE",
@@ -45,7 +45,7 @@
       {
         "ticker": "SAP",
         "name": "SAP",
-        "weight_pct": 1.47
+        "weight_pct": 1.48
       },
       {
         "ticker": "ALV",
@@ -60,42 +60,47 @@
       {
         "ticker": "SAN",
         "name": "BANCO SANTANDER",
-        "weight_pct": 1.19
+        "weight_pct": 1.2
       },
       {
         "ticker": "IBE",
         "name": "IBERDROLA",
-        "weight_pct": 1.17
+        "weight_pct": 1.15
       },
       {
         "ticker": "RR.",
         "name": "ROLLS-ROYCE HOLDINGS PLC",
-        "weight_pct": 1.11
+        "weight_pct": 1.13
       },
       {
         "ticker": "ULVR",
         "name": "UNILEVER PLC",
-        "weight_pct": 1.07
+        "weight_pct": 1.06
       },
       {
         "ticker": "SU",
         "name": "SCHNEIDER ELECTRIC",
-        "weight_pct": 1.0
+        "weight_pct": 1.01
       },
       {
         "ticker": "UBSG",
         "name": "UBS GROUP AG",
-        "weight_pct": 0.99
+        "weight_pct": 1.0
       },
       {
         "ticker": "BBVA",
         "name": "BANCO BILBAO VIZCAYA ARGENTARIA",
-        "weight_pct": 0.98
+        "weight_pct": 0.99
+      },
+      {
+        "ticker": "UCG",
+        "name": "UNICREDIT",
+        "weight_pct": 0.99
       },
       {
         "ticker": "NOVO B",
         "name": "NOVO NORDISK CLASS B",
-        "weight_pct": 0.98
+        "weight_pct": 0.99
       },
       {
         "ticker": "AI",
@@ -103,14 +108,9 @@
         "weight_pct": 0.97
       },
       {
-        "ticker": "UCG",
-        "name": "UNICREDIT",
-        "weight_pct": 0.97
-      },
-      {
         "ticker": "AIR",
         "name": "AIRBUS GROUP",
-        "weight_pct": 0.94
+        "weight_pct": 0.96
       },
       {
         "ticker": "ABBN",
@@ -123,47 +123,47 @@
         "weight_pct": 0.9
       },
       {
-        "ticker": "BATS",
-        "name": "BRITISH AMERICAN TOBACCO",
-        "weight_pct": 0.89
+        "ticker": "SAF",
+        "name": "SAFRAN SA",
+        "weight_pct": 0.88
       }
     ],
     "breakdown": {
       "sectors": {
-        "Financial Services": 24.02,
-        "Industrials": 17.94,
-        "Healthcare": 14.79,
-        "Consumer Defensive": 9.42,
-        "Technology": 7.81,
-        "Consumer Cyclical": 6.05,
-        "Energy": 5.44,
-        "Basic Materials": 5.4,
-        "Utilities": 5.11,
-        "Communication Services": 3.15,
+        "Financial Services": 24.16,
+        "Industrials": 18.13,
+        "Healthcare": 14.71,
+        "Consumer Defensive": 9.32,
+        "Technology": 7.73,
+        "Consumer Cyclical": 6.04,
+        "Energy": 5.45,
+        "Basic Materials": 5.41,
+        "Utilities": 5.07,
+        "Communication Services": 3.13,
         "Real Estate": 0.53,
-        "Cash & other": 0.33
+        "Cash & other": 0.34
       },
       "currencies": {
-        "EUR": 51.7,
-        "GBP": 22.41,
-        "CHF": 15.25,
-        "SEK": 4.74,
-        "DKK": 2.65,
-        "USD": 1.89,
-        "NOK": 1.03,
-        "Cash & other": 0.33
+        "EUR": 51.73,
+        "GBP": 22.42,
+        "CHF": 15.16,
+        "SEK": 4.75,
+        "DKK": 2.67,
+        "USD": 1.9,
+        "NOK": 1.04,
+        "Cash & other": 0.34
       },
       "countries": {
-        "United Kingdom": 23.07,
-        "Switzerland": 15.23,
-        "France": 14.95,
-        "Germany": 13.37,
-        "Netherlands": 7.9,
-        "Spain": 5.96,
-        "Sweden": 5.46,
-        "Italy": 4.89,
-        "ETF other countries": 4.22,
-        "Denmark": 2.65,
+        "United Kingdom": 23.08,
+        "Switzerland": 15.16,
+        "France": 15.01,
+        "Germany": 13.41,
+        "Netherlands": 7.8,
+        "Spain": 5.95,
+        "Sweden": 5.45,
+        "Italy": 4.94,
+        "ETF other countries": 4.21,
+        "Denmark": 2.66,
         "Belgium": 1.97,
         "Cash & other": 0.34
       }
@@ -175,17 +175,17 @@
       {
         "ticker": "2330",
         "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-        "weight_pct": 12.93
+        "weight_pct": 12.91
       },
       {
         "ticker": "005930",
         "name": "SAMSUNG ELECTRONICS LTD",
-        "weight_pct": 5.38
+        "weight_pct": 5.27
       },
       {
         "ticker": "000660",
         "name": "SK HYNIX",
-        "weight_pct": 4.43
+        "weight_pct": 4.31
       },
       {
         "ticker": "700",
@@ -195,12 +195,12 @@
       {
         "ticker": "9988",
         "name": "ALIBABA GROUP HOLDING",
-        "weight_pct": 1.54
+        "weight_pct": 1.55
       },
       {
         "ticker": "2454",
         "name": "MEDIATEK",
-        "weight_pct": 1.35
+        "weight_pct": 1.29
       },
       {
         "ticker": "HDFCBANK",
@@ -210,22 +210,17 @@
       {
         "ticker": "939",
         "name": "CHINA CONSTRUCTION BANK CORP H",
-        "weight_pct": 0.85
+        "weight_pct": 0.86
       },
       {
         "ticker": "ICICIBANK",
         "name": "ICICI BANK",
-        "weight_pct": 0.77
+        "weight_pct": 0.78
       },
       {
         "ticker": "005935",
         "name": "SAMSUNG ELECTRONICS NON VOTING PRE",
-        "weight_pct": 0.76
-      },
-      {
-        "ticker": "2317",
-        "name": "HON HAI PRECISION INDUSTRY LTD",
-        "weight_pct": 0.66
+        "weight_pct": 0.75
       },
       {
         "ticker": "RELIANCE",
@@ -233,9 +228,9 @@
         "weight_pct": 0.66
       },
       {
-        "ticker": "2308",
-        "name": "DELTA ELECTRONICS",
-        "weight_pct": 0.52
+        "ticker": "2317",
+        "name": "HON HAI PRECISION INDUSTRY LTD",
+        "weight_pct": 0.66
       },
       {
         "ticker": "1398",
@@ -248,9 +243,14 @@
         "weight_pct": 0.5
       },
       {
+        "ticker": "2308",
+        "name": "DELTA ELECTRONICS",
+        "weight_pct": 0.5
+      },
+      {
         "ticker": "3711",
         "name": "ASE TECHNOLOGY HOLDING",
-        "weight_pct": 0.45
+        "weight_pct": 0.44
       },
       {
         "ticker": "1810",
@@ -260,7 +260,12 @@
       {
         "ticker": "402340",
         "name": "SK SQUARE",
-        "weight_pct": 0.44
+        "weight_pct": 0.42
+      },
+      {
+        "ticker": "4BRZ",
+        "name": "ISHARES MSCI BRAZIL UCITS ET USDHA",
+        "weight_pct": 0.4
       },
       {
         "ticker": "3988",
@@ -268,14 +273,9 @@
         "weight_pct": 0.4
       },
       {
-        "ticker": "4BRZ",
-        "name": "ISHARES MSCI BRAZIL UCITS ET USDHA",
-        "weight_pct": 0.39
-      },
-      {
         "ticker": "3690",
         "name": "MEITUAN",
-        "weight_pct": 0.36
+        "weight_pct": 0.35
       },
       {
         "ticker": "1120",
@@ -288,72 +288,72 @@
         "weight_pct": 0.35
       },
       {
-        "ticker": "2318",
-        "name": "PING AN INSURANCE (GROUP) CO OF CH",
+        "ticker": "ANG",
+        "name": "ANGLOGOLD ASHANTI PLC",
         "weight_pct": 0.34
       },
       {
-        "ticker": "ANG",
-        "name": "ANGLOGOLD ASHANTI PLC",
-        "weight_pct": 0.33
+        "ticker": "NU",
+        "name": "NU HOLDINGS CLASS A",
+        "weight_pct": 0.34
       }
     ],
     "breakdown": {
       "sectors": {
-        "Technology": 36.73,
-        "Financial Services": 20.79,
-        "Consumer Cyclical": 8.31,
-        "Industrials": 7.43,
-        "Basic Materials": 6.03,
-        "Communication Services": 5.76,
-        "Healthcare": 3.97,
-        "Energy": 3.45,
-        "Consumer Defensive": 3.25,
-        "Utilities": 2.06,
+        "Technology": 36.39,
+        "Financial Services": 21.0,
+        "Consumer Cyclical": 8.32,
+        "Industrials": 7.41,
+        "Basic Materials": 6.15,
+        "Communication Services": 5.78,
+        "Healthcare": 3.93,
+        "Energy": 3.44,
+        "Consumer Defensive": 3.26,
+        "Utilities": 2.08,
         "Real Estate": 1.67,
-        "Cash & other": 0.55
+        "Cash & other": 0.58
       },
       "currencies": {
-        "TWD": 25.76,
-        "KRW": 18.68,
-        "INR": 15.27,
-        "HKD": 14.87,
-        "ZAR": 3.26,
-        "BRL": 2.83,
+        "TWD": 25.66,
+        "KRW": 18.41,
+        "INR": 15.39,
+        "HKD": 14.84,
+        "ZAR": 3.31,
+        "BRL": 2.89,
         "CNY": 2.8,
-        "SAR": 2.42,
-        "USD": 2.16,
-        "MXN": 1.81,
-        "AED": 1.58,
-        "PLN": 1.31,
+        "SAR": 2.41,
+        "USD": 2.22,
+        "MXN": 1.82,
+        "AED": 1.59,
+        "PLN": 1.32,
         "THB": 1.21,
-        "MYR": 1.13,
+        "MYR": 1.11,
         "EUR": 0.68,
-        "KWD": 0.65,
-        "QAR": 0.59,
-        "Cash & other": 0.55,
+        "KWD": 0.66,
+        "QAR": 0.6,
+        "Cash & other": 0.58,
+        "CLP": 0.52,
         "IDR": 0.52,
-        "CLP": 0.51,
-        "TRY": 0.43,
-        "HUF": 0.33,
+        "TRY": 0.45,
+        "HUF": 0.34,
         "PHP": 0.29,
-        "COP": 0.18,
+        "COP": 0.19,
         "CZK": 0.12,
         "EGP": 0.07
       },
       "countries": {
-        "Taiwan": 25.61,
-        "China": 18.78,
-        "South Korea": 18.37,
-        "India": 15.42,
-        "ETF other countries": 7.71,
-        "Brazil": 3.26,
-        "South Africa": 3.22,
+        "Taiwan": 25.47,
+        "China": 18.77,
+        "South Korea": 18.14,
+        "India": 15.49,
+        "ETF other countries": 7.78,
+        "Brazil": 3.36,
+        "South Africa": 3.28,
         "Saudi Arabia": 2.42,
-        "Mexico": 1.76,
-        "Ver. Arabische Emirate": 1.58,
-        "Poland": 1.29,
-        "Cash & other": 0.57
+        "Mexico": 1.78,
+        "Ver. Arabische Emirate": 1.6,
+        "Poland": 1.31,
+        "Cash & other": 0.59
       }
     }
   },
@@ -363,111 +363,111 @@
       {
         "ticker": "AAPL",
         "name": "APPLE",
-        "weight_pct": 8.93
+        "weight_pct": 8.83
       },
       {
         "ticker": "MSFT",
         "name": "MICROSOFT",
-        "weight_pct": 6.12
+        "weight_pct": 5.84
       },
       {
         "ticker": "NVDA",
         "name": "NVIDIA",
-        "weight_pct": 5.41
+        "weight_pct": 5.5
       },
       {
         "ticker": "AMZN",
         "name": "AMAZON.COM INC",
-        "weight_pct": 4.84
+        "weight_pct": 4.77
       },
       {
         "ticker": "MU",
         "name": "MICRON TECHNOLOGY",
-        "weight_pct": 3.58
-      },
-      {
-        "ticker": "META",
-        "name": "META PLATFORMS CLASS A",
-        "weight_pct": 3.4
-      },
-      {
-        "ticker": "TSLA",
-        "name": "TESLA INC",
-        "weight_pct": 3.31
+        "weight_pct": 3.96
       },
       {
         "ticker": "AMD",
         "name": "ADVANCED MICRO DEVICES",
-        "weight_pct": 3.26
+        "weight_pct": 3.39
+      },
+      {
+        "ticker": "META",
+        "name": "META PLATFORMS CLASS A",
+        "weight_pct": 3.33
+      },
+      {
+        "ticker": "TSLA",
+        "name": "TESLA INC",
+        "weight_pct": 3.15
       },
       {
         "ticker": "WMT",
         "name": "WALMART",
-        "weight_pct": 2.93
+        "weight_pct": 2.91
       },
       {
         "ticker": "GOOGL",
         "name": "ALPHABET CLASS A",
-        "weight_pct": 2.89
+        "weight_pct": 2.85
       },
       {
         "ticker": "SPCX",
         "name": "SPACE EXPLORATION TECHNOLOGIES COR",
-        "weight_pct": 2.76
+        "weight_pct": 2.81
       },
       {
         "ticker": "GOOG",
         "name": "ALPHABET CLASS C",
-        "weight_pct": 2.68
+        "weight_pct": 2.65
       },
       {
         "ticker": "AVGO",
         "name": "BROADCOM INC",
-        "weight_pct": 2.57
+        "weight_pct": 2.59
       },
       {
         "ticker": "COST",
         "name": "COSTCO WHOLESALE CORP",
-        "weight_pct": 2.3
+        "weight_pct": 2.27
       },
       {
         "ticker": "CSCO",
         "name": "CISCO SYSTEMS INC",
-        "weight_pct": 2.2
+        "weight_pct": 2.26
       },
       {
         "ticker": "PLTR",
         "name": "PALANTIR TECHNOLOGIES CLASS A",
-        "weight_pct": 2.02
+        "weight_pct": 2.05
       },
       {
         "ticker": "PANW",
         "name": "PALO ALTO NETWORKS",
-        "weight_pct": 1.83
+        "weight_pct": 1.76
       },
       {
         "ticker": "INTC",
         "name": "INTEL CORPORATION",
-        "weight_pct": 1.39
-      },
-      {
-        "ticker": "CRWD",
-        "name": "CROWDSTRIKE HOLDINGS CLASS A",
-        "weight_pct": 1.26
+        "weight_pct": 1.44
       },
       {
         "ticker": "AMGN",
         "name": "AMGEN INC",
-        "weight_pct": 1.24
+        "weight_pct": 1.23
       },
       {
         "ticker": "TXN",
         "name": "TEXAS INSTRUMENT",
-        "weight_pct": 1.2
+        "weight_pct": 1.23
       },
       {
         "ticker": "AMAT",
         "name": "APPLIED MATERIAL",
+        "weight_pct": 1.23
+      },
+      {
+        "ticker": "CRWD",
+        "name": "CROWDSTRIKE HOLDINGS CLASS A",
         "weight_pct": 1.2
       },
       {
@@ -476,24 +476,24 @@
         "weight_pct": 1.18
       },
       {
-        "ticker": "LIN",
-        "name": "LINDE PLC",
+        "ticker": "LRCX",
+        "name": "LAM RESEARCH",
         "weight_pct": 1.14
       },
       {
-        "ticker": "LRCX",
-        "name": "LAM RESEARCH",
-        "weight_pct": 1.13
+        "ticker": "LIN",
+        "name": "LINDE PLC",
+        "weight_pct": 1.14
       }
     ],
     "breakdown": {
       "sectors": {
-        "Technology": 53.29,
-        "Communication Services": 15.07,
-        "Consumer Cyclical": 11.82,
-        "Consumer Defensive": 7.42,
-        "Healthcare": 5.33,
-        "Industrials": 3.87,
+        "Technology": 53.79,
+        "Communication Services": 14.95,
+        "Consumer Cyclical": 11.58,
+        "Consumer Defensive": 7.34,
+        "Healthcare": 5.26,
+        "Industrials": 3.89,
         "Utilities": 1.2,
         "Basic Materials": 1.14,
         "Energy": 0.47,
@@ -510,14 +510,14 @@
     "as_of": "2026-12-10",
     "holdings": [
       {
-        "ticker": "2330",
-        "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-        "weight_pct": 7.76
-      },
-      {
         "ticker": "MU",
         "name": "MICRON TECHNOLOGY",
-        "weight_pct": 7.46
+        "weight_pct": 8.17
+      },
+      {
+        "ticker": "2330",
+        "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
+        "weight_pct": 7.6
       },
       {
         "ticker": "AVGO",
@@ -527,37 +527,37 @@
       {
         "ticker": "NVDA",
         "name": "NVIDIA",
-        "weight_pct": 6.8
+        "weight_pct": 6.86
       },
       {
         "ticker": "AMD",
         "name": "ADVANCED MICRO DEVICES",
-        "weight_pct": 6.25
+        "weight_pct": 6.43
       },
       {
         "ticker": "000660",
         "name": "SK HYNIX",
-        "weight_pct": 5.32
+        "weight_pct": 5.08
       },
       {
         "ticker": "ASML",
         "name": "ASML HOLDING",
-        "weight_pct": 4.56
+        "weight_pct": 4.42
       },
       {
         "ticker": "INTC",
         "name": "INTEL CORPORATION",
-        "weight_pct": 4.17
+        "weight_pct": 4.28
       },
       {
         "ticker": "TXN",
         "name": "TEXAS INSTRUMENT",
-        "weight_pct": 4.11
+        "weight_pct": 4.18
       },
       {
         "ticker": "AMAT",
         "name": "APPLIED MATERIAL",
-        "weight_pct": 4.09
+        "weight_pct": 4.16
       },
       {
         "ticker": "LRCX",
@@ -567,42 +567,47 @@
       {
         "ticker": "KLAC",
         "name": "KLA",
-        "weight_pct": 2.98
+        "weight_pct": 3.02
       },
       {
         "ticker": "QCOM",
         "name": "QUALCOMM",
-        "weight_pct": 2.73
-      },
-      {
-        "ticker": "2454",
-        "name": "MEDIATEK",
-        "weight_pct": 2.7
+        "weight_pct": 2.77
       },
       {
         "ticker": "ADI",
         "name": "ANALOG DEVICES",
-        "weight_pct": 2.67
+        "weight_pct": 2.69
       },
       {
-        "ticker": "6857",
-        "name": "ADVANTEST",
-        "weight_pct": 2.09
+        "ticker": "2454",
+        "name": "MEDIATEK",
+        "weight_pct": 2.54
       },
       {
         "ticker": "MRVL",
         "name": "MARVELL TECHNOLOGY",
-        "weight_pct": 2.05
+        "weight_pct": 2.12
+      },
+      {
+        "ticker": "6857",
+        "name": "ADVANTEST",
+        "weight_pct": 1.96
       },
       {
         "ticker": "8035",
         "name": "TOKYO ELECTRON",
-        "weight_pct": 1.98
+        "weight_pct": 1.79
       },
       {
         "ticker": "285A",
         "name": "KIOXIA HOLDINGS",
-        "weight_pct": 1.17
+        "weight_pct": 1.08
+      },
+      {
+        "ticker": "NXPI",
+        "name": "NXP SEMICONDUCTORS NV",
+        "weight_pct": 1.08
       },
       {
         "ticker": "IFX",
@@ -610,65 +615,60 @@
         "weight_pct": 1.06
       },
       {
-        "ticker": "NXPI",
-        "name": "NXP SEMICONDUCTORS NV",
-        "weight_pct": 1.05
-      },
-      {
         "ticker": "MPWR",
         "name": "MONOLITHIC POWER SYSTEMS",
-        "weight_pct": 0.99
+        "weight_pct": 1.02
       },
       {
         "ticker": "3711",
         "name": "ASE TECHNOLOGY HOLDING",
-        "weight_pct": 0.89
+        "weight_pct": 0.86
       },
       {
         "ticker": "TER",
         "name": "TERADYNE",
-        "weight_pct": 0.57
+        "weight_pct": 0.58
       },
       {
-        "ticker": "ASM",
-        "name": "ASM INTERNATIONAL NV",
-        "weight_pct": 0.52
+        "ticker": "MCHP",
+        "name": "MICROCHIP TECHNOLOGY INC",
+        "weight_pct": 0.53
       }
     ],
     "breakdown": {
       "sectors": {
-        "Technology": 99.54,
-        "Cash & other": 0.46
+        "Technology": 99.58,
+        "Cash & other": 0.42
       },
       "currencies": {
-        "USD": 62.56,
-        "TWD": 15.39,
-        "JPY": 7.19,
-        "EUR": 6.93,
-        "KRW": 5.85,
-        "CNY": 0.74,
-        "Cash & other": 0.46,
-        "ILS": 0.44,
+        "USD": 64.01,
+        "TWD": 14.96,
+        "EUR": 6.76,
+        "JPY": 6.69,
+        "KRW": 5.58,
+        "CNY": 0.73,
+        "ILS": 0.43,
+        "Cash & other": 0.42,
         "HKD": 0.22,
         "INR": 0.06,
         "NOK": 0.05,
         "MYR": 0.05,
         "CHF": 0.03,
-        "SGD": 0.03
+        "SGD": 0.02
       },
       "countries": {
-        "United States": 62.56,
-        "Taiwan": 15.41,
-        "Japan": 7.19,
-        "South Korea": 5.84,
-        "Netherlands": 5.26,
-        "Germany": 1.18,
-        "China": 0.89,
+        "United States": 64.04,
+        "Taiwan": 14.95,
+        "Japan": 6.67,
+        "South Korea": 5.58,
+        "Netherlands": 5.09,
+        "Germany": 1.17,
+        "China": 0.88,
         "France": 0.47,
-        "Israel": 0.44,
-        "Cash & other": 0.44,
+        "Israel": 0.43,
+        "Cash & other": 0.41,
         "ETF other countries": 0.25,
-        "Malaysia": 0.07
+        "India": 0.06
       }
     }
   },
@@ -678,77 +678,77 @@
       {
         "ticker": "AAPL",
         "name": "APPLE",
-        "weight_pct": 23.58
+        "weight_pct": 23.34
       },
       {
         "ticker": "MSFT",
         "name": "MICROSOFT",
-        "weight_pct": 16.48
+        "weight_pct": 15.74
       },
       {
         "ticker": "NVDA",
         "name": "NVIDIA",
-        "weight_pct": 14.56
+        "weight_pct": 14.82
       },
       {
         "ticker": "AVGO",
         "name": "BROADCOM INC",
-        "weight_pct": 6.91
+        "weight_pct": 6.97
       },
       {
         "ticker": "MU",
         "name": "MICRON TECHNOLOGY",
-        "weight_pct": 3.5
+        "weight_pct": 3.87
       },
       {
         "ticker": "AMD",
         "name": "ADVANCED MICRO DEVICES",
-        "weight_pct": 3.18
+        "weight_pct": 3.31
       },
       {
         "ticker": "CSCO",
         "name": "CISCO SYSTEMS INC",
-        "weight_pct": 2.14
+        "weight_pct": 2.2
       },
       {
         "ticker": "PLTR",
         "name": "PALANTIR TECHNOLOGIES CLASS A",
-        "weight_pct": 1.97
+        "weight_pct": 2.01
       },
       {
         "ticker": "PANW",
         "name": "PALO ALTO NETWORKS",
-        "weight_pct": 1.79
+        "weight_pct": 1.72
       },
       {
         "ticker": "INTC",
         "name": "INTEL CORPORATION",
-        "weight_pct": 1.28
+        "weight_pct": 1.32
       },
       {
         "ticker": "IBM",
         "name": "INTERNATIONAL BUSINESS MACHINES CO",
-        "weight_pct": 1.26
-      },
-      {
-        "ticker": "CRWD",
-        "name": "CROWDSTRIKE HOLDINGS CLASS A",
-        "weight_pct": 1.22
+        "weight_pct": 1.24
       },
       {
         "ticker": "TXN",
         "name": "TEXAS INSTRUMENT",
-        "weight_pct": 1.17
+        "weight_pct": 1.2
       },
       {
         "ticker": "AMAT",
         "name": "APPLIED MATERIAL",
-        "weight_pct": 1.17
+        "weight_pct": 1.2
+      },
+      {
+        "ticker": "CRWD",
+        "name": "CROWDSTRIKE HOLDINGS CLASS A",
+        "weight_pct": 1.16
       },
       {
         "ticker": "LRCX",
         "name": "LAM RESEARCH",
-        "weight_pct": 1.1
+        "weight_pct": 1.11
       },
       {
         "ticker": "ANET",
@@ -758,7 +758,7 @@
       {
         "ticker": "ORCL",
         "name": "ORACLE",
-        "weight_pct": 0.89
+        "weight_pct": 0.9
       },
       {
         "ticker": "APH",
@@ -768,37 +768,37 @@
       {
         "ticker": "KLAC",
         "name": "KLA",
-        "weight_pct": 0.85
+        "weight_pct": 0.87
       },
       {
         "ticker": "QCOM",
         "name": "QUALCOMM",
-        "weight_pct": 0.78
+        "weight_pct": 0.79
       },
       {
         "ticker": "ADI",
         "name": "ANALOG DEVICES",
-        "weight_pct": 0.77
+        "weight_pct": 0.78
       },
       {
         "ticker": "ACN",
         "name": "ACCENTURE PLC CLASS A",
-        "weight_pct": 0.72
+        "weight_pct": 0.69
       },
       {
         "ticker": "CRM",
         "name": "SALESFORCE",
-        "weight_pct": 0.7
+        "weight_pct": 0.66
       },
       {
         "ticker": "MRVL",
         "name": "MARVELL TECHNOLOGY",
-        "weight_pct": 0.6
+        "weight_pct": 0.62
       },
       {
         "ticker": "STX",
         "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
-        "weight_pct": 0.54
+        "weight_pct": 0.57
       }
     ],
     "breakdown": {
@@ -818,27 +818,27 @@
       {
         "ticker": "US0378331005",
         "name": "Apple Inc.",
-        "weight_pct": 5.3274
+        "weight_pct": 5.3272
       },
       {
         "ticker": "US5949181045",
         "name": "Microsoft Corporation",
-        "weight_pct": 3.34
+        "weight_pct": 3.3399
       },
       {
         "ticker": "US67066G1040",
         "name": "NVIDIA Corporation",
-        "weight_pct": 3.1519
+        "weight_pct": 3.1518
       },
       {
         "ticker": "US0231351067",
         "name": "Amazon.com Inc.",
-        "weight_pct": 2.5861
+        "weight_pct": 2.586
       },
       {
         "ticker": "US02079K3059",
         "name": "Alphabet Inc. Class A",
-        "weight_pct": 1.7221
+        "weight_pct": 1.722
       },
       {
         "ticker": "TW0002330008",
@@ -848,12 +848,12 @@
       {
         "ticker": "US30303M1027",
         "name": "Meta Platforms Inc Class A",
-        "weight_pct": 1.4853
+        "weight_pct": 1.4852
       },
       {
         "ticker": "US11135F1012",
         "name": "Broadcom Inc.",
-        "weight_pct": 1.4843
+        "weight_pct": 1.4842
       },
       {
         "ticker": "US02079K1079",
@@ -868,7 +868,7 @@
       {
         "ticker": "US88160R1014",
         "name": "Tesla Inc.",
-        "weight_pct": 1.0342
+        "weight_pct": 1.0341
       },
       {
         "ticker": "US5951121038",
@@ -893,7 +893,7 @@
       {
         "ticker": "US0079031078",
         "name": "Advanced Micro Devices Inc.",
-        "weight_pct": 0.7396
+        "weight_pct": 0.7395
       },
       {
         "ticker": "US30233Q1085",
@@ -923,12 +923,12 @@
       {
         "ticker": "KR7000660001",
         "name": "SK hynix Inc.",
-        "weight_pct": 0.5457
+        "weight_pct": 0.5456
       },
       {
         "ticker": "US00287Y1091",
         "name": "AbbVie Inc.",
-        "weight_pct": 0.5267
+        "weight_pct": 0.5266
       },
       {
         "ticker": "NL0010273215",
@@ -938,7 +938,7 @@
       {
         "ticker": "US22160K1051",
         "name": "Costco Wholesale Corporation",
-        "weight_pct": 0.497
+        "weight_pct": 0.4969
       }
     ],
     "breakdown": {
@@ -994,7 +994,7 @@
         "EGP": 0.01
       },
       "countries": {
-        "United States": 64.53,
+        "United States": 64.54,
         "Japan": 4.98,
         "United Kingdom": 3.26,
         "Canada": 3.13,
