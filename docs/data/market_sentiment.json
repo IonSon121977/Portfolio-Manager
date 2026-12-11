@@ -1,11 +1,11 @@
 {
   "composite": {
-    "score": 44,
-    "label": "Fear",
-    "color": "#f56565",
+    "score": 47,
+    "label": "Neutral",
+    "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 24.72,
+        "value": 23.25,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
@@ -20,19 +20,19 @@
         "weight_pct": 20.0
       },
       "stoxx50": {
-        "value": 6031.3599,
-        "ma50": 6171.2568,
-        "pct_from_ma": -2.27,
+        "value": 6075.43,
+        "ma50": 6175.3996,
+        "pct_from_ma": -1.62,
         "above_ma50": false,
-        "score": 35,
+        "score": 45,
         "interpretation": "Downtrend",
-        "contribution": -5.0,
+        "contribution": -1.7,
         "weight_pct": 33.3
       },
       "dax": {
-        "value": 25149.9609,
-        "ma50": 25645.4087,
-        "pct_from_ma": -1.93,
+        "value": 25315.6,
+        "ma50": 25647.0335,
+        "pct_from_ma": -1.29,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -48,10 +48,10 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 24.72,
+      "price": 23.25,
       "prev": 26.25,
-      "chg_pct": -5.83,
-      "ma50": 20.6586,
+      "chg_pct": -11.43,
+      "ma50": 20.6292,
       "above_ma50": true
     },
     "eurusd": {
@@ -66,21 +66,21 @@
     "stoxx50": {
       "ticker": "^STOXX50E",
       "label": "Euro Stoxx 50",
-      "price": 6031.3599,
+      "price": 6075.43,
       "prev": 6117.98,
-      "chg_pct": -1.42,
-      "ma50": 6171.2568,
+      "chg_pct": -0.7,
+      "ma50": 6175.3996,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25149.9609,
+      "price": 25315.6,
       "prev": 25598.0098,
-      "chg_pct": -1.75,
-      "ma50": 25645.4087,
+      "chg_pct": -1.1,
+      "ma50": 25647.0335,
       "above_ma50": false
     }
   },
-  "updated": "2026-12-11T15:45:41.447478"
+  "updated": "2026-12-11T23:21:03.123082"
 }
