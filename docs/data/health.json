@@ -1,19 +1,19 @@
 {
-  "updated": "2026-12-11T23:21:04+00:00",
+  "updated": "2026-12-12T00:48:36+00:00",
   "scopes": {
     "snapshot": [],
     "intelligence": [
       {
         "key": "ratings-feed-stale",
         "scope": "intelligence",
-        "message": "Broker rating feed looks stale: newest rating is 2026-11-12 (29 days old). Yahoo may have stopped updating it.",
+        "message": "Broker rating feed looks stale: newest rating is 2026-11-12 (30 days old). Yahoo may have stopped updating it.",
         "since": "2026-12-05"
       }
     ],
     "macro": []
   },
   "streak": {
-    "ratings-feed-stale": 29
+    "ratings-feed-stale": 30
   },
   "alerted": {
     "ratings-feed-stale": "2026-12-06"
