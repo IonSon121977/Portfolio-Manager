@@ -10,7 +10,7 @@ import urllib.request
 
 from .core import log
 from .etf_breakdown import breakdown_rows
-from .etf_common import SSGA_PRODUCTS
+from .etf_common import ETF_TOP_N, SSGA_PRODUCTS
 
 
 def _weight(raw_w) -> float:
@@ -49,7 +49,7 @@ def ssga_breakdown(all_rows: list, tag: str = "") -> dict:
         return None
 
 
-def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
+def parse_ssga_rows(all_rows: list, max_holdings: int = ETF_TOP_N) -> list:
     """Rows of the workbook -> [{ticker (ISIN), name, weight_pct}, ...]."""
     hdr_idx = _header(all_rows)
     headers = [str(c).strip().lower() if c else "" for c in all_rows[hdr_idx]]
@@ -77,7 +77,7 @@ def parse_ssga_rows(all_rows: list, max_holdings: int = 25) -> list:
     return results
 
 
-def get_ssga_holdings(ticker: str, max_holdings: int = 25) -> list:
+def get_ssga_holdings(ticker: str, max_holdings: int = ETF_TOP_N) -> list:
     """Download + parse. Raises on failure."""
     return get_ssga_data(ticker, max_holdings)[0]
 
@@ -101,7 +101,7 @@ def _download_rows(ticker: str) -> list:
     return rows
 
 
-def get_ssga_data(ticker: str, max_holdings: int = 25) -> tuple:
+def get_ssga_data(ticker: str, max_holdings: int = ETF_TOP_N) -> tuple:
     """One download -> (top holdings, breakdown). Raises on download / parse failure."""
     rows = _download_rows(ticker)
     return parse_ssga_rows(rows, max_holdings), ssga_breakdown(rows, ticker)

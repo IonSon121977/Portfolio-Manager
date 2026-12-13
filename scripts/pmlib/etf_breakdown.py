@@ -1,6 +1,6 @@
 """
 etf_breakdown.py -- sector and currency split of a whole ETF (every holding, not only the
-top 25), from the holdings file: iShares "Sector" / "Market Currency" columns, SSGA
+top 30), from the holdings file: iShares "Sector" / "Market Currency" columns, SSGA
 "Sector Classification" / "Currency" / "Trade Country Name" (countries: see etf_geo.py).
 
 iShares' German file says "IT", "Gesundheitsversorgung", ...; the English one uses GICS

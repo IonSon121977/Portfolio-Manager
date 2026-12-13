@@ -3,13 +3,19 @@ from datetime import date
 from .core import DATA_DIR, load_json, log, save_json
 
 
-# iShares product ID map (module level so scripts/refresh_etf_holdings.py can use it)
+# Holdings kept per ETF (owner's choice, Dec 2026: 30). Shown on the ETF Holdings tab and used for
+# the companies "via ETFs" in the exposure. The provider files have every holding; Yahoo's
+# fallback gives at most 10.
+ETF_TOP_N = 30
+
+# iShares product ID map (module level so scripts/refresh_etf_holdings.py can use it).
+# SXRV.DE (iShares NASDAQ 100) removed Dec 2026 (owner no longer follows it); to add it back:
+#   "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf", "SXRV"),
 ISHARES_PRODUCTS = {
     "EUNK.DE": ("251861", "ishares-core-msci-europe-ucits-etf-eur-acc",           "EUNK"),
     "IS3N.DE": ("264659", "ishares-core-msci-em-imi-ucits-etf",                   "IS3N"),
     "QDVE.DE": ("280510", "ishares-s-p-500-information-technology-sector-ucits-etf","QDVE"),
     "SEMI.AS": ("319084", "ishares-msci-global-semiconductors-ucits-etf",          "SEMI"),
-    "SXRV.DE": ("253741", "ishares-nasdaq-100-ucits-etf",                          "SXRV"),
 }
 
 

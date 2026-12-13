@@ -3,10 +3,10 @@
 import yfinance as yf
 
 from .core import log
-from .etf_common import safe_str, safe_weight
+from .etf_common import ETF_TOP_N, safe_str, safe_weight
 
 
-def get_yfinance_holdings(ticker: str, max_holdings: int = 25) -> list:
+def get_yfinance_holdings(ticker: str, max_holdings: int = ETF_TOP_N) -> list:
     """funds_data.top_holdings, then t.info['holdings']. Returns [] if neither has data."""
     # funds_data.top_holdings
     try:

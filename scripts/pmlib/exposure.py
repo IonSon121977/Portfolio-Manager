@@ -2,12 +2,12 @@
 exposure.py -- where the money really sits, in % of the portfolio (never EUR or shares).
 
 Companies: direct positions + the part held through ETFs (each ETF's weight x the
-holding's weight in the ETF's top-25 list). The same company is matched across ETFs and
+holding's weight in the ETF's top-30 list, etf_common.ETF_TOP_N). The same company is matched across ETFs and
 direct positions by ISIN, otherwise by a normalised name ("Apple Inc." = "APPLE",
 Alphabet class A + C = "ALPHABET"). Ticker symbols are not used for matching: iShares
 lists local tickers ("2330", "SU" = Suncor) that collide with other markets.
 
-Only each ETF's top 25 holdings are known, so "via ETFs" is a minimum; the rest is shown
+Only each ETF's top 30 holdings are used, so "via ETFs" is a minimum; the rest is shown
 as one line. By sector / currency / country look through the ETFs (etf_breakdown.py,
 etf_geo.py): iShares and SSGA give every holding's sector and trading currency; SSGA also
 every holding's country, iShares only its top countries + "ETF other countries". Region

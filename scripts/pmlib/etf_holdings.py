@@ -13,7 +13,8 @@ For iShares and SSGA, meta also carries "breakdown": the sector / currency / cou
 from datetime import date
 
 from .core import log
-from .etf_common import (ISHARES_PRODUCTS, SSGA_PRODUCTS, _etf_cache_load, _etf_cache_store)
+from .etf_common import (ETF_TOP_N, ISHARES_PRODUCTS, SSGA_PRODUCTS, _etf_cache_load,
+                         _etf_cache_store)
 from .etf_ishares import get_ishares_data
 from .etf_ssga import get_ssga_data
 from .etf_yfinance import get_yfinance_holdings
@@ -36,7 +37,7 @@ def _from_cache(ticker: str, provider: str, max_holdings: int):
                  breakdown=cached.get("breakdown")))
 
 
-def get_etf_holdings_with_meta(ticker: str, max_holdings: int = 25,
+def get_etf_holdings_with_meta(ticker: str, max_holdings: int = ETF_TOP_N,
                                use_cache: bool = True) -> tuple:
     """-> (holdings, meta) with meta = {source, as_of, full_list[, breakdown]}."""
     if ticker in ISHARES_PRODUCTS:
@@ -80,6 +81,6 @@ def get_etf_holdings_with_meta(ticker: str, max_holdings: int = 25,
     return [], _meta("none", full=False)
 
 
-def get_etf_holdings(ticker: str, max_holdings: int = 25, use_cache: bool = True) -> list:
+def get_etf_holdings(ticker: str, max_holdings: int = ETF_TOP_N, use_cache: bool = True) -> list:
     """Backward-compatible: holdings only."""
     return get_etf_holdings_with_meta(ticker, max_holdings, use_cache)[0]

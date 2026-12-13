@@ -1,5 +1,5 @@
 """
-etf_ishares.py -- full holdings of the iShares ETFs (EUNK, IS3N, QDVE, SEMI, SXRV).
+etf_ishares.py -- full holdings of the iShares ETFs (EUNK, IS3N, QDVE, SEMI).
 
 The "Herunterladen" button on the German product page
 (https://www.ishares.com/de/privatanleger/de/produkte/<id>/) calls a BlackRock API that
@@ -16,7 +16,7 @@ from urllib.parse import urljoin
 
 from .core import log
 from .etf_breakdown import breakdown_rows
-from .etf_common import ISHARES_PRODUCTS, safe_str, safe_weight
+from .etf_common import ETF_TOP_N, ISHARES_PRODUCTS, safe_str, safe_weight
 from .etf_geo import allocation_countries
 from .etf_spreadsheet import holdings_csv, spreadsheetml_sheets
 
@@ -154,7 +154,7 @@ def _find_header(raw: str) -> tuple:
     return rows, hdr_idx
 
 
-def parse_ishares_csv(raw: str, max_holdings: int = 25) -> list:
+def parse_ishares_csv(raw: str, max_holdings: int = ETF_TOP_N) -> list:
     """CSV text (English or German headers) -> [{ticker, name, weight_pct}, ...]."""
     rows, hdr_idx = _find_header(raw)
     headers = [c.strip().lower() for c in rows[hdr_idx]]
@@ -200,7 +200,7 @@ def ishares_breakdown(raw: str, tag: str = "") -> dict:
         return None
 
 
-def get_ishares_data(ticker: str, max_holdings: int = 25) -> tuple:
+def get_ishares_data(ticker: str, max_holdings: int = ETF_TOP_N) -> tuple:
     """
     One download -> (top holdings, breakdown). breakdown = sector / currency split of all
     holdings + "countries" from the allocation tab (top countries + "ETF other countries").
@@ -214,6 +214,6 @@ def get_ishares_data(ticker: str, max_holdings: int = 25) -> tuple:
     return parse_ishares_csv(raw, max_holdings), breakdown
 
 
-def get_ishares_holdings(ticker: str, max_holdings: int = 25) -> list:
+def get_ishares_holdings(ticker: str, max_holdings: int = ETF_TOP_N) -> list:
     """Download + parse. Raises on failure; returns [] only if the table had no usable rows."""
     return get_ishares_data(ticker, max_holdings)[0]
