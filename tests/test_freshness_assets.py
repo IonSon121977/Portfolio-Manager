@@ -75,9 +75,9 @@ def test_asset_kind(ticker, kind):
 
 
 def test_etfs_come_from_the_config_and_have_no_analyst_coverage():
-    cfg = {"portfolio": {"stocks": [], "etfs": [{"ticker": "SXRV.DE"}, {"ticker": ""}]}}
+    cfg = {"portfolio": {"stocks": [], "etfs": [{"ticker": "EUNK.DE"}, {"ticker": ""}]}}
     etfs = etf_tickers_from_config(cfg)
-    assert etfs == ["SXRV.DE"]
-    assert asset_kind("sxrv.de", etfs) == "etf"
+    assert etfs == ["EUNK.DE"]
+    assert asset_kind("eunk.de", etfs) == "etf"
     assert has_analyst_coverage("stock") and not any(
         has_analyst_coverage(k) for k in ("etf", "crypto", "commodity", "index"))

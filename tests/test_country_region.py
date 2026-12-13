@@ -91,7 +91,7 @@ def cache(tmp_path, monkeypatch):
 def test_ishares_download_carries_countries_into_breakdown_and_cache(monkeypatch, cache):
     monkeypatch.setattr(etf_ishares, "_get", lambda url: (200, "application/vnd.ms-excel", EUNK, "fake"))
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("EUNK.DE")
-    assert holdings[0]["ticker"] == "ASML" and len(holdings) == 25
+    assert holdings[0]["ticker"] == "ASML" and len(holdings) == 30
     bd = meta["breakdown"]
     assert bd["countries"]["United Kingdom"] == 22.92 and bd["sectors"]["Financial Services"] > 24
     assert etf_common._etf_cache_load()["EUNK.DE"]["breakdown"]["countries"] == bd["countries"]
@@ -112,14 +112,14 @@ def test_spyy_whole_fund_split():
 
 def test_spyy_top_holdings_unchanged():
     h = parse_ssga_rows(spyy_rows())
-    assert len(h) == 25 and h[0] == {"ticker": "US0378331005", "name": "Apple Inc.", "weight_pct": 5.1498}
+    assert len(h) == 30 and h[0] == {"ticker": "US0378331005", "name": "Apple Inc.", "weight_pct": 5.1498}
 
 
 def test_ssga_source_returns_the_breakdown(monkeypatch, cache):
     rows = spyy_rows()
     monkeypatch.setattr(etf_ssga, "_download_rows", lambda t: rows)
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("SPYY.DE")
-    assert meta["source"] == "ssga" and len(holdings) == 25
+    assert meta["source"] == "ssga" and len(holdings) == 30
     assert meta["breakdown"]["countries"]["Japan"] == 5.07
 
 
@@ -181,9 +181,9 @@ def test_spyy_falls_back_to_its_last_download_with_the_split(monkeypatch, cache)
     def blocked(t):
         raise OSError("HTTP 403")
     monkeypatch.setattr(etf_ssga, "_download_rows", blocked)
-    monkeypatch.setattr(etf_holdings, "get_yfinance_holdings", lambda t, n=25: [{"ticker": "X"}])
+    monkeypatch.setattr(etf_holdings, "get_yfinance_holdings", lambda t, n=30: [{"ticker": "X"}])
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("SPYY.DE")
-    assert meta["source"] == "ssga-cache" and len(holdings) == 25
+    assert meta["source"] == "ssga-cache" and len(holdings) == 30
     assert meta["breakdown"] == fresh["breakdown"] and meta["breakdown"]["countries"]["Japan"] == 5.07
 
     _, meta = etf_holdings.get_etf_holdings_with_meta("SPYY.DE", use_cache=False)
@@ -194,7 +194,7 @@ def test_spyy_without_cache_still_falls_back_to_yfinance(monkeypatch, cache):
     def blocked(t):
         raise OSError("HTTP 403")
     monkeypatch.setattr(etf_ssga, "_download_rows", blocked)
-    monkeypatch.setattr(etf_holdings, "get_yfinance_holdings", lambda t, n=25: [{"ticker": "X"}])
+    monkeypatch.setattr(etf_holdings, "get_yfinance_holdings", lambda t, n=30: [{"ticker": "X"}])
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("SPYY.DE")
     assert meta["source"] == "yfinance" and holdings == [{"ticker": "X"}]
 

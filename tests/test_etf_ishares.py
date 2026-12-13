@@ -85,7 +85,7 @@ def test_download_tries_the_excel_api_first(monkeypatch, cache):
 
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("SEMI.AS")
     assert len(calls) == 1 and "get-fund-document" in calls[0] and "portfolioId=319084" in calls[0]
-    assert len(holdings) == 25 and meta["source"] == "ishares" and meta["full_list"]
+    assert len(holdings) == 30 and meta["source"] == "ishares" and meta["full_list"]
 
 
 def test_blocked_download_uses_cache_then_yfinance(monkeypatch, cache):
@@ -113,4 +113,4 @@ def test_successful_download_refreshes_the_cache(monkeypatch, cache):
     monkeypatch.setattr(etf_ishares, "_get", lambda url: (200, "application/vnd.ms-excel", REAL, "fake"))
     etf_holdings.get_etf_holdings_with_meta("SEMI.AS")
     stored = etf_common._etf_cache_load()["SEMI.AS"]
-    assert len(stored["holdings"]) == 25 and stored["as_of"]
+    assert len(stored["holdings"]) == 30 and stored["as_of"]

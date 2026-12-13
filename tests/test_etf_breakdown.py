@@ -67,7 +67,7 @@ def cache(tmp_path, monkeypatch):
 def test_breakdown_travels_with_the_download_and_the_cache(monkeypatch, cache):
     monkeypatch.setattr(etf_ishares, "_get", lambda url: (200, "application/vnd.ms-excel", REAL, "fake"))
     holdings, meta = etf_holdings.get_etf_holdings_with_meta("SEMI.AS")
-    assert len(holdings) == 25 and meta["breakdown"]["sectors"]["Technology"] == 99.59
+    assert len(holdings) == 30 and meta["breakdown"]["sectors"]["Technology"] == 99.59
     assert etf_common._etf_cache_load()["SEMI.AS"]["breakdown"] == meta["breakdown"]
 
     monkeypatch.setattr(etf_ishares, "_get", lambda url: (400, "text/html", "Unknown site: uk", "fake"))
