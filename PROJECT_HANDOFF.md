@@ -37,7 +37,7 @@ files, news RSS feeds, FRED), write JSON to `docs/data/`, and a static dashboard
 https://ionson121977.github.io/Portfolio-Manager/ . E-mails go out via SMTP. Library code lives
 in `scripts/pmlib/` (one module per concern, max 400 lines per module — a test enforces this);
 `scripts/shared.py` is only a facade. **The repo, GitHub Pages and the Actions logs are public.**
-Owner's time zone: Europe/Vienna. Portfolio: 40 stocks/other + 6 ETFs in `portfolio_config.json`;
+Owner's time zone: Europe/Vienna. Portfolio: 27 stocks/other + 5 ETFs in `portfolio_config.json` (SXRV.DE removed 13 Dec);
 only ~10 are real positions (share counts only in the `HOLDINGS` secret), the rest is an
 intentional **watchlist** (shares = 0).
 
@@ -50,8 +50,9 @@ fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 1
 
 ## 3. Status — VERIFY FIRST
 
-Delivered last: **`Portfolio-Manager-changes-v13.zip`** (revenue fix, cumulative since the uploaded `main` of
-13 Dec = v11: contains v12 too; nothing to delete). Before that `Portfolio-Manager-changes-v12.zip`
+Delivered last: **`Portfolio-Manager-changes-v14.zip`** (30 holdings per ETF + SXRV.DE removed; cumulative since
+the uploaded `main` of 13 Dec = v11: contains v12 and v13 too; nothing to delete). Before that
+`Portfolio-Manager-changes-v13.zip` (revenue fix, contained v12). Before that `Portfolio-Manager-changes-v12.zip`
 (earnings alerts, 8 files, on top of v11). v11 was confirmed applied on 13 Dec (204 passed on the uploaded `main`). Before that:
 **`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
 everything of v5 is assumed applied; v10 = 30 changed/new files + 2 to delete;
@@ -62,7 +63,7 @@ them all. **It is not known whether the owner has applied v10.** Check in the re
       exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
       `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
 - [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
-- [ ] `python -m pytest tests -q` → expected **231 passed** with v13 (222 with v12, 204 with v11, 193 with v10 only).
+- [ ] `python -m pytest tests -q` → expected **239 passed** with v14, **231** with v13 (222 with v12, 204 with v11, 193 with v10 only).
 - [ ] v13, after the next Fundamentals run: Market Intelligence → Revenue vs Net Income shows bars again
       (tooltip "gross profit + cost of revenue"); stocks without those rows (probably ALV.DE) say
       "Revenue not available from Yahoo". If NO stock has revenue, the health banner says so.
@@ -215,6 +216,22 @@ Verified by running the old browser `calcScore` on the real data. Findings and f
   `health.HEALTH_F` to a temp file (a test run had written the real `health.json` once `fundamentals.main`
   reported to health). Mutation check 14/14 (+ v12 23/23 re-run).
 
+### v14 (13 Dec) — 30 holdings per ETF, SXRV.DE removed
+- `etf_common.ETF_TOP_N = 30` is the default of every holdings getter (iShares, SSGA, yfinance (Yahoo
+  gives ≤ 10 anyway), cache fallback). ETF Holdings tab and companies "via ETFs" use 30. The cache keeps
+  25 until the next successful download. Exposure company table: `TOP_COMPANIES = 30` (unchanged,
+  separate setting).
+- Effect measured on the fixtures: holdings 26–30 = SPYY +2.0, EUNK +4.3, SEMI +2.4, QDVE +2.4 points of
+  each fund → ≈ 1.7 points of the portfolio move from "rest of the ETFs" to named companies.
+- SXRV.DE removed (owner no longer follows it; it had no weight = watchlist): config (+ last / morning
+  prices), `ISHARES_PRODUCTS` (comment says how to re-add), cache entry, README. snapshot / fundamentals /
+  intelligence drop it on their next runs; alerts history kept. If it is in the `HOLDINGS` secret it is
+  ignored with a log warning.
+- Texts: "top 25" → "top 30" (dashboard, README, docstrings); README said providers publish only the top
+  25 (wrong: the files list every holding) and "40 stocks/other assets and 6 ETFs" (it is 27 + 5).
+- Tests: `tests/test_etf_top30.py` (8); 7 existing asserts 25 → 30. Mutation check 11/11 caught (+1
+  harmless control not caught); v12 23/23 and v13 14/14 re-run.
+
 **New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
 `test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,
 `test_period_and_weekly.py`, `test_health.py`.
@@ -262,7 +279,7 @@ it has its own score code that was not changed).
   alternatives checked: Finnhub upgrade/downgrade = premium only; FMP free plan = fixed ~87
   symbols. None added.
 - GitHub Pages on a free account requires a public repo; private Pages needs Enterprise Cloud.
-- Companies "via ETFs" use each ETF's top 25 only (a minimum). Sector / currency use all
+- Companies "via ETFs" use each ETF's top 30 only (a minimum; `ETF_TOP_N`). Sector / currency use all
   holdings; iShares countries only the top countries (rest "ETF other countries", ≈ 0.7 % of the
   portfolio on 6 Dec); QDVE country is a fixed rule.
 - Country definitions differ by source: Yahoo = HQ, iShares = issuer's seat, SSGA = trade country.

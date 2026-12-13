@@ -65,7 +65,7 @@ scripts/
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
     holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
     public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
-    exposure.py             #   exposure in %: companies (direct + via ETF top-25), sector, currency
+    exposure.py             #   exposure in %: companies (direct + via ETF top-30), sector, currency
     etf_breakdown.py        #   sector / currency (/ country) split of a whole ETF (all holdings)
     etf_geo.py              #   country names, region, MSCI market; iShares country allocation
     performance.py          #   1-week / 1-month change in EUR (daily closes + that day's FX rate)
@@ -84,7 +84,7 @@ docs/
   index.html                # Single-page dashboard (vanilla JS)
   email_preview.html        # Static preview of the e-mail layout
   data/
-    snapshot.json           # Latest prices, % weights, portfolio % change, exposure, ETF top-25 holdings (no shares / EUR amounts)
+    snapshot.json           # Latest prices, % weights, portfolio % change, exposure, ETF top-30 holdings (no shares / EUR amounts)
     intelligence.json       # Analyst ratings, consensus, 6-month history, news
     ratings_history.json    # Stored broker ratings (used for de-duplication and alerts)
     fundamentals.json       # Fundamentals per stock (no shares / EUR amounts)
@@ -146,17 +146,17 @@ requirements.txt            # Python dependencies for all workflows
   - News: up to 6 articles from yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
 
 ### 🧭 Exposure
-- Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-25 list) and the **total**, with the ETFs that hold it
+- Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-30 list) and the **total**, with the ETFs that hold it
 - The same company is matched across ETFs and direct positions by ISIN, otherwise by a normalised name (e.g. Alphabet class A + C = one row)
-- "Via ETFs" is a minimum: providers publish only the top 25 holdings; the rest of each ETF is shown as one line
+- "Via ETFs" is a minimum: only each ETF's top 30 holdings are used (`ETF_TOP_N` in `pmlib/etf_common.py`; the iShares / SSGA files list every holding, Yahoo's fallback at most 10); the rest of each ETF is shown as one line
 - By sector and by currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency, from the iShares and SSGA files; sector names mapped to Yahoo's); cash / FX hedges / futures inside ETFs are one line "ETF cash & other"
 - By country: direct positions (Yahoo, headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (top countries from the "Portfolioallokation" tab, issuer's seat; the rest is "ETF other countries"); QDVE publishes no countries and is counted as United States by a fixed rule (`FIXED_COUNTRY` in `etf_geo.py`, noted on the dashboard)
 - By region (continent) and by market (MSCI Developed / Emerging, with regions under each), grouped from the countries; MSCI list as of the June 2026 review (Greece moves to Developed in May 2027 — one line in `etf_geo.py`)
 
 ### 🗂 ETF Holdings
-- Top 25 holdings per ETF with proportional weight % bar
+- Top 30 holdings per ETF with proportional weight % bar
 - A **source line** under each ETF shows where the list came from and its date (e.g. `Source: iShares, as of 2026-12-03`); it turns amber for a partial list (yfinance top 10) or cached data older than 7 days
-- **EUNK, IS3N, QDVE, SEMI, SXRV** (iShares): downloaded from the same BlackRock `get-fund-document` endpoint the *Herunterladen* button on the German product page uses. It returns an Excel-2003 XML workbook; the `Positionen` sheet is parsed (German headers and number formats, cash/derivative rows dropped)
+- **EUNK, IS3N, QDVE, SEMI** (iShares): downloaded from the same BlackRock `get-fund-document` endpoint the *Herunterladen* button on the German product page uses. It returns an Excel-2003 XML workbook; the `Positionen` sheet is parsed (German headers and number formats, cash/derivative rows dropped)
 - **SPYY** (SPDR): SSGA daily xlsx (columns: ISIN, Security Name, Percent of Fund)
 - Fallback chain: provider download → **cached last full list** (`etf_holdings_cache.json`) → yfinance `funds_data.top_holdings` (10 holdings)
 
@@ -265,7 +265,7 @@ npm run dev
 
 ## 💹 Tracked tickers
 
-`portfolio_config.json` lists 40 stocks/other assets and 6 ETFs. A ticker listed in the `HOLDINGS` secret with shares > 0 is a holding; every other ticker is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
+`portfolio_config.json` lists 27 stocks/other assets and 5 ETFs. A ticker listed in the `HOLDINGS` secret with shares > 0 is a holding; every other ticker is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
 
 ### Stocks, crypto and commodities (40)
 
@@ -325,7 +325,6 @@ npm run dev
 | QDVE.DE | iShares S&P 500 IT Sector UCITS ETF | XETRA | iShares Excel |
 | IS3N.DE | iShares Core MSCI EM IMI UCITS ETF | XETRA | iShares Excel |
 | SEMI.AS | iShares MSCI Global Semiconductors UCITS ETF | Euronext Amsterdam | iShares Excel |
-| SXRV.DE | iShares NASDAQ 100 UCITS ETF | XETRA | iShares Excel |
 
 ---
 
