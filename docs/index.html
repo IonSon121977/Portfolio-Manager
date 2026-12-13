@@ -583,7 +583,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     </div>
   </div>
   <div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6">
-    Companies: only each ETF's top 25 holdings are used, so "Via ETFs" is a minimum; the rest is one line.
+    Companies: only each ETF's top 30 holdings are used, so "Via ETFs" is a minimum; the rest is one line.
     Sector and currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency).
     Country: direct positions (Yahoo: headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (their top countries, issuer's seat; the rest is "ETF other countries").
     Region and market are grouped from the countries; market = MSCI classification (Developed / Emerging).
@@ -1529,8 +1529,8 @@ function renderExposure() {
       <td class="nm" style="max-width:none">${c.name}</td><td class="mn">${p(c.direct_pct)}</td>
       <td class="mn">${p(c.via_etf_pct)}</td><td class="vl mn">${p(c.total_pct)}</td>
       <td class="dm" style="font-size:11px">${(c.etfs||[]).join(', ')||'—'}</td></tr>`).join('') +
-    `<tr><td class="dm" colspan="3">Other companies in the ETF top-25 lists</td><td class="mn">${p(x.other_companies_pct)}</td><td></td></tr>
-     <tr><td class="dm" colspan="3">Rest of the ETFs (beyond their top 25, not published)</td><td class="mn">${p(x.etf_rest_pct)}</td><td></td></tr>`;
+    `<tr><td class="dm" colspan="3">Other companies in the ETF top-30 lists</td><td class="mn">${p(x.other_companies_pct)}</td><td></td></tr>
+     <tr><td class="dm" colspan="3">Rest of the ETFs (beyond their top 30)</td><td class="mn">${p(x.etf_rest_pct)}</td><td></td></tr>`;
   const lst = (id, rows) => document.getElementById(id).innerHTML =
     rows.map(r => `<tr><td>${r.name}</td><td class="mn">${p(r.pct)}</td></tr>`).join('');
   lst('tb-exp-sec', x.sectors||[]);
