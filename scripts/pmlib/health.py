@@ -74,6 +74,19 @@ def intelligence_issues(intel: dict, today: date = None) -> list:
     return []
 
 
+def fundamentals_issues(fund: dict) -> list:
+    """Quarterly revenue missing for EVERY stock = Yahoo changed something (Dec 2026: no more
+    "Total Revenue", yfinance issue #3095). Single stocks without revenue are normal."""
+    trends = [h.get("revenue_earnings_trend") or [] for h in fund.get("holdings", [])
+              if not h.get("error") and not h.get("skip")]
+    trends = [t for t in trends if t]
+    if trends and not any(q.get("revenue") is not None for t in trends for q in t):
+        return [_issue("revenue-missing", "fundamentals",
+                       f"Quarterly revenue: Yahoo gave no revenue for any of {len(trends)} stocks "
+                       f"(net income still there). The Revenue/Earnings trend shows no revenue bars.")]
+    return []
+
+
 MACRO_MIN_FUTURE_DATES = 2    # fewer future ECB / FOMC dates than this -> time to add next year
 
 
