@@ -2,21 +2,22 @@
 """
 price_digest.py - Two modes, controlled by DIGEST_MODE env var
 
-  DIGEST_MODE=full      - fetch all holdings, send digest email, check movements
-  DIGEST_MODE=movement  - fetch all holdings, check movements only, no digest email
+  DIGEST_MODE=full      - fetch all holdings, send digest email, check earnings dates
+  DIGEST_MODE=movement  - fetch all holdings, check movements, 52W levels and earnings
+                          dates, no digest email
 """
 
 import os
 import sys
 from pathlib import Path
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 
 sys.path.insert(0, str(Path(__file__).parent))
 from pmlib.performance import get_period_changes   # noqa: E402
 from shared import (
     load_config, save_config, save_json, load_json,
     SNAPSHOT_F, DATA_DIR,
-    get_stock_data, get_company_news, get_earnings_calendar, to_eur,
+    get_stock_data, get_company_news, to_eur,
     append_alert, send_email,
     digest_html, news_digest_html, _BASE, log
 )
@@ -24,6 +25,7 @@ from pmlib.etf_holdings import get_etf_holdings_with_meta   # noqa: E402
 from pmlib.health import snapshot_issues, update_health     # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
 from pmlib.public_data import public_snapshot               # noqa: E402
+from pmlib.earnings_alerts import check_earnings_alerts    # noqa: E402
 
 ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
 
@@ -311,92 +313,6 @@ def check_52w_alerts(snapshot: dict, cfg: dict):
         )
 
 
-def check_earnings_alerts(cfg: dict):
-    """Send alert if any holding has earnings in the next 2 days."""
-    all_holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
-    etf_tickers  = {h.get("ticker") for h in cfg["portfolio"].get("etfs", [])}
-    today        = datetime.utcnow().date()
-    alerts       = []
-
-    SKIP_TICKERS = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "BTC"}
-
-    for h in all_holdings:
-        ticker = (h.get("ticker") or "").strip()
-        name   = h.get("name", ticker)
-        if not ticker:
-            continue
-        if ticker in SKIP_TICKERS:
-            continue
-        if ticker in etf_tickers:
-            continue
-        if "=" in ticker or ticker.endswith("-USD") or ticker.endswith("-EUR"):
-            continue
-
-        try:
-            from_date = today.isoformat()
-            to_date   = (today + timedelta(days=2)).isoformat()
-            events    = get_earnings_calendar(ticker, from_date=from_date, to_date=to_date)
-            for e in events:
-                alerts.append({
-                    "ticker":       ticker,
-                    "name":         name,
-                    "date":         e.get("date", ""),
-                    "eps_estimate": e.get("eps_estimate"),
-                    "revenue_est":  e.get("revenue_est"),
-                })
-                log.info("  EARNINGS SOON: " + ticker + " on " + e.get("date", ""))
-        except Exception as e:
-            log.warning("  earnings check failed for " + ticker + ": " + str(e))
-
-    if not alerts:
-        log.info("  No upcoming earnings in next 2 days")
-        return
-
-    now  = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    html = "<div style='" + _BASE + "'>"
-    html += (
-        "<h1 style='font-size:20px;color:#f6ad55;margin:0 0 4px'>Earnings Alert</h1>"
-        "<p style='color:#7d8fa8;margin:0 0 24px'>" + now + "</p>"
-        "<table style='width:100%;border-collapse:collapse;"
-        "background:#87CEFB;border-radius:8px;overflow:hidden;margin-bottom:24px'>"
-        "<thead><tr>"
-    )
-    for h_txt in ["Ticker", "Name", "Date", "EPS Est.", "Rev Est."]:
-        html += (
-            "<th style='padding:8px 12px;text-align:left;background:#87CEFB;"
-            "color:#0a0a0a;font-size:10px;text-transform:uppercase;letter-spacing:1px'>"
-            + h_txt + "</th>"
-        )
-    html += "</tr></thead><tbody>"
-    for a in alerts:
-        eps = ("$" + "{:.2f}".format(a["eps_estimate"])) if a.get("eps_estimate") is not None else "--"
-        rev = ("$" + "{:.1f}".format(a["revenue_est"] / 1e9) + "B") if (a.get("revenue_est") and a["revenue_est"] > 1e6) else "--"
-        bd  = "border-bottom:1px solid #21293a;background:#87CEFB;color:#0a0a0a"
-        html += (
-            "<tr>"
-            "<td style='padding:9px 12px;" + bd + ";color:#06402B;font-weight:700'>" + a["ticker"] + "</td>"
-            "<td style='padding:9px 12px;" + bd + ";color:#06402B'>" + a["name"][:24] + "</td>"
-            "<td style='padding:9px 12px;" + bd + ";color:#f6ad55;font-weight:600'>" + a["date"] + "</td>"
-            "<td style='padding:9px 12px;" + bd + "'>" + eps + "</td>"
-            "<td style='padding:9px 12px;" + bd + "'>" + rev + "</td>"
-            "</tr>"
-        )
-    html += (
-        "</tbody></table>"
-        "<p style='color:#4a5568;font-size:10px;margin-top:24px'>"
-        "Portfolio Intelligence - GitHub Actions</p></div>"
-    )
-
-    send_email(
-        "[EARNINGS] " + ", ".join(a["ticker"] for a in alerts) +
-        " report within 2 days",
-        html, cfg
-    )
-    for a in alerts:
-        append_alert("earnings", a["ticker"],
-                     a["ticker"] + " earnings on " + a["date"])
-
-
 def main():
     mode = os.environ.get("DIGEST_MODE", "full").strip().lower()
     log.info("=== Price Digest  mode=" + mode + " ===")
@@ -462,6 +378,11 @@ def main():
 
         log.info("--- 52-week high/low alert check ---")
         check_52w_alerts(snapshot, cfg)
+
+        # also here: a report date announced during the day reaches you the same day;
+        # dates are read from files (no Yahoo calls) and each report is alerted only once
+        log.info("--- Earnings alert check ---")
+        check_earnings_alerts(cfg)
 
     log.info("=== Done ===")
 

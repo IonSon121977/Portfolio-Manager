@@ -22,6 +22,8 @@ from pmlib.prices import normalise_currency                    # noqa: E402
 from pmlib.public_data import public_fundamentals              # noqa: E402
 from pmlib.performance import get_long_changes                  # noqa: E402
 from pmlib.scores import calc_score                             # noqa: E402
+from pmlib.earnings_alerts import next_earnings_from_info        # noqa: E402
+from pmlib.health import fundamentals_issues, update_health      # noqa: E402
 
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
 SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "SNDK"}
@@ -76,8 +78,28 @@ def fetch_earnings_surprise(t) -> list:
         return []
 
 
+def quarter_revenue(df, col) -> tuple:
+    """
+    (revenue, source) for one quarter of Yahoo's income statement.
+    Since Dec 2026 Yahoo returns no values for "Total Revenue" (yfinance issue #3095); it still
+    has "Gross Profit" and "Cost Of Revenue", whose sum IS total revenue (gross profit = revenue
+    - cost of revenue). "Operating Revenue" is NOT used: it is not total revenue for every
+    industry (e.g. insurers) - owner's choice: exact figures only, otherwise no revenue.
+    """
+    def row(name):
+        return safe_int(df.loc[name, col]) if name in df.index else None
+
+    total = row("Total Revenue")
+    if total is not None:
+        return total, "total_revenue"
+    gross, cost = row("Gross Profit"), row("Cost Of Revenue")
+    if gross is not None and cost is not None and gross + cost > 0:
+        return gross + cost, "gross_profit+cost_of_revenue"
+    return None, ""
+
+
 def fetch_revenue_earnings_trend(t) -> list:
-    """Quarterly revenue and net income for last 4 quarters."""
+    """Quarterly revenue and net income for last 4 quarters (yfinance: newest column first)."""
     try:
         df = t.quarterly_financials
         if df is None or df.empty:
@@ -85,12 +107,13 @@ def fetch_revenue_earnings_trend(t) -> list:
         results = []
         cols = list(df.columns[:4])
         for col in cols:
-            rev = df.loc["Total Revenue", col] if "Total Revenue" in df.index else None
+            rev, source = quarter_revenue(df, col)
             net = df.loc["Net Income",    col] if "Net Income"    in df.index else None
             results.append({
-                "period":     str(col)[:10],
-                "revenue":    safe_int(rev),
-                "net_income": safe_int(net),
+                "period":         str(col)[:10],
+                "revenue":        rev,
+                "revenue_source": source,
+                "net_income":     safe_int(net),
             })
         return list(reversed(results))
     except Exception as e:
@@ -261,6 +284,8 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
             # Growth
             out["revenue_growth"]  = safe(info.get("revenueGrowth"),  4)
             out["earnings_growth"] = safe(info.get("earningsGrowth"), 4)
+            if kind == "stock":      # read by the earnings alert (no extra Yahoo call)
+                out["next_earnings"] = next_earnings_from_info(info)
 
             # Short interest
             out["short_ratio"]     = safe(info.get("shortRatio"))
@@ -387,6 +412,7 @@ def main():
 
     # public repo: no share counts / EUR position values in the saved file
     save_json(FUNDAMENTALS_F, public_fundamentals(_sanitize(output)))
+    update_health("fundamentals", fundamentals_issues(output), cfg)
     log.info("Saved " + str(len(results)) + " holdings -> " + str(FUNDAMENTALS_F))
     log.info("Fundamentals saved for " + str(len(results)) + " tickers")
     log.info("=== Done ===")
