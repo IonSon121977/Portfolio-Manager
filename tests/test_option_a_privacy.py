@@ -175,6 +175,7 @@ def test_price_digest_writes_no_private_data_and_logs_no_amounts(tmp_path, monke
     monkeypatch.setattr(price_digest, "check_movements", lambda s, c: 0)
     monkeypatch.setattr(price_digest, "check_52w_alerts", lambda s, c: None)
     monkeypatch.setattr(price_digest, "update_health", lambda *a, **k: None)
+    monkeypatch.setattr(price_digest, "check_earnings_alerts", lambda c: 0)   # reads docs/data
 
     class Monday:                                       # used to write week_open.json on Mondays
         @staticmethod
@@ -197,6 +198,7 @@ def test_fundamentals_file_has_no_private_data(tmp_path, monkeypatch):
     monkeypatch.setattr(fundamentals, "FUNDAMENTALS_F", tmp_path / "fundamentals.json")
     monkeypatch.setattr(fundamentals, "load_config", cfg)
     monkeypatch.setattr(fundamentals, "get_long_changes", lambda d: {})      # no network in tests
+    monkeypatch.setattr(fundamentals, "update_health", lambda *a, **k: None)  # writes docs/data
     monkeypatch.setattr(fundamentals, "fetch_fundamentals",
                         lambda h, kind="stock": {"ticker": h["ticker"], "shares": h.get("shares", 0),
                                                  "price_eur": 10.0, "value_eur": 10.0 * h.get("shares", 0),
