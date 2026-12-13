@@ -2393,18 +2393,22 @@ function renderRevTrend() {
   el.innerHTML = holdings.map(h => {
     const trend = h.revenue_earnings_trend;
     const maxRev = Math.max(...trend.map(t => t.revenue || 0));
+    // Yahoo stopped giving "Total Revenue" (Dec 2026); fundamentals.py then uses gross profit +
+    // cost of revenue. No revenue at all -> no bars, a note instead (not 0-height stubs).
+    const hasRev = trend.some(t => t.revenue != null);
     // EBITDA margin from fundamentals (single value — ttm/annual from yfinance)
     const ebitdaM = h.ebitda_margin != null ? (h.ebitda_margin * 100).toFixed(1) : null;
     const bars = trend.map(t => {
       const revPct  = maxRev > 0 ? (t.revenue  || 0) / maxRev * 100 : 0;
       const netPos  = (t.net_income || 0) >= 0;
-      const revB    = t.revenue   ? (t.revenue   / 1e9).toFixed(2) + 'B' : '—';
+      const revB    = t.revenue != null ? (t.revenue / 1e9).toFixed(2) + 'B' : '—';
+      const revSrc  = t.revenue_source === 'gross_profit+cost_of_revenue' ? ' (gross profit + cost of revenue)' : '';
       const netB    = t.net_income? (t.net_income/ 1e9).toFixed(2) + 'B' : '—';
       const netCol  = netPos ? 'var(--up)' : 'var(--dn)';
       return `<div style="flex:1;min-width:60px;text-align:center">
         <div style="font-size:9px;color:var(--muted);margin-bottom:4px">${t.period.slice(0,7)}</div>
-        <div style="background:var(--accent);height:${Math.max(4,revPct * 0.6)}px;border-radius:3px;margin-bottom:4px" title="Revenue: ${revB}"></div>
-        <div style="font-size:9px;color:var(--accent)">${revB}</div>
+        ${hasRev && t.revenue != null ? `<div class="rev-bar" style="background:var(--accent);height:${Math.max(4,revPct * 0.6)}px;border-radius:3px;margin-bottom:4px" title="Revenue: ${revB}${revSrc}"></div>` : ''}
+        ${hasRev ? `<div style="font-size:9px;color:var(--accent)">${revB}</div>` : ''}
         <div style="font-size:9px;color:${netCol};font-weight:600">${netB}</div>
       </div>`;
     }).join('');
@@ -2421,7 +2425,8 @@ function renderRevTrend() {
         ${h.ticker} — ${(h.name||'').slice(0,28)}${ebitdaBadge}
       </div>
       <div style="font-size:9px;color:var(--muted);margin-bottom:8px">
-        <span style="color:var(--accent)">■</span> Revenue bar &nbsp;·&nbsp;
+        ${hasRev ? '<span style="color:var(--accent)">■</span> Revenue bar &nbsp;·&nbsp;'
+                 : '<span class="rev-na" style="color:var(--warn)">Revenue not available from Yahoo</span> &nbsp;·&nbsp;'}
         <span style="color:var(--up)">Net income</span> / <span style="color:var(--dn)">Net loss</span> &nbsp;·&nbsp;
         ${ebitdaM != null ? `<span style="color:var(--intel)">EBITDA margin (TTM): ${ebitdaM}%</span>` : ''}
       </div>
