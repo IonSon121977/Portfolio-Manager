@@ -1,6 +1,6 @@
 # Portfolio-Manager — handoff for Claude Code
 
-Read this whole file before doing anything. It summarises two long sessions (5–6 Dec 2026) in
+Read this whole file before doing anything. It summarises the sessions of 5–6 Dec and 13 Dec 2026 in
 which the project was reviewed, fixed and extended. **This file contains no private data** (no
 share counts, position values, e-mail addresses or passwords) and is safe to keep in the public repo.
 
@@ -50,7 +50,10 @@ fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 1
 
 ## 3. Status — VERIFY FIRST
 
-Delivered last: **`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
+Delivered last: **`Portfolio-Manager-changes-v13.zip`** (revenue fix, cumulative since the uploaded `main` of
+13 Dec = v11: contains v12 too; nothing to delete). Before that `Portfolio-Manager-changes-v12.zip`
+(earnings alerts, 8 files, on top of v11). v11 was confirmed applied on 13 Dec (204 passed on the uploaded `main`). Before that:
+**`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
 everything of v5 is assumed applied; v10 = 30 changed/new files + 2 to delete;
 **193 tests passed** on a clean copy of `main` + v10). v6–v9 were intermediate zips; v10 contains
 them all. **It is not known whether the owner has applied v10.** Check in the repo:
@@ -59,7 +62,14 @@ them all. **It is not known whether the owner has applied v10.** Check in the re
       exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
       `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
 - [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
-- [ ] `python -m pytest tests -q` → expected **204 passed** (193 with v10 only).
+- [ ] `python -m pytest tests -q` → expected **231 passed** with v13 (222 with v12, 204 with v11, 193 with v10 only).
+- [ ] v13, after the next Fundamentals run: Market Intelligence → Revenue vs Net Income shows bars again
+      (tooltip "gross profit + cost of revenue"); stocks without those rows (probably ALV.DE) say
+      "Revenue not available from Yahoo". If NO stock has revenue, the health banner says so.
+- [ ] v12, after the first runs: `fundamentals.json` stock rows have `next_earnings`; the Actions log of
+      price_digest / movement runs says "asked Yahoo directly for 0 stock(s)" (or only a few). If it
+      lists every stock, Yahoo's info has no earnings timestamp fields → the old per-stock check is used
+      (nothing lost, just no speed-up). `docs/data/earnings_alerted.json` appears after the first alert.
 - [ ] After the first runs on GitHub:
   - Stock Scores tab: scores present (before the first Fundamentals run it says "Scores appear
     after the next Fundamentals run"); Momentum filled (needs `chg_6m_pct` / `chg_12m_pct`);
@@ -173,6 +183,38 @@ Verified by running the old browser `calcScore` on the real data. Findings and f
 - Tests: `tests/test_market_sentiment.py` (11 tests; the JS fact line runs in node, skipped if node
   is missing). Mutation check 13/13 caught. **204 passed.**
 
+### v12 (13 Dec) — earnings alerts (open question 1, owner: yes; also in movement runs; keep 2 days)
+- `pmlib/earnings_alerts.py` (new): the date comes from `fundamentals.json` → `next_earnings`, which
+  `fundamentals.py` takes from Yahoo's company info it loads anyway (`earningsTimestampStart` /
+  `earningsTimestamp` / `earningsCallTimestampStart`, earliest date ≥ today, in the exchange's time zone;
+  `isEarningsDateEstimate`). Field names could not be checked live (Yahoo blocked in the sandbox).
+  Estimates from `weekly_report.json` (same report = ±7 days). Yahoo asked directly only when the row has
+  no usable date (field missing / none / past / file older than 96 h).
+- Runs in the morning digest **and the 6 movement runs**; window today … today+2.
+- **Once per report:** `docs/data/earnings_alerted.json` (ticker → date). Date within 30 days of the
+  alerted one = moved → one more e-mail "date moved from …". E-mail failure → retried next run;
+  e-mail switched off → logged once.
+- **Bug fixed:** estimates were always shown with "$" (ALV.DE, SIE.DE are EUR). Now the stock's currency,
+  or "currency not certain" when trading ≠ reporting currency (ASML USD/EUR, SMSN.L).
+- Before: same report alerted up to 3 mornings + every manual re-run (ALV.DE 7× for 12 Nov).
+- Tests: `tests/test_earnings_alerts.py` (18); `test_option_a_privacy.py` stubs the earnings check.
+  Mutation check 23/23 caught. README + `pmlib/README.md` updated (also removed the stale "Monday
+  week-open snapshot" from the workflow table).
+
+### v13 (13 Dec) — empty revenue bars
+- Cause: Yahoo returns no values for `TotalRevenue` since early Dec 2026 (yfinance issue #3095, 8 Dec,
+  yfinance 1.8.0); `OperatingRevenue`, `GrossProfit`, `CostOfRevenue` still come. 12 Dec data: revenue
+  None in all 88 quarters, net income filled. (#3083: `Diluted EPS` gone too — not used here.)
+- `fundamentals.quarter_revenue`: Total Revenue → Gross Profit + Cost Of Revenue (identical by
+  definition; sum must be > 0) → none. **Owner: leave out Operating Revenue** (not total revenue for
+  insurers etc.). Each quarter stores `revenue_source` (`total_revenue` / `gross_profit+cost_of_revenue` / "").
+- Dashboard: no revenue → "Revenue not available from Yahoo", no stub bars; tooltip names the source.
+- Health: `fundamentals_issues` → `revenue-missing` when no stock has any revenue (new scope
+  "fundamentals", reported by `fundamentals.py`).
+- Tests: `tests/test_revenue_trend.py` (9, JS part in node). `conftest.py`: autouse fixture points
+  `health.HEALTH_F` to a temp file (a test run had written the real `health.json` once `fundamentals.main`
+  reported to health). Mutation check 14/14 (+ v12 23/23 re-run).
+
 **New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
 `test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,
 `test_period_and_weekly.py`, `test_health.py`.
@@ -186,16 +228,25 @@ Q2 ETF sector/currency look-through (done, extended to country/region/market);
 **Q5 git history cleaning: owner said "don't do it"** — do not propose again.
 
 **Still open (not yet discussed again):**
-1. **Earnings alert speed:** reuse the dates saved by the Saturday job (−21 s every morning) but
-   mid-week announced dates would be missed until Saturday — do it or not?
-2. **Morning digest time:** cron `03 5` UTC = **06:03 CET**, but the workflow comment says 08:03.
-   Which is intended?
+1. ~~Earnings alert speed~~ → done in v12.
+2. **Morning digest time:** cron `03 5` UTC = **06:03 CET**, but the workflow comment says 08:03 (the
+   README says 06:03). Also `fundamentals.yml`: 3 comments are 1 h off (say 08:16 / 10:05 / 12:04, run
+   07:16 / 09:05 / 11:04 CET). Which is intended?
 3. Remaining options from the "information to read" list: (2) profit/loss per position (needs
    purchase price/date, must stay private); (3) context in movement alerts (market/index move +
    headlines); (4) watchlist table with the owner's own price levels.
 4. SMSN.L: after removing impossible values, its remaining Yahoo values (P/E 2.2, P/B 0.7,
    revenue growth +127 %) are inside the plausible ranges and give it the top score, with ⚠.
    Could not be checked live (Yahoo blocked in the cloud sandbox). Just facts so far — nothing asked.
+5. Found 13 Dec, not yet decided: (a) ~~empty revenue bars~~ → done in v13; (b) 333 movement alerts in ~5
+   weeks, 26 on 4 Dec, one 3 % threshold for all; (c) a test still makes Yahoo connections (17 blocked
+   per full run; passes anyway; probably `test_scripts_smoke.py`, not confirmed); (d) leftovers:
+   "Finnhub" in `docs/email_preview.html`, `finnhub` config block (holds news settings), dashboard
+   `api_key` field; (e) `datetime.utcnow()` deprecated (14 warnings), e-mails show UTC; (f) idea: daily
+   score history.
+6. Finnhub free tier (13 Dec, third-party sources only, finnhub.io blocked in the sandbox): mostly US
+   coverage, personal use, 60 calls/min; candles, upgrades/downgrades, price targets premium. Owner asked
+   for options only; nothing decided.
 
 **Declined by the owner (don't propose again):** automatic summer/winter-time cron handling,
 pinning dependency versions, investigating the SMSN.L quote, "business"/product ideas,

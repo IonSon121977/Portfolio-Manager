@@ -28,9 +28,9 @@ Cron schedules are in UTC; the times below are CET (winter time).
 
 | Workflow | Schedule (CET) | What it does |
 |---|---|---|
-| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning price baseline, morning digest e-mail with news, earnings alerts (next 2 days), Monday week-open snapshot |
-| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the morning baseline, 52W high/low alerts, broker ratings, analyst consensus, news per ticker |
-| **Fundamentals Update** (`fundamentals.yml`) | 07:16, 09:05, 11:04, 14:04, 16:04, 18:04 Mon–Fri | Fundamentals per stock, then `market_sentiment.py` and `macro_calendar.py` |
+| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning price baseline, morning digest e-mail with news, earnings alerts (next 2 days) |
+| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the morning baseline, 52W high/low alerts, earnings alerts (next 2 days), broker ratings, analyst consensus, news per ticker |
+| **Fundamentals Update** (`fundamentals.yml`) | 07:16, 09:05, 11:04, 14:04, 16:04, 18:04 Mon–Fri | Fundamentals per stock (incl. the next earnings date), then `market_sentiment.py` and `macro_calendar.py` |
 | **Saturday Summary** (`saturday_summary.yml`) | 10:02 Saturday | Weekly summary e-mail (week change, top movers, next-week calendar), 4-week earnings + dividend calendar for the dashboard |
 | **Deploy Pages** (`deploy.yml`) | On push to `docs/`, or triggered by the workflows above | Publishes the dashboard to GitHub Pages |
 | **Tests** (`tests.yml`) | On push to `scripts/`, `tests/`, `requirements.txt`; on pull requests | Runs the pytest suite (see [Development & tests](#-development--tests)) |
@@ -60,6 +60,7 @@ scripts/
     ratings_history.py      #   pure merge / de-duplicate / alert logic for rating history
     etf_*.py                #   ETF holdings: iShares Excel, SSGA xlsx, yfinance, cache, source choice
     news.py, events.py      #   multi-source headlines; earnings, dividends, splits
+    earnings_alerts.py      #   "report within 2 days" e-mail, once per report
     notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
     holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
@@ -93,6 +94,7 @@ docs/
     weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
     alerts.json             # Alert log (last 500 entries)
     52w_alerted_today.json  # 52W alert de-duplication (resets daily)
+    earnings_alerted.json   # Earnings alerts already sent: ticker -> report date
     health.json             # Current data-health issues (shown as dashboard banner)
     etf_holdings_cache.json # Last successful iShares / SSGA download: top holdings + sector / currency / country split (fallback)
 
@@ -130,7 +132,7 @@ requirements.txt            # Python dependencies for all workflows
 - **Analyst Targets & 52W Range**: all holdings sorted by upside %, visual 52W bar, consensus grade
 - **Short Interest**: short % of float + days-to-cover ranked table with squeeze risk indicator
 - **Earnings Surprise History**: last 4 quarters beat/miss per holding, streak badge (✓✓✓✗), portfolio beat rate
-- **Revenue vs Net Income trend**: 4-quarter bar chart per holding
+- **Revenue vs Net Income trend**: 4-quarter bar chart per holding. Since Dec 2026 Yahoo gives no "Total Revenue" (yfinance issue #3095); revenue is then **gross profit + cost of revenue** (the same figure by definition; the bar's tooltip says so). "Operating Revenue" is not used (it is not total revenue for every industry, e.g. insurers); a stock without exact figures shows "Revenue not available from Yahoo", net income is still shown
 - **Insider Transactions**: last 10 transactions per holding
 
 ### 🧠 Intelligence
@@ -189,7 +191,7 @@ All emails are sent via SMTP (any provider — Gmail, Outlook etc.).
 | Rating Change | New broker upgrade/downgrade (not seen before, dated within the last 2 days; plain reiterations are ignored) - US stocks, yfinance |
 | Consensus Change | A stock's analyst consensus grade flips (Buy / Hold / Sell) since the previous run — all stocks incl. watchlist, all exchanges; one e-mail per run listing every change |
 | 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker |
-| Earnings Alert | A stock reports earnings within the next 2 days (checked in the morning digest run) |
+| Earnings Alert | A stock reports earnings today or in the next 2 days - checked in the morning digest and in the 6 movement runs, **one e-mail per report** (`earnings_alerted.json`); if the date moves, one more e-mail "date moved from …". The date comes from Yahoo's company info saved by the Fundamentals job (no extra Yahoo call), EPS / revenue estimates from the Saturday list; a stock without a usable date there is asked directly. Estimates show the stock's currency, or "currency not certain" when it trades and reports in different ones (e.g. ASML in USD / EUR) |
 | Weekly Summary | Saturday 10:02 CET — "What changed this week", 1W / 1M change per stock and ETF, movers, rating changes, news, next-week calendar |
 | Data Health Warning | A data problem persists for 2 runs in a row (see below) - sent once per problem |
 
@@ -205,6 +207,7 @@ Sources like Yahoo can go stale without any error - the broker-rating feed once 
 | Failed price | A ticker returns no price at all |
 | ETF holdings fallback | An iShares or SSGA ETF fell back to yfinance's partial list (no split), or its cached copy is older than 14 days |
 | Broker-rating feed stale | The newest broker rating across all holdings is older than 10 days |
+| Revenue missing | No stock has quarterly revenue (Yahoo changed its income statement; checked by the Fundamentals workflow) |
 | Central-bank dates run out | Fewer than 2 future ECB or FOMC dates are left in `macro_calendar.py` (checked by the Fundamentals workflow) |
 
 Issues are written to `docs/data/health.json` and shown as a banner on the dashboard. You get **one e-mail per problem**, and only if it is seen in **two consecutive runs**, so a single Yahoo hiccup stays quiet. When a problem disappears it is forgotten, so it alerts again if it returns.
