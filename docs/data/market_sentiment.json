@@ -5,24 +5,24 @@
     "color": "#f56565",
     "components": {
       "vix": {
-        "value": 23.94,
+        "value": 23.92,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
         "weight_pct": 26.7
       },
       "eurusd": {
-        "value": 1.0743,
-        "chg_pct": -0.02,
+        "value": 1.0735,
+        "chg_pct": -0.1,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
         "weight_pct": 20.0
       },
       "stoxx50": {
-        "value": 6040.48,
-        "ma50": 6164.1634,
-        "pct_from_ma": -2.01,
+        "value": 6027.1299,
+        "ma50": 6163.8964,
+        "pct_from_ma": -2.22,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -30,9 +30,9 @@
         "weight_pct": 33.3
       },
       "dax": {
-        "value": 25242.5098,
-        "ma50": 25646.6701,
-        "pct_from_ma": -1.58,
+        "value": 25183.7793,
+        "ma50": 25645.4819,
+        "pct_from_ma": -1.8,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -48,39 +48,39 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 23.94,
+      "price": 23.92,
       "prev": 24.58,
-      "chg_pct": -2.6,
-      "ma50": 20.9896,
+      "chg_pct": -2.69,
+      "ma50": 20.9892,
       "above_ma50": true
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0743,
+      "price": 1.0735,
       "prev": 1.0746,
-      "chg_pct": -0.02,
+      "chg_pct": -0.1,
       "ma50": 1.1063,
       "above_ma50": false
     },
     "stoxx50": {
       "ticker": "^STOXX50E",
       "label": "Euro Stoxx 50",
-      "price": 6040.48,
+      "price": 6027.1299,
       "prev": 6089.1099,
-      "chg_pct": -0.8,
-      "ma50": 6164.1634,
+      "chg_pct": -1.02,
+      "ma50": 6163.8964,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25242.5098,
+      "price": 25183.7793,
       "prev": 25406.9199,
-      "chg_pct": -0.65,
-      "ma50": 25646.6701,
+      "chg_pct": -0.88,
+      "ma50": 25645.4819,
       "above_ma50": false
     }
   },
-  "updated": "2026-12-15T10:39:23.204195"
+  "updated": "2026-12-15T11:53:44.144317"
 }
