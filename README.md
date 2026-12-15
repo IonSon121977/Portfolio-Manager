@@ -75,7 +75,7 @@ scripts/
   intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
   fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
                             # revenue trends, insider transactions, analyst targets, short interest
-  market_sentiment.py       # Composite sentiment: VIX, EUR/USD, DAX, Euro Stoxx 50
+  market_sentiment.py       # Composite sentiment: VIX, VIX term, HY spread, S&P 500, SOX, DAX, EUR/USD
   macro_calendar.py         # ECB/FOMC dates (hardcoded) + US CPI/NFP/Eurozone HICP via FRED
   saturday_summary.py       # Weekly summary e-mail + next-week and 4-week calendars
   refresh_etf_holdings.py   # Optional: refresh the ETF holdings cache from your own PC
@@ -89,6 +89,7 @@ docs/
     ratings_history.json    # Stored broker ratings (used for de-duplication and alerts)
     fundamentals.json       # Fundamentals per stock (no shares / EUR amounts)
     market_sentiment.json   # Composite score + market indicators
+    market_sentiment_history.json # One composite score per day (last 400 days)
     macro_calendar.json     # ECB/FOMC/CPI/NFP/HICP — rolling 4-week window
     weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars + "what changed"
     weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
@@ -111,6 +112,7 @@ requirements.txt            # Python dependencies for all workflows
 ### 🏠 Dashboard
 - Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public)
 - Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %
+- **Currency effect:** hover a 1W / 1M cell to see it split into the price change in the trading currency and the currency effect ((1 + change in EUR) = (1 + price) × (1 + currency)). For ETFs the currency effect is **estimated** from the currencies of their holdings (iShares / SSGA currency split, currencies ≥ 0.5 % of the fund priced against EUR, cash and smaller currencies count as 0; the tooltip shows the % of the fund covered). Under the portfolio's 1W / 1M change the same split for the whole portfolio
 - Reload button + last-updated timestamp
 - **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
 - **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
@@ -128,7 +130,19 @@ requirements.txt            # Python dependencies for all workflows
 - Sortable table, click-through score breakdown with each metric's points / status, export to CSV/JSON/XML/HTML/PDF
 
 ### 🌍 Market Intelligence
-- **Composite Sentiment Score** (0–100): weighted average of VIX (20 %), EUR/USD daily change (15 %), Euro Stoxx 50 vs MA50 (25 %), DAX vs MA50 (15 %). An indicator without data is left out and the other weights are rescaled; at least 3 of the 4 are needed, otherwise "Not available". VSTOXX was removed in Dec 2026 (Yahoo no longer serves any VSTOXX symbol).
+- **Composite Sentiment Score** (0–100, 50 = neutral), fixed weights adding up to 100 %:
+
+  | Indicator | Source | Weight | Score bands (project's own choice) |
+  |---|---|---|---|
+  | VIX level | Yahoo `^VIX` | 15 % | <12: 90 · <15: 75 · <20: 60 · <25: 50 · <30: 35 · <40: 20 · else 10 |
+  | VIX ÷ 3-month VIX | Yahoo `^VIX`, `^VIX3M` | 10 % | <0.85: 70 · <0.95: 60 · <1.00: 50 · <1.10: 35 · else 20 |
+  | US high-yield credit spread | FRED `BAMLH0A0HYM2` (API with `FRED_API_KEY`, else the public CSV; older than 10 days = missing) | 15 % | <3 %: 70 · <4: 60 · <5: 50 · <6: 40 · <8: 25 · else 15 |
+  | S&P 500 vs 50-day average | Yahoo `^GSPC` | 25 % | >+5 %: 80 · >+2: 65 · >0: 55 · >−2: 45 · >−5: 35 · else 20 |
+  | Semiconductors (SOX) vs 50-day average | Yahoo `^SOX` | 10 % | same as S&P 500 |
+  | DAX vs 50-day average | Yahoo `^GDAXI` | 15 % | same |
+  | EUR/USD vs 50-day average | Yahoo `EURUSD=X` | 10 % | same (euro stronger = higher) |
+
+  The stock part is 70 % US / 30 % Europe, close to the portfolio's exposure. The 50-day average needs 50 daily closes, otherwise that indicator has no trend. An indicator without data is left out and the other weights are rescaled; at least 5 of the 7 are needed, otherwise "Not available". One value per day is kept (`market_sentiment_history.json`) and shown as a 30-day line. Bands and weights are the project's own choices, not a published model. Changed Dec 2026: VSTOXX removed (no Yahoo symbol), Euro Stoxx 50 dropped (overlaps with the DAX), EUR/USD one-day change replaced by its 50-day trend.
 - **Analyst Targets & 52W Range**: all holdings sorted by upside %, visual 52W bar, consensus grade
 - **Short Interest**: short % of float + days-to-cover ranked table with squeeze risk indicator
 - **Earnings Surprise History**: last 4 quarters beat/miss per holding, streak badge (✓✓✓✗), portfolio beat rate
@@ -233,6 +247,7 @@ python -m pytest tests -q
 ```
 
 - Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
+- `tests/conftest.py` enforces this: any Yahoo request (yfinance) during a test fails that test and names the URL, and no test may write `docs/data/health.json`.
 - They cover ETF parsing and fallbacks, rating merge/alert logic, 1W / 1M change (weekends, holidays, currency effect, London pence), "what changed this week", consensus change alerts, e-mail addresses never written to the config, the ECB/FOMC date lists and their expiry warning, the HOLDINGS secret and that no share counts / EUR amounts reach public files or logs, the exposure calculation, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
 - **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
 

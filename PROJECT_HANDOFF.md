@@ -50,9 +50,9 @@ fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 1
 
 ## 3. Status — VERIFY FIRST
 
-Delivered last: **`Portfolio-Manager-changes-v14.zip`** (30 holdings per ETF + SXRV.DE removed; cumulative since
-the uploaded `main` of 13 Dec = v11: contains v12 and v13 too; nothing to delete). Before that
-`Portfolio-Manager-changes-v13.zip` (revenue fix, contained v12). Before that `Portfolio-Manager-changes-v12.zip`
+Delivered last: **`Portfolio-Manager-changes-v15.zip`** (sentiment rebuild, currency effect, test guard; cumulative
+since the uploaded `main` of 13 Dec = v11: contains v12–v14 too; nothing to delete). Before that v14 (30 holdings
+per ETF + SXRV.DE removed), v13 (revenue fix), v12 (earnings alerts). Before that `Portfolio-Manager-changes-v12.zip`
 (earnings alerts, 8 files, on top of v11). v11 was confirmed applied on 13 Dec (204 passed on the uploaded `main`). Before that:
 **`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
 everything of v5 is assumed applied; v10 = 30 changed/new files + 2 to delete;
@@ -63,7 +63,7 @@ them all. **It is not known whether the owner has applied v10.** Check in the re
       exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
       `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
 - [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
-- [ ] `python -m pytest tests -q` → expected **239 passed** with v14, **231** with v13 (222 with v12, 204 with v11, 193 with v10 only).
+- [ ] `python -m pytest tests -q` → expected **261 passed** with v15, 239 with v14, 231 with v13 (222 with v12, 204 with v11, 193 with v10 only).
 - [ ] v13, after the next Fundamentals run: Market Intelligence → Revenue vs Net Income shows bars again
       (tooltip "gross profit + cost of revenue"); stocks without those rows (probably ALV.DE) say
       "Revenue not available from Yahoo". If NO stock has revenue, the health banner says so.
@@ -232,6 +232,30 @@ Verified by running the old browser `calcScore` on the real data. Findings and f
 - Tests: `tests/test_etf_top30.py` (8); 7 existing asserts 25 → 30. Mutation check 11/11 caught (+1
   harmless control not caught); v12 23/23 and v13 14/14 re-run.
 
+### v15 (15 Dec) — sentiment rebuild (S1–S8), currency effect, test guard
+- **Composite sentiment** (`market_sentiment.py`), owner's choices: SOX (not Nasdaq-100), DAX (not Euro
+  Stoxx 50), EUR/USD kept as 50-day trend, fixed weights: VIX 15, VIX÷VIX3M 10, HY spread (FRED
+  `BAMLH0A0HYM2`) 15, S&P 500 25, SOX 10, DAX 15, EUR/USD 10 (= 100 %). Bands for the new ones are the
+  project's own choice (README table). MA50 needs 50 closes (6 months fetched). ≥ 5 of 7 indicators.
+  FRED: API with `FRED_API_KEY` (now passed to the sentiment step in `fundamentals.yml`), else public
+  CSV; value older than 10 days = missing; key never logged. Not verifiable from the sandbox: Yahoo
+  `^VIX3M`, `^SOX`, `^GSPC` and FRED — check the first Fundamentals log ("left out of the score: …").
+- History: `docs/data/market_sentiment_history.json` (one value per Vienna day, last run wins, 400 days);
+  Market tab shows a 30-day line (inline SVG). Starts with v15 (older scores used other inputs).
+- Facts found before: weights summed to 0.75 (real weights were 26.7/20/33.3/20, README said 20/15/25/15);
+  EUR/USD one-day change was almost always 50; Euro Stoxx 50 + DAX = 53 % of the score, no US / tech trend.
+- **Currency effect:** `performance.compute_changes` adds `local_1w/1m_pct` (trading currency) and
+  `fx_1w/1m_pct`; (1+chg) = (1+local)(1+fx). ETFs: `pmlib/fx_effect.py` estimates fx from the
+  holdings' currency split (currencies ≥ 0.5 % of the fund, EUR = 0, cash/small = 0; `fx_coverage_pct`).
+  Portfolio: `public_data.portfolio_fx_split` → `portfolio.w1_split / m1_split`. Dashboard: tooltip
+  on 1W/1M cells + line under the portfolio change. Extra Yahoo FX downloads per digest/movement run:
+  one per currency (~30, cached per run).
+- **Test guard:** `tests/conftest.py` fails any test that makes a yfinance request (names the URL). The
+  old leak was `test_snapshot_marks_stale_quotes_and_keeps_etf_source` (17 requests, now stubbed); the
+  guard also caught a new one during v15 work (`test_snapshot_row_gets_the_breakdown_not_the_meta`).
+- Tests: `test_market_sentiment.py` rewritten (20), `test_currency_effect.py` (13). Mutation check
+  28/29 caught (the miss was an equivalent mutation; its rule is covered by another case).
+
 **New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
 `test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,
 `test_period_and_weekly.py`, `test_health.py`.
@@ -255,19 +279,19 @@ Q2 ETF sector/currency look-through (done, extended to country/region/market);
 4. SMSN.L: after removing impossible values, its remaining Yahoo values (P/E 2.2, P/B 0.7,
    revenue growth +127 %) are inside the plausible ranges and give it the top score, with ⚠.
    Could not be checked live (Yahoo blocked in the cloud sandbox). Just facts so far — nothing asked.
-5. Found 13 Dec, not yet decided: (a) ~~empty revenue bars~~ → done in v13; (b) 333 movement alerts in ~5
-   weeks, 26 on 4 Dec, one 3 % threshold for all; (c) a test still makes Yahoo connections (17 blocked
-   per full run; passes anyway; probably `test_scripts_smoke.py`, not confirmed); (d) leftovers:
+5. Found 13 Dec, not yet decided: (a) ~~empty revenue bars~~ → done in v13; (b) ~~fewer movement alerts~~ declined; was: 333 movement alerts in ~5
+   weeks, 26 on 4 Dec, one 3 % threshold for all; (c) ~~test making Yahoo connections~~ → fixed + guard in v15; (d) leftovers:
    "Finnhub" in `docs/email_preview.html`, `finnhub` config block (holds news settings), dashboard
-   `api_key` field; (e) `datetime.utcnow()` deprecated (14 warnings), e-mails show UTC; (f) idea: daily
-   score history.
+   `api_key` field; (e) `datetime.utcnow()` deprecated (14 warnings), e-mails show UTC; (f) ~~daily score history~~ declined.
 6. Finnhub free tier (13 Dec, third-party sources only, finnhub.io blocked in the sandbox): mostly US
    coverage, personal use, 60 calls/min; candles, upgrades/downgrades, price targets premium. Owner asked
    for options only; nothing decided.
 
 **Declined by the owner (don't propose again):** automatic summer/winter-time cron handling,
 pinning dependency versions, investigating the SMSN.L quote, "business"/product ideas,
-cleaning the git history.
+cleaning the git history; (15 Dec) daily stock-score history, profit/loss per position, index move /
+headline in movement alerts, own price levels for the watchlist, fewer movement alerts / per-symbol
+thresholds. Schedule comments vs run times: "not yet" (may come back).
 **Kept on purpose:** `webapp/` (Next.js, not deployed by any workflow; shows 0 for shares/value;
 it has its own score code that was not changed).
 
