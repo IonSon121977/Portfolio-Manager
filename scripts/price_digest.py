@@ -26,6 +26,7 @@ from pmlib.health import snapshot_issues, update_health     # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
 from pmlib.public_data import public_snapshot               # noqa: E402
 from pmlib.earnings_alerts import check_earnings_alerts    # noqa: E402
+from pmlib.fx_effect import etf_fx_split                     # noqa: E402
 
 ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
 
@@ -85,6 +86,7 @@ def build_snapshot(cfg: dict) -> dict:
         # Fetch top holdings for the ETF holdings tab
         data["holdings"], data["holdings_meta"] = get_etf_holdings_with_meta(data["ticker"])
         data["breakdown"] = data["holdings_meta"].pop("breakdown", None)   # sector / currency split
+        data.update(etf_fx_split(data))   # currency effect estimated from the holdings' currencies
         snapshot["etfs"].append(data)
         if "error" not in data:
             snapshot["total_eur"] += data["value_eur"]
