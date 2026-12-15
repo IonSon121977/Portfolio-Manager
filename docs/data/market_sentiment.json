@@ -12,17 +12,17 @@
         "weight_pct": 26.7
       },
       "eurusd": {
-        "value": 1.0745,
-        "chg_pct": 0.01,
+        "value": 1.0739,
+        "chg_pct": -0.06,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
         "weight_pct": 20.0
       },
       "stoxx50": {
-        "value": 6075.15,
-        "ma50": 6172.1382,
-        "pct_from_ma": -1.57,
+        "value": 6075.1499,
+        "ma50": 6168.7984,
+        "pct_from_ma": -1.52,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -30,9 +30,9 @@
         "weight_pct": 33.3
       },
       "dax": {
-        "value": 25358.32,
-        "ma50": 25648.7215,
-        "pct_from_ma": -1.13,
+        "value": 25358.3203,
+        "ma50": 25650.8037,
+        "pct_from_ma": -1.14,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -57,30 +57,30 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0745,
-      "prev": 1.0743,
-      "chg_pct": 0.01,
+      "price": 1.0739,
+      "prev": 1.0746,
+      "chg_pct": -0.06,
       "ma50": 1.1063,
       "above_ma50": false
     },
     "stoxx50": {
       "ticker": "^STOXX50E",
       "label": "Euro Stoxx 50",
-      "price": 6075.15,
+      "price": 6075.1499,
       "prev": 6064.6401,
       "chg_pct": 0.17,
-      "ma50": 6172.1382,
+      "ma50": 6168.7984,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25358.32,
+      "price": 25358.3203,
       "prev": 25271.3008,
       "chg_pct": 0.34,
-      "ma50": 25648.7215,
+      "ma50": 25650.8037,
       "above_ma50": false
     }
   },
-  "updated": "2026-12-15T01:27:36.149567"
+  "updated": "2026-12-15T04:58:33.510140"
 }
