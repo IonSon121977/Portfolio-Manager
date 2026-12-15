@@ -81,6 +81,7 @@ def test_snapshot_row_gets_the_breakdown_not_the_meta(monkeypatch):
                         lambda h, _="": {"ticker": h["ticker"], "name": h["name"], "price_eur": 10.0,
                                          "change_pct": 0.0})
     monkeypatch.setattr(price_digest, "get_period_changes", lambda d: {})
+    monkeypatch.setattr(price_digest, "etf_fx_split", lambda d: {})            # FX downloads
     monkeypatch.setattr(price_digest, "get_etf_holdings_with_meta",
                         lambda t: ([], {"source": "ishares", "as_of": "x", "full_list": True, "breakdown": bd}))
     cfg = {"portfolio": {"stocks": [], "etfs": [{"ticker": "SEMI.AS", "name": "Semi", "shares": 1}]}}

@@ -82,6 +82,7 @@ def test_snapshot_marks_stale_quotes_and_keeps_etf_source(monkeypatch, caplog):
             d.update(change_pct=0.0, stale=True, stale_reason="no price history")
         return d
     monkeypatch.setattr(price_digest, "get_stock_data", stock)
+    monkeypatch.setattr(price_digest, "get_period_changes", lambda d: {})       # no Yahoo in tests
     monkeypatch.setattr(price_digest, "get_etf_holdings_with_meta",
                         lambda t: ([{"ticker": "NVDA", "name": "x", "weight_pct": 7.0}],
                                    {"source": "yfinance", "as_of": "2026-12-03", "full_list": False}))

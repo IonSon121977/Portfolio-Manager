@@ -62,7 +62,8 @@ def test_get_period_changes_skips_errors_stale_and_survives_yahoo_failures(monke
     def boom(symbol):
         raise RuntimeError("yahoo down")
     monkeypatch.setattr(performance, "_daily_closes", boom)
-    assert get_period_changes({"ticker": "MSFT", "price_eur": 1.0}) == {"chg_1w_pct": None, "chg_1m_pct": None}
+    assert get_period_changes({"ticker": "MSFT", "price_eur": 1.0}) == {
+        p + k + "_pct": None for k in ("1w", "1m") for p in ("chg_", "local_", "fx_")}
     assert get_period_changes({"ticker": "X", "error": "no price"})["chg_1w_pct"] is None
     assert get_period_changes({"ticker": "X", "price_eur": 1.0, "stale": True})["chg_1m_pct"] is None
 
