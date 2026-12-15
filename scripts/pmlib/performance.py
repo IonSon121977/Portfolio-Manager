@@ -5,6 +5,9 @@ performance.py -- 1-week and 1-month price change in EUR, for every stock and ET
 Reference price = Yahoo's daily close on the last trading day ON OR BEFORE the reference
 date (7 days ago / same day one month ago), converted to EUR with that DAY's exchange rate.
 So the % includes the currency effect: what happened to money held in EUR.
+1W / 1M are also split (with the native price): local_*_pct = change in the trading currency,
+fx_*_pct = currency effect; (1 + chg) = (1 + local) x (1 + fx). For ETFs the effect of the
+currencies of their holdings is estimated in fx_effect.py.
 
 "Now" is the snapshot's current price_eur (current rate). Closes are split-adjusted but not
 dividend-adjusted (auto_adjust=False), so this is a price change, not a total return.
@@ -63,8 +66,11 @@ def fx_rate_on(currency: str, day: date, fx_hist: dict):
 
 
 def compute_changes(price_eur_now, closes: dict, currency: str, fx_hist: dict,
-                    today: date, periods=("1w", "1m")) -> dict:
+                    today: date, periods=("1w", "1m"), price_native_now=None) -> dict:
+    split = price_native_now is not None
     out = {"chg_" + k + "_pct": None for k in periods}
+    if split:
+        out.update({p + k + "_pct": None for k in periods for p in ("local_", "fx_")})
     if not price_eur_now:
         return out
     for key, ref in reference_dates(today, periods).items():
@@ -72,7 +78,12 @@ def compute_changes(price_eur_now, closes: dict, currency: str, fx_hist: dict,
         rate  = fx_rate_on(currency, ref, fx_hist)
         if close and rate:
             ref_eur = close * rate
-            out["chg_" + key + "_pct"] = round((price_eur_now - ref_eur) / ref_eur * 100, 2)
+            chg = (price_eur_now - ref_eur) / ref_eur
+            out["chg_" + key + "_pct"] = round(chg * 100, 2)
+            if split and price_native_now:
+                local = price_native_now / close - 1                  # same unit (GBX: pence)
+                out["local_" + key + "_pct"] = round(local * 100, 2)
+                out["fx_" + key + "_pct"] = round(((1 + chg) / (1 + local) - 1) * 100, 2)
     return out
 
 
@@ -100,15 +111,16 @@ def _fx_history(currency: str) -> dict:
 
 
 def get_period_changes(data: dict, today: date = None) -> dict:
-    """{"chg_1w_pct": .., "chg_1m_pct": ..} for one snapshot entry; None values on any problem."""
-    empty = {"chg_1w_pct": None, "chg_1m_pct": None}
+    """{"chg_1w_pct", "chg_1m_pct", "local_1w_pct", "fx_1w_pct", ...} for one snapshot entry;
+    None values on any problem."""
+    empty = {p + k + "_pct": None for k in ("1w", "1m") for p in ("chg_", "local_", "fx_")}
     if data.get("error") or not data.get("price_eur") or data.get("stale"):
         return empty
     try:
         closes   = _daily_closes(data["ticker"])
         currency = data.get("currency") or "EUR"
         return compute_changes(data["price_eur"], closes, currency, _fx_history(currency),
-                               today or date.today())
+                               today or date.today(), price_native_now=data.get("price_native"))
     except Exception as e:
         log.warning("  1W/1M change failed for " + str(data.get("ticker")) + ": " + str(e))
         return empty

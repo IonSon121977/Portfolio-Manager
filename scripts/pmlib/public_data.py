@@ -31,6 +31,23 @@ def portfolio_change(snapshot: dict, field: str):
     return round((now - before) / before * 100, 2) if before else None
 
 
+def portfolio_fx_split(snapshot: dict, period: str) -> dict:
+    """Portfolio 1W / 1M change split into price (trading currencies) and currency effect, from
+    each position's local_*/fx_* (ETFs: estimated). Same positions as portfolio_change."""
+    now = before = at_old_fx = 0.0
+    for r in _rows(snapshot):
+        v, c, loc = r.get("value_eur") or 0, r.get("chg_" + period + "_pct"), r.get("local_" + period + "_pct")
+        if v > 0 and c is not None and c > -100 and loc is not None:
+            b = v / (1 + c / 100)
+            now += v
+            before += b
+            at_old_fx += b * (1 + loc / 100)          # today's prices at the old exchange rates
+    if not before:
+        return {"local_pct": None, "fx_pct": None}
+    local = at_old_fx / before - 1
+    return {"local_pct": round(local * 100, 2), "fx_pct": round(((now / before) / (1 + local) - 1) * 100, 2)}
+
+
 def public_snapshot(snapshot: dict, cfg: dict) -> dict:
     holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
     isin  = {h["ticker"]: h["isin"] for h in holdings if h.get("ticker") and h.get("isin")}
@@ -49,6 +66,8 @@ def public_snapshot(snapshot: dict, cfg: dict) -> dict:
         "day_pct": portfolio_change(snapshot, "change_pct"),
         "w1_pct":  portfolio_change(snapshot, "chg_1w_pct"),
         "m1_pct":  portfolio_change(snapshot, "chg_1m_pct"),
+        "w1_split": portfolio_fx_split(snapshot, "1w"),
+        "m1_split": portfolio_fx_split(snapshot, "1m"),
     }
     pub["exposure"] = compute_exposure(snapshot, isin, names)
     return pub

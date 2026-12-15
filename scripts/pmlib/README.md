@@ -15,6 +15,7 @@
 | `health` | detects silent data failures, writes `docs/data/health.json`, e-mails once per problem |
 | `earnings_alerts` | "report within 2 days" e-mail from saved dates (fundamentals.json + Saturday list), once per report; next date from Yahoo's company info |
 | `consensus_alerts` | detects consensus grade flips (Buy/Hold/Sell) between runs, builds the alert e-mail |
+| `fx_effect` | ETF currency effect for 1W / 1M, estimated from the currencies of the holdings |
 | `performance` | 1-week / 1-month change in EUR for each snapshot row |
 | `weekly_changes` | Saturday "what changed this week": state file, comparison, e-mail section |
 | `holdings` | share counts from the `HOLDINGS` secret; never saved to the public config |
