@@ -1,28 +1,28 @@
 {
   "composite": {
-    "score": 44,
-    "label": "Fear",
-    "color": "#f56565",
+    "score": 47,
+    "label": "Neutral",
+    "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 23.24,
+        "value": 24.61,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
         "weight_pct": 26.7
       },
       "eurusd": {
-        "value": 1.0755,
-        "chg_pct": -0.33,
-        "score": 35,
-        "interpretation": "Risk-off",
-        "contribution": -3.0,
+        "value": 1.0745,
+        "chg_pct": 0.01,
+        "score": 50,
+        "interpretation": "Neutral",
+        "contribution": 0.0,
         "weight_pct": 20.0
       },
       "stoxx50": {
-        "value": 6096.23,
-        "ma50": 6169.22,
-        "pct_from_ma": -1.18,
+        "value": 6075.15,
+        "ma50": 6172.1382,
+        "pct_from_ma": -1.57,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -30,9 +30,9 @@
         "weight_pct": 33.3
       },
       "dax": {
-        "value": 25414.9004,
-        "ma50": 25651.9353,
-        "pct_from_ma": -0.92,
+        "value": 25358.32,
+        "ma50": 25648.7215,
+        "pct_from_ma": -1.13,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -48,39 +48,39 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 23.24,
+      "price": 24.61,
       "prev": 23.25,
-      "chg_pct": -0.04,
-      "ma50": 20.7836,
+      "chg_pct": 5.85,
+      "ma50": 20.811,
       "above_ma50": true
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0755,
-      "prev": 1.0791,
-      "chg_pct": -0.33,
-      "ma50": 1.1072,
+      "price": 1.0745,
+      "prev": 1.0743,
+      "chg_pct": 0.01,
+      "ma50": 1.1063,
       "above_ma50": false
     },
     "stoxx50": {
       "ticker": "^STOXX50E",
       "label": "Euro Stoxx 50",
-      "price": 6096.23,
+      "price": 6075.15,
       "prev": 6064.6401,
-      "chg_pct": 0.52,
-      "ma50": 6169.22,
+      "chg_pct": 0.17,
+      "ma50": 6172.1382,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25414.9004,
+      "price": 25358.32,
       "prev": 25271.3008,
-      "chg_pct": 0.57,
-      "ma50": 25651.9353,
+      "chg_pct": 0.34,
+      "ma50": 25648.7215,
       "above_ma50": false
     }
   },
-  "updated": "2026-12-14T14:40:20.519579"
+  "updated": "2026-12-15T01:27:36.149567"
 }
