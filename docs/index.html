@@ -454,7 +454,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
   <!-- Composite Sentiment Gauge -->
   <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px">
     <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">
-      Composite Market Sentiment — European Focus
+      Composite Market Sentiment — US, Europe, tech, credit, currency
     </div>
     <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap">
       <!-- Score circle -->
@@ -476,6 +476,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
         <div id="mi-score-desc" style="font-size:11px;color:var(--muted);line-height:1.6">Loading sentiment data…</div>
       </div>
     </div>
+    <div id="mi-history" style="margin-top:16px"></div>
   </div>
 
   <!-- 5 Indicator Cards -->
@@ -754,6 +755,7 @@ let weeklyReport = null;
 let fundamentals = null;
 let intel        = null;
 let sentiment    = null;
+let sentHistory  = null;
 let macroCal     = null;
 let alerts       = [];
 let health       = null;
@@ -796,6 +798,7 @@ async function reload() {
   weeklyReport = await fetchJSON('data/weekly_report.json');
   fundamentals = await fetchJSON('data/fundamentals.json');
   sentiment    = await fetchJSON('data/market_sentiment.json');
+  sentHistory  = await fetchJSON('data/market_sentiment_history.json');
   macroCal     = await fetchJSON('data/macro_calendar.json');
   health       = await fetchJSON('data/health.json');
   renderHealth();
@@ -845,6 +848,26 @@ function chgCell(p) {
 }
 // 1W / 1M change: plain coloured %, "—" when there is no data
 const pctCell = p => p==null ? '<span class="dm">—</span>' : `<span class="${cc(p)}">${fp(p)}</span>`;
+// 1W / 1M cell with the split in a tooltip: price change in the trading currency + currency effect
+// (ETFs: currency effect estimated from the currencies of their holdings, see fx_effect.py)
+function fxTip(r, k) {
+  const loc = r['local_' + k + '_pct'], fx = r['fx_' + k + '_pct'];
+  if (loc == null || fx == null) return '';
+  const f = v => (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+  const how = r.fx_estimated ? ` (estimated from the currencies of its holdings, ${r.fx_coverage_pct}% of the fund)`
+            : (r.currency ? ` (${r.currency} vs EUR)` : '');
+  return `Price ${f(loc)} · currency ${f(fx)}${how}`;
+}
+const fxCell = (r, k) => {
+  const t = fxTip(r, k);
+  return t ? `<span class="fx-cell" title="${t}">${pctCell(r['chg_' + k + '_pct'])}</span>` : pctCell(r['chg_' + k + '_pct']);
+};
+function fxSplitLine(pf) {
+  const part = (lbl, sp) => sp?.local_pct == null ? '' :
+    `${lbl}: price ${pctCell(sp.local_pct)} · currency ${pctCell(sp.fx_pct)}`;
+  const parts = [part('1W', pf.w1_split), part('1M', pf.m1_split)].filter(Boolean);
+  return parts.length ? `<div class="fx-split" style="font-size:10px;margin-top:3px" title="Change in EUR = price change in the trading currencies + currency effect (ETFs estimated from their holdings' currencies)">${parts.join(' &nbsp;|&nbsp; ')}</div>` : '';
+}
 // share of the portfolio; "—" for watchlist rows
 const wCell = w => w==null ? '<span class="dm">—</span>' : Number(w).toFixed(2)+'%';
 
@@ -869,7 +892,7 @@ function renderDashboard() {
   // No EUR total on the public dashboard: share counts / amounts are private (HOLDINGS secret)
   const pf = snap.portfolio || {};
   document.getElementById('s-tot').innerHTML = pf.day_pct!=null ? `<span class="${cc(pf.day_pct)}">${fp(pf.day_pct)}</span>` : '—';
-  document.getElementById('s-tot-sub').innerHTML = `today · 1W ${pctCell(pf.w1_pct)} · 1M ${pctCell(pf.m1_pct)}`;
+  document.getElementById('s-tot-sub').innerHTML = `today · 1W ${pctCell(pf.w1_pct)} · 1M ${pctCell(pf.m1_pct)}` + fxSplitLine(pf);
   document.getElementById('s-stk').textContent = snap.stocks?.length || 0;
   document.getElementById('s-etf').textContent = snap.etfs?.length  || 0;
   document.getElementById('s-ts').textContent  = (snap.timestamp||'').slice(11,16) + ' UTC';
@@ -883,8 +906,8 @@ function renderDashboard() {
       <td class="nm" title="${s.name}">${s.name}</td>
       <td class="mn">${fe(s.price_eur)}</td>
       <td>${chgCell(s.change_pct)}</td>
-      <td>${pctCell(s.chg_1w_pct)}</td>
-      <td>${pctCell(s.chg_1m_pct)}</td>
+      <td>${fxCell(s, '1w')}</td>
+      <td>${fxCell(s, '1m')}</td>
       <td class="vl mn">${wCell(s.weight_pct)}</td>
       <td>${recTag(s.recommendation)}</td>
       <td class="dm">${s.analyst_target_mean?fe(s.analyst_target_mean):'—'}</td>
@@ -900,8 +923,8 @@ function renderDashboard() {
       <td class="nm" title="${e.name}">${e.name}</td>
       <td class="mn">${fe(e.price_eur)}</td>
       <td>${chgCell(e.change_pct)}</td>
-      <td>${pctCell(e.chg_1w_pct)}</td>
-      <td>${pctCell(e.chg_1m_pct)}</td>
+      <td>${fxCell(e, '1w')}</td>
+      <td>${fxCell(e, '1m')}</td>
       <td class="vl mn">${wCell(e.weight_pct)}</td>
       <td class="dm">${fe(e['52w_low'])}</td>
       <td class="dm">${fe(e['52w_high'])}</td>
@@ -1373,7 +1396,11 @@ function sentimentFacts(sent) {
   }
   const parts = [`Composite ${c.score} (${c.label})` + (c.used != null ? `, from ${c.used} of ${c.of} indicators` : '')];
   if (ind.vix?.price != null && !ind.vix.error) parts.push(`VIX ${Number(ind.vix.price).toFixed(1)}`);
-  for (const [k, name] of [['stoxx50', 'Euro Stoxx 50'], ['dax', 'DAX']]) {
+  const term = c.components?.vix_term?.value;
+  if (term != null) parts.push(`VIX / 3-month VIX ${Number(term).toFixed(2)}`);
+  const hy = c.components?.hy_spread;
+  if (hy?.value != null) parts.push(`US high-yield spread ${Number(hy.value).toFixed(2)}%`);
+  for (const [k, name] of [['sp500', 'S&P 500'], ['sox', 'SOX'], ['dax', 'DAX'], ['eurusd', 'EUR/USD']]) {
     const p = c.components?.[k]?.pct_from_ma;
     if (p != null) parts.push(`${name} ${p >= 0 ? '+' : ''}${p.toFixed(1)}% vs 50-day average`);
   }
@@ -2180,10 +2207,13 @@ function renderSentiment() {
   // Indicator cards
   const ind = sentiment.indicators || {};
   const cards = [
-    { key: 'vix',     icon: '🇺🇸', name: 'VIX',           fmt: v => v.price?.toFixed(2), unit: '' },
-    { key: 'eurusd',  icon: '💱',  name: 'EUR/USD',        fmt: v => v.price?.toFixed(4), unit: '' },
-    { key: 'stoxx50', icon: '📈',  name: 'Euro Stoxx 50',  fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—', unit: '' },
-    { key: 'dax',     icon: '🏭',  name: 'DAX',            fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—', unit: '' },
+    { key: 'vix',       icon: '🇺🇸', name: 'VIX',                  fmt: v => v.price?.toFixed(2) ?? '—' },
+    { key: 'vix_term',  icon: '⏱',  name: 'VIX / 3-month VIX',    fmt: (v, cv) => cv.value != null ? Number(cv.value).toFixed(2) : '—', noChg: true },
+    { key: 'hy_spread', icon: '🏦',  name: 'US high-yield spread', fmt: v => v.price != null && !v.error ? Number(v.price).toFixed(2) + '%' : '—', noChg: true },
+    { key: 'sp500',     icon: '🗽',  name: 'S&P 500',              fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—' },
+    { key: 'sox',       icon: '💾',  name: 'Semiconductors (SOX)', fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—' },
+    { key: 'dax',       icon: '🏭',  name: 'DAX',                  fmt: v => v.price ? Math.round(v.price).toLocaleString() : '—' },
+    { key: 'eurusd',    icon: '💱',  name: 'EUR/USD',              fmt: v => v.price?.toFixed(4) ?? '—' },
   ];
 
   const indEl = document.getElementById('mi-indicators');
@@ -2191,15 +2221,17 @@ function renderSentiment() {
     indEl.innerHTML = cards.map(card => {
       const d  = ind[card.key] || {};
       const cv = c.components?.[card.key] || {};
-      const chg = d.chg_pct;
+      const chg = card.noChg ? null : d.chg_pct;
       const chgCol = chg > 0 ? 'var(--up)' : chg < 0 ? 'var(--dn)' : 'var(--muted)';
       const chgStr = chg != null ? (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%' : '—';
-      const interp = cv.interpretation || '—';
+      const interp = (cv.interpretation || (d.error ? 'Not available' : '—')) +
+        (card.key === 'hy_spread' && cv.date ? ' · ' + cv.date : '') +
+        (cv.weight_pct != null ? ' · weight ' + cv.weight_pct + '%' : '');
       const contrib = cv.contribution != null ? (cv.contribution >= 0 ? '+' : '') + cv.contribution : '';
       const ma_str = d.ma50 ? ' vs MA50: ' + (d.above_ma50 ? '▲ above' : '▼ below') : '';
       return `<div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px">
         <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${card.icon} ${card.name}</div>
-        <div style="font-size:18px;font-weight:700;font-family:var(--fh);margin-bottom:4px">${card.fmt(d)}</div>
+        <div style="font-size:18px;font-weight:700;font-family:var(--fh);margin-bottom:4px">${card.fmt(d, cv)}</div>
         <div style="font-size:11px;color:${chgCol};margin-bottom:4px">${chgStr}${ma_str}</div>
         <div style="font-size:10px;color:var(--muted)">${interp}</div>
         ${contrib ? `<div style="font-size:10px;color:var(--accent);margin-top:4px">Score: ${contrib}</div>` : ''}
@@ -2208,6 +2240,31 @@ function renderSentiment() {
   }
 
   if (desc) desc.textContent = sentimentFacts(sentiment);
+  renderSentimentHistory();
+}
+
+// Last 30 daily composite scores (market_sentiment_history.json) as a small line, no library
+function renderSentimentHistory() {
+  const el = document.getElementById('mi-history');
+  if (!el) return;
+  const days = Object.keys(sentHistory || {}).sort().slice(-30);
+  if (days.length < 2) {
+    el.innerHTML = `<div style="font-size:10px;color:var(--muted)">History: ${days.length ? 'starts ' + days[0] : 'no values yet'} — the line appears from the second day on.</div>`;
+    return;
+  }
+  const W = 600, H = 90, n = days.length;
+  const x = i => (i / (n - 1) * (W - 20) + 10).toFixed(1);
+  const y = v => (H - 8 - v / 100 * (H - 16)).toFixed(1);
+  const pts = days.map((d, i) => `${x(i)},${y(sentHistory[d].score)}`).join(' ');
+  const last = sentHistory[days[n - 1]];
+  el.innerHTML = `<div style="font-size:10px;color:var(--muted);margin-bottom:4px">Last ${n} days (one value per day)</div>
+    <svg class="sent-hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px">
+      <line x1="10" x2="${W - 10}" y1="${y(50)}" y2="${y(50)}" stroke="var(--border)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted)">
+      <span>${days[0]}: ${sentHistory[days[0]].score}</span><span>dashed = 50 (neutral)</span><span>${days[n - 1]}: ${last.score}</span>
+    </div>`;
 }
 
 function renderUpsideTable() {
