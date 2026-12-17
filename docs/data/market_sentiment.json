@@ -49,8 +49,8 @@
         "weight_pct": 10.0
       },
       "dax": {
-        "value": 25119.0,
-        "ma50": 25645.2761,
+        "value": 25120.0098,
+        "ma50": 25645.2962,
         "pct_from_ma": -2.05,
         "above_ma50": false,
         "score": 35,
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0704,
+        "value": 1.0712,
         "ma50": 1.1043,
-        "pct_from_ma": -3.07,
+        "pct_from_ma": -3.0,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -113,18 +113,18 @@
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25119.0,
+      "price": 25120.0098,
       "prev": 24823.3691,
-      "chg_pct": 1.19,
-      "ma50": 25645.2761,
+      "chg_pct": 1.2,
+      "ma50": 25645.2962,
       "above_ma50": false
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0704,
+      "price": 1.0712,
       "prev": 1.076,
-      "chg_pct": -0.51,
+      "chg_pct": -0.44,
       "ma50": 1.1043,
       "above_ma50": false
     },
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-17T10:01:00.896204"
+  "updated": "2026-12-17T12:55:01.233922"
 }
