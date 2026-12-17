@@ -1,23 +1,23 @@
 {
   "composite": {
-    "score": 39,
+    "score": 38,
     "label": "Fear",
     "color": "#f56565",
     "components": {
       "vix": {
-        "value": 23.77,
+        "value": 21.97,
         "score": 50,
         "interpretation": "Neutral",
         "contribution": 0.0,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.97,
-        "vix": 23.77,
+        "value": 0.896,
+        "vix": 21.97,
         "vix3m": 24.51,
-        "score": 50,
-        "interpretation": "VIX close to 3-month VIX",
-        "contribution": 0.0,
+        "score": 60,
+        "interpretation": "VIX below 3-month VIX",
+        "contribution": 1.0,
         "weight_pct": 10.0
       },
       "hy_spread": {
@@ -49,19 +49,19 @@
         "weight_pct": 10.0
       },
       "dax": {
-        "value": 25141.7695,
-        "ma50": 25644.6553,
-        "pct_from_ma": -1.96,
+        "value": 25119.0,
+        "ma50": 25645.2761,
+        "pct_from_ma": -2.05,
         "above_ma50": false,
-        "score": 45,
+        "score": 35,
         "interpretation": "Downtrend",
-        "contribution": -0.8,
+        "contribution": -2.2,
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0673,
-        "ma50": 1.1051,
-        "pct_from_ma": -3.42,
+        "value": 1.0704,
+        "ma50": 1.1043,
+        "pct_from_ma": -3.07,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,10 +77,10 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 23.77,
-      "prev": 25.4,
-      "chg_pct": -6.42,
-      "ma50": 21.1926,
+      "price": 21.97,
+      "prev": 23.77,
+      "chg_pct": -7.57,
+      "ma50": 21.3238,
       "above_ma50": true
     },
     "vix_term": {
@@ -113,19 +113,19 @@
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25141.7695,
-      "prev": 25358.3203,
-      "chg_pct": -0.85,
-      "ma50": 25644.6553,
+      "price": 25119.0,
+      "prev": 24823.3691,
+      "chg_pct": 1.19,
+      "ma50": 25645.2761,
       "above_ma50": false
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0673,
-      "prev": 1.0743,
-      "chg_pct": -0.65,
-      "ma50": 1.1051,
+      "price": 1.0704,
+      "prev": 1.076,
+      "chg_pct": -0.51,
+      "ma50": 1.1043,
       "above_ma50": false
     },
     "hy_spread": {
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-16T23:21:53.737168"
+  "updated": "2026-12-17T10:01:00.896204"
 }
