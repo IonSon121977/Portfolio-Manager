@@ -4,20 +4,20 @@
       "ticker": "MSFT",
       "name": "Microsoft Corporation",
       "isin": "US5949181045",
-      "timestamp": "2026-12-17T20:59:26.832330",
-      "price_native": 439.1,
-      "prev_close": 424.02,
+      "timestamp": "2026-12-18T12:35:18.789081",
+      "price_native": 439.2,
+      "prev_close": 439.3165,
       "currency": "USD",
-      "change_pct": 3.56,
-      "price_eur": 409.15,
+      "change_pct": -0.03,
+      "price_eur": 410.12,
       "pe_ratio": 22.92,
       "pe_source": "trailing",
       "pb_ratio": 6.93,
       "ps_ratio": 9.41,
       "beta": 1.06,
-      "market_cap": 3260711960576,
+      "market_cap": 3261584637952,
       "eps_ttm": 19.16,
-      "dividend_yield": 0.93,
+      "dividend_yield": 0.89,
       "roe": 0.3422,
       "roa": 0.1441,
       "profit_margin": 0.4117,
@@ -37,16 +37,16 @@
       "short_ratio": 2.69,
       "short_pct_float": 0.0108,
       "shares_short": 80190741,
-      "52w_high": 521.02,
-      "52w_low": 325.38,
+      "52w_high": 522.13,
+      "52w_low": 326.08,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 54,
-      "analyst_target_mean": 591.41,
-      "analyst_target_high": 810.67,
-      "analyst_target_low": 409.99,
-      "analyst_upside_pct": 44.54,
+      "analyst_target_mean": 592.68,
+      "analyst_target_high": 812.41,
+      "analyst_target_low": 410.87,
+      "analyst_upside_pct": 44.51,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -81,25 +81,25 @@
         {
           "period": "2025-12-31",
           "revenue": 81273000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 38458000000
         },
         {
           "period": "2026-03-31",
           "revenue": 82886000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 31778000000
         },
         {
           "period": "2026-06-30",
           "revenue": 90007000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 35766000000
         },
         {
           "period": "2026-09-30",
           "revenue": 92279000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 36629000000
         }
       ],
@@ -185,13 +185,13 @@
           "value_usd": 0
         }
       ],
-      "chg_6m_pct": 25.37,
-      "chg_12m_pct": 0.97,
+      "chg_6m_pct": 24.39,
+      "chg_12m_pct": -0.5,
       "score": {
-        "total": 61,
+        "total": 57,
         "quality": 91,
         "value": 26,
-        "momentum": 62,
+        "momentum": 46,
         "coverage": {
           "used": 13,
           "of": 13
@@ -293,23 +293,23 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 0.97,
-              "points": 20,
+              "value": -0.5,
+              "points": 10,
               "max": 50,
               "status": "ok",
-              "reason": "Up 0-10%"
+              "reason": "Down 0-10%"
             },
             {
               "label": "6M Change",
-              "value": 25.37,
-              "points": 30,
+              "value": 24.39,
+              "points": 24,
               "max": 30,
               "status": "ok",
-              "reason": "Up more than 25% in 6 months"
+              "reason": "Up 12-25%"
             },
             {
               "label": "52W Position",
-              "value": 42.82,
+              "value": 42.87,
               "points": 12,
               "max": 20,
               "status": "ok",
@@ -317,7 +317,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 44.54,
+              "value": 44.51,
               "points": null,
               "max": 0,
               "status": "info",
@@ -331,18 +331,18 @@
       "ticker": "ENR.DE",
       "name": "Siemens Energy AG             N",
       "isin": "DE000ENER6Y0",
-      "timestamp": "2026-12-17T20:59:28.067348",
-      "price_native": 130.8,
-      "prev_close": 123.66,
+      "timestamp": "2026-12-18T12:35:20.448263",
+      "price_native": 131.52,
+      "prev_close": 130.94,
       "currency": "EUR",
-      "change_pct": 5.77,
-      "price_eur": 130.8,
-      "pe_ratio": 29.93,
+      "change_pct": 0.44,
+      "price_eur": 131.52,
+      "pe_ratio": 30.1,
       "pe_source": "trailing",
-      "pb_ratio": 9.83,
-      "ps_ratio": 2.48,
+      "pb_ratio": 9.86,
+      "ps_ratio": 2.5,
       "beta": 1.87,
-      "market_cap": 109889454080,
+      "market_cap": 110494351360,
       "eps_ttm": 4.37,
       "dividend_yield": 0.57,
       "roe": 0.3688,
@@ -373,7 +373,7 @@
       "analyst_target_mean": 189.42,
       "analyst_target_high": 260.0,
       "analyst_target_low": 100.0,
-      "analyst_upside_pct": 44.82,
+      "analyst_upside_pct": 44.02,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -408,36 +408,36 @@
         {
           "period": "2025-12-31",
           "revenue": 9675000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 677000000
         },
         {
           "period": "2026-03-31",
           "revenue": 10294000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 766000000
         },
         {
           "period": "2026-06-30",
           "revenue": 11447000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1083000000
         },
         {
           "period": "2026-09-30",
           "revenue": 12826000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1257000000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": -19.13,
-      "chg_12m_pct": 13.2,
+      "chg_6m_pct": -22.33,
+      "chg_12m_pct": 9.97,
       "score": {
-        "total": 49,
+        "total": 47,
         "quality": 68,
         "value": 36,
-        "momentum": 38,
+        "momentum": 28,
         "coverage": {
           "used": 13,
           "of": 13
@@ -505,7 +505,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 9.83,
+              "value": 9.86,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -513,7 +513,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 29.93,
+              "value": 30.1,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -521,7 +521,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 5.92,
+              "value": 5.89,
               "points": 20,
               "max": 25,
               "status": "ok",
@@ -529,7 +529,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 2.48,
+              "value": 2.5,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -539,15 +539,15 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 13.2,
-              "points": 30,
+              "value": 9.97,
+              "points": 20,
               "max": 50,
               "status": "ok",
-              "reason": "Up 10-25%"
+              "reason": "Up 0-10%"
             },
             {
               "label": "6M Change",
-              "value": -19.13,
+              "value": -22.33,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -555,7 +555,7 @@
             },
             {
               "label": "52W Position",
-              "value": 24.62,
+              "value": 25.51,
               "points": 8,
               "max": 20,
               "status": "ok",
@@ -563,7 +563,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 44.82,
+              "value": 44.02,
               "points": null,
               "max": 0,
               "status": "info",
@@ -577,20 +577,20 @@
       "ticker": "GOOG",
       "name": "Alphabet Inc.",
       "isin": "US02079K1079",
-      "timestamp": "2026-12-17T20:59:28.903549",
-      "price_native": 275.06,
-      "prev_close": 263.11,
+      "timestamp": "2026-12-18T12:35:21.308017",
+      "price_native": 275.29,
+      "prev_close": 272.8467,
       "currency": "USD",
-      "change_pct": 4.54,
-      "price_eur": 256.3,
-      "pe_ratio": 14.36,
+      "change_pct": 0.9,
+      "price_eur": 257.07,
+      "pe_ratio": 14.38,
       "pe_source": "trailing",
       "pb_ratio": 5.13,
       "ps_ratio": 7.18,
       "beta": 1.2,
-      "market_cap": 3381710553088,
+      "market_cap": 3384415354880,
       "eps_ttm": 19.15,
-      "dividend_yield": 0.34,
+      "dividend_yield": 0.32,
       "roe": 0.4429,
       "roa": 0.1274,
       "profit_margin": 0.5003,
@@ -610,16 +610,16 @@
       "short_ratio": 2.29,
       "short_pct_float": null,
       "shares_short": 61743108,
-      "52w_high": 376.89,
-      "52w_low": 238.38,
+      "52w_high": 377.69,
+      "52w_low": 238.89,
       "sector": "Communication Services",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 16,
-      "analyst_target_mean": 362.12,
-      "analyst_target_high": 428.63,
-      "analyst_target_low": 298.18,
-      "analyst_upside_pct": 41.29,
+      "analyst_target_mean": 362.9,
+      "analyst_target_high": 429.55,
+      "analyst_target_low": 298.82,
+      "analyst_upside_pct": 41.17,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -654,25 +654,25 @@
         {
           "period": "2025-12-31",
           "revenue": 113829000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 34455000000
         },
         {
           "period": "2026-03-31",
           "revenue": 109896000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 62578000000
         },
         {
           "period": "2026-06-30",
           "revenue": 119796000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 112193000000
         },
         {
           "period": "2026-09-30",
           "revenue": 127577000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 26468000000
         }
       ],
@@ -703,18 +703,18 @@
         },
         {
           "date": "2026-11-25",
-          "insider": "SCHINDLER PHILIPP",
-          "title": "Officer",
-          "transaction": "",
-          "shares": 1998,
-          "value_usd": null
-        },
-        {
-          "date": "2026-11-25",
           "insider": "ASHKENAZI ANAT",
           "title": "Chief Financial Offi",
           "transaction": "",
           "shares": 1765,
+          "value_usd": null
+        },
+        {
+          "date": "2026-11-25",
+          "insider": "SCHINDLER PHILIPP",
+          "title": "Officer",
+          "transaction": "",
+          "shares": 1998,
           "value_usd": null
         },
         {
@@ -758,13 +758,13 @@
           "value_usd": 0
         }
       ],
-      "chg_6m_pct": -17.82,
-      "chg_12m_pct": 1.03,
+      "chg_6m_pct": -19.5,
+      "chg_12m_pct": -0.62,
       "score": {
-        "total": 58,
+        "total": 55,
         "quality": 100,
         "value": 34,
-        "momentum": 24,
+        "momentum": 14,
         "coverage": {
           "used": 13,
           "of": 13
@@ -840,7 +840,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 14.36,
+              "value": 14.38,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -866,15 +866,15 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 1.03,
-              "points": 20,
+              "value": -0.62,
+              "points": 10,
               "max": 50,
               "status": "ok",
-              "reason": "Up 0-10%"
+              "reason": "Down 0-10%"
             },
             {
               "label": "6M Change",
-              "value": -17.82,
+              "value": -19.5,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -882,7 +882,7 @@
             },
             {
               "label": "52W Position",
-              "value": 12.94,
+              "value": 13.1,
               "points": 4,
               "max": 20,
               "status": "ok",
@@ -890,7 +890,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 41.29,
+              "value": 41.17,
               "points": null,
               "max": 0,
               "status": "info",
@@ -904,18 +904,18 @@
       "ticker": "ANET",
       "name": "Arista Networks, Inc.",
       "isin": "US0404132054",
-      "timestamp": "2026-12-17T20:59:29.848052",
-      "price_native": 219.58,
-      "prev_close": 204.7004,
+      "timestamp": "2026-12-18T12:35:22.407361",
+      "price_native": 219.67,
+      "prev_close": 217.0,
       "currency": "USD",
-      "change_pct": 7.27,
-      "price_eur": 204.6,
-      "pe_ratio": 58.87,
+      "change_pct": 1.23,
+      "price_eur": 205.13,
+      "pe_ratio": 58.89,
       "pe_source": "trailing",
       "pb_ratio": 16.87,
-      "ps_ratio": 23.33,
+      "ps_ratio": 23.34,
       "beta": 1.6,
-      "market_cap": 277417885696,
+      "market_cap": 277531590656,
       "eps_ttm": 3.73,
       "dividend_yield": 0.0,
       "roe": 0.3352,
@@ -937,16 +937,16 @@
       "short_ratio": 1.45,
       "short_pct_float": 0.0134,
       "shares_short": 13989666,
-      "52w_high": 204.87,
-      "52w_low": 107.55,
+      "52w_high": 205.41,
+      "52w_low": 107.78,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 29,
-      "analyst_target_mean": 232.62,
-      "analyst_target_high": 284.2,
-      "analyst_target_low": 187.97,
-      "analyst_upside_pct": 13.69,
+      "analyst_target_mean": 233.12,
+      "analyst_target_high": 284.81,
+      "analyst_target_low": 188.38,
+      "analyst_upside_pct": 13.65,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -981,29 +981,37 @@
         {
           "period": "2025-12-31",
           "revenue": 2487800000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 955800000
         },
         {
           "period": "2026-03-31",
           "revenue": 2709000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1022900000
         },
         {
           "period": "2026-06-30",
           "revenue": 3035700000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1212900000
         },
         {
           "period": "2026-09-30",
           "revenue": 3657600000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1560400000
         }
       ],
       "insider_transactions": [
+        {
+          "date": "2026-12-15",
+          "insider": "BECHTOLSHEIM ANDREAS V",
+          "title": "Beneficial Owner of ",
+          "transaction": "Sale at price 188.32 - 195.85 per share.",
+          "shares": 300000,
+          "value_usd": 57403487
+        },
         {
           "date": "2026-12-14",
           "insider": "NIGHTINGALE TODD",
@@ -1075,18 +1083,10 @@
           "transaction": "Sale at price 166.22 - 182.02 per share.",
           "shares": 33148,
           "value_usd": 5639354
-        },
-        {
-          "date": "2026-11-20",
-          "insider": "DUDA KENNETH",
-          "title": "President",
-          "transaction": "Sale at price 166.22 - 182.02 per share.",
-          "shares": 10185,
-          "value_usd": 1735582
         }
       ],
-      "chg_6m_pct": 44.02,
-      "chg_12m_pct": 96.47,
+      "chg_6m_pct": 39.12,
+      "chg_12m_pct": 93.28,
       "score": {
         "total": 67,
         "quality": 100,
@@ -1167,7 +1167,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 58.87,
+              "value": 58.89,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -1183,7 +1183,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 23.33,
+              "value": 23.34,
               "points": 0,
               "max": 10,
               "status": "ok",
@@ -1193,7 +1193,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 96.47,
+              "value": 93.28,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -1201,7 +1201,7 @@
             },
             {
               "label": "6M Change",
-              "value": 44.02,
+              "value": 39.12,
               "points": 30,
               "max": 30,
               "status": "ok",
@@ -1209,7 +1209,7 @@
             },
             {
               "label": "52W Position",
-              "value": 99.72,
+              "value": 99.71,
               "points": 17,
               "max": 20,
               "status": "ok",
@@ -1217,7 +1217,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 13.69,
+              "value": 13.65,
               "points": null,
               "max": 0,
               "status": "info",
@@ -1231,20 +1231,20 @@
       "ticker": "IFX.DE",
       "name": "INFINEON TECHNOLOGIES AG      N",
       "isin": "DE0006231004",
-      "timestamp": "2026-12-17T20:59:30.621969",
-      "price_native": 47.96,
-      "prev_close": 45.2,
+      "timestamp": "2026-12-18T12:35:23.312701",
+      "price_native": 48.765,
+      "prev_close": 47.855,
       "currency": "EUR",
-      "change_pct": 6.11,
-      "price_eur": 47.96,
-      "pe_ratio": 42.07,
+      "change_pct": 1.9,
+      "price_eur": 48.76,
+      "pe_ratio": 42.78,
       "pe_source": "trailing",
-      "pb_ratio": 3.47,
-      "ps_ratio": 3.81,
+      "pb_ratio": 3.53,
+      "ps_ratio": 3.88,
       "beta": 1.97,
-      "market_cap": 62379429888,
+      "market_cap": 63426457600,
       "eps_ttm": 1.14,
-      "dividend_yield": 0.78,
+      "dividend_yield": 0.77,
       "roe": 0.0848,
       "roa": 0.0456,
       "profit_margin": 0.0925,
@@ -1265,7 +1265,7 @@
       "short_pct_float": null,
       "shares_short": null,
       "52w_high": 88.83,
-      "52w_low": 34.8,
+      "52w_low": 35.22,
       "sector": "Technology",
       "country": "Germany",
       "recommendation": "buy",
@@ -1273,7 +1273,7 @@
       "analyst_target_mean": 78.28,
       "analyst_target_high": 124.0,
       "analyst_target_low": 50.0,
-      "analyst_upside_pct": 63.22,
+      "analyst_upside_pct": 60.52,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -1306,33 +1306,33 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-09-30",
-          "revenue": 3944000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 232000000
-        },
-        {
           "period": "2025-12-31",
           "revenue": 3662000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 256000000
         },
         {
           "period": "2026-03-31",
           "revenue": 3813000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 301000000
         },
         {
           "period": "2026-06-30",
           "revenue": 4172000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 423000000
+        },
+        {
+          "period": "2026-09-30",
+          "revenue": 4706000000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": -37.76,
-      "chg_12m_pct": 36.66,
+      "chg_6m_pct": -40.54,
+      "chg_12m_pct": 37.39,
       "score": {
         "total": 46,
         "quality": 58,
@@ -1405,7 +1405,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 3.47,
+              "value": 3.53,
               "points": 14,
               "max": 35,
               "status": "ok",
@@ -1413,7 +1413,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 42.07,
+              "value": 42.78,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -1421,7 +1421,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 1.64,
+              "value": 1.61,
               "points": 7,
               "max": 25,
               "status": "ok",
@@ -1429,7 +1429,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 3.81,
+              "value": 3.88,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -1439,7 +1439,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 36.66,
+              "value": 37.39,
               "points": 40,
               "max": 50,
               "status": "ok",
@@ -1447,7 +1447,7 @@
             },
             {
               "label": "6M Change",
-              "value": -37.76,
+              "value": -40.54,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -1455,7 +1455,7 @@
             },
             {
               "label": "52W Position",
-              "value": 24.36,
+              "value": 25.26,
               "points": 8,
               "max": 20,
               "status": "ok",
@@ -1463,7 +1463,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 63.22,
+              "value": 60.52,
               "points": null,
               "max": 0,
               "status": "info",
@@ -1477,20 +1477,20 @@
       "ticker": "AIR.PA",
       "name": "AIRBUS SE",
       "isin": "NL0000235190",
-      "timestamp": "2026-12-17T20:59:31.607251",
-      "price_native": 196.82,
-      "prev_close": 195.44,
+      "timestamp": "2026-12-18T12:35:24.281268",
+      "price_native": 197.7,
+      "prev_close": 196.82,
       "currency": "EUR",
-      "change_pct": 0.71,
-      "price_eur": 196.82,
-      "pe_ratio": 25.8,
+      "change_pct": 0.45,
+      "price_eur": 197.7,
+      "pe_ratio": 25.35,
       "pe_source": "trailing",
-      "pb_ratio": 5.81,
-      "ps_ratio": 2.03,
+      "pb_ratio": 5.83,
+      "ps_ratio": 2.04,
       "beta": 0.85,
-      "market_cap": 155318779904,
-      "eps_ttm": 7.63,
-      "dividend_yield": 1.6,
+      "market_cap": 156013215744,
+      "eps_ttm": 7.8,
+      "dividend_yield": 1.63,
       "roe": 0.2353,
       "roa": 0.0311,
       "profit_margin": 0.0805,
@@ -1519,7 +1519,7 @@
       "analyst_target_mean": 232.96,
       "analyst_target_high": 290.0,
       "analyst_target_low": 186.0,
-      "analyst_upside_pct": 18.36,
+      "analyst_upside_pct": 17.84,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -1554,36 +1554,36 @@
         {
           "period": "2025-12-31",
           "revenue": 25984000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2580000000
         },
         {
           "period": "2026-03-31",
           "revenue": 12651000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 586000000
         },
         {
           "period": "2026-06-30",
           "revenue": 20525000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1657000000
         },
         {
           "period": "2026-09-30",
           "revenue": 17469000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1344000000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": 5.24,
-      "chg_12m_pct": 3.37,
+      "chg_6m_pct": 3.0,
+      "chg_12m_pct": 1.89,
       "score": {
-        "total": 44,
+        "total": 42,
         "quality": 49,
         "value": 30,
-        "momentum": 54,
+        "momentum": 48,
         "coverage": {
           "used": 13,
           "of": 13
@@ -1651,7 +1651,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 5.81,
+              "value": 5.83,
               "points": 7,
               "max": 35,
               "status": "ok",
@@ -1659,7 +1659,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 25.8,
+              "value": 25.35,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -1675,7 +1675,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 2.03,
+              "value": 2.04,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -1685,7 +1685,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 3.37,
+              "value": 1.89,
               "points": 20,
               "max": 50,
               "status": "ok",
@@ -1693,15 +1693,15 @@
             },
             {
               "label": "6M Change",
-              "value": 5.24,
-              "points": 18,
+              "value": 3.0,
+              "points": 12,
               "max": 30,
               "status": "ok",
-              "reason": "Up 5-12%"
+              "reason": "Up 0-5%"
             },
             {
               "label": "52W Position",
-              "value": 61.68,
+              "value": 63.06,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -1709,7 +1709,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 18.36,
+              "value": 17.84,
               "points": null,
               "max": 0,
               "status": "info",
@@ -1723,20 +1723,20 @@
       "ticker": "SIE.DE",
       "name": "SIEMENS AG                    N",
       "isin": "DE0007236101",
-      "timestamp": "2026-12-17T20:59:32.445902",
-      "price_native": 254.65,
-      "prev_close": 245.55,
+      "timestamp": "2026-12-18T12:35:25.301636",
+      "price_native": 256.05,
+      "prev_close": 254.6,
       "currency": "EUR",
-      "change_pct": 3.71,
-      "price_eur": 254.65,
-      "pe_ratio": 23.73,
+      "change_pct": 0.57,
+      "price_eur": 256.05,
+      "pe_ratio": 23.86,
       "pe_source": "trailing",
-      "pb_ratio": 2.83,
-      "ps_ratio": 2.33,
+      "pb_ratio": 2.84,
+      "ps_ratio": 2.35,
       "beta": 1.34,
-      "market_cap": 194607284224,
+      "market_cap": 195677192192,
       "eps_ttm": 10.73,
-      "dividend_yield": 2.18,
+      "dividend_yield": 2.24,
       "roe": 0.1298,
       "roa": 0.0409,
       "profit_margin": 0.1018,
@@ -1765,7 +1765,7 @@
       "analyst_target_mean": 306.87,
       "analyst_target_high": 345.0,
       "analyst_target_low": 240.0,
-      "analyst_upside_pct": 20.51,
+      "analyst_upside_pct": 19.85,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -1800,31 +1800,31 @@
         {
           "period": "2025-12-31",
           "revenue": 19139000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2030000000
         },
         {
           "period": "2026-03-31",
-          "revenue": 19755000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue": 19756000000,
+          "revenue_source": "total_revenue",
           "net_income": 2027000000
         },
         {
           "period": "2026-06-30",
-          "revenue": 20793000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue": 20794000000,
+          "revenue_source": "total_revenue",
           "net_income": 2270000000
         },
         {
           "period": "2026-09-30",
           "revenue": 23683000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2161000000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": -6.76,
-      "chg_12m_pct": 9.46,
+      "chg_6m_pct": -7.5,
+      "chg_12m_pct": 8.59,
       "score": {
         "total": 51,
         "quality": 62,
@@ -1897,7 +1897,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 2.83,
+              "value": 2.84,
               "points": 14,
               "max": 35,
               "status": "ok",
@@ -1905,7 +1905,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 23.73,
+              "value": 23.86,
               "points": 18,
               "max": 30,
               "status": "ok",
@@ -1913,7 +1913,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 2.71,
+              "value": 2.7,
               "points": 7,
               "max": 25,
               "status": "ok",
@@ -1921,7 +1921,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 2.33,
+              "value": 2.35,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -1931,7 +1931,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 9.46,
+              "value": 8.59,
               "points": 20,
               "max": 50,
               "status": "ok",
@@ -1939,7 +1939,7 @@
             },
             {
               "label": "6M Change",
-              "value": -6.76,
+              "value": -7.5,
               "points": 6,
               "max": 30,
               "status": "ok",
@@ -1947,7 +1947,7 @@
             },
             {
               "label": "52W Position",
-              "value": 60.46,
+              "value": 61.95,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -1955,7 +1955,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 20.51,
+              "value": 19.85,
               "points": null,
               "max": 0,
               "status": "info",
@@ -1969,20 +1969,20 @@
       "ticker": "NVDA",
       "name": "NVIDIA Corporation",
       "isin": "US67066G1040",
-      "timestamp": "2026-12-17T20:59:33.341795",
-      "price_native": 137.8,
-      "prev_close": 124.8995,
+      "timestamp": "2026-12-18T12:35:26.258722",
+      "price_native": 137.77,
+      "prev_close": 135.04,
       "currency": "USD",
-      "change_pct": 10.33,
-      "price_eur": 128.4,
+      "change_pct": 2.02,
+      "price_eur": 128.65,
       "pe_ratio": 14.8,
       "pe_source": "trailing",
       "pb_ratio": 12.43,
       "ps_ratio": 9.14,
       "beta": 2.32,
-      "market_cap": 3306359881728,
+      "market_cap": 3306480205824,
       "eps_ttm": 9.31,
-      "dividend_yield": 0.81,
+      "dividend_yield": 0.73,
       "roe": 1.1736,
       "roa": 0.5604,
       "profit_margin": 0.6253,
@@ -2002,16 +2002,16 @@
       "short_ratio": 0.95,
       "short_pct_float": 0.0144,
       "shares_short": 333748482,
-      "52w_high": 226.77,
-      "52w_low": 110.19,
+      "52w_high": 227.26,
+      "52w_low": 110.42,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 58,
-      "analyst_target_mean": 216.25,
-      "analyst_target_high": 326.13,
-      "analyst_target_low": 125.79,
-      "analyst_upside_pct": 68.42,
+      "analyst_target_mean": 216.71,
+      "analyst_target_high": 326.83,
+      "analyst_target_low": 126.06,
+      "analyst_upside_pct": 68.45,
       "earnings_surprise": [
         {
           "period": "2026-01-31",
@@ -2044,28 +2044,28 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-10-31",
-          "revenue": 57006000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 31910000000
-        },
-        {
           "period": "2026-01-31",
           "revenue": 68127000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 42960000000
         },
         {
           "period": "2026-04-30",
           "revenue": 81615000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 58321000000
         },
         {
           "period": "2026-07-31",
           "revenue": 96221000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 59688000000
+        },
+        {
+          "period": "2026-10-31",
+          "revenue": 115844000000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         }
       ],
       "insider_transactions": [
@@ -2150,8 +2150,8 @@
           "value_usd": 0
         }
       ],
-      "chg_6m_pct": -27.16,
-      "chg_12m_pct": -11.74,
+      "chg_6m_pct": -29.73,
+      "chg_12m_pct": -13.25,
       "score": {
         "total": 52,
         "quality": 100,
@@ -2258,7 +2258,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": -11.74,
+              "value": -13.25,
               "points": 0,
               "max": 50,
               "status": "ok",
@@ -2266,7 +2266,7 @@
             },
             {
               "label": "6M Change",
-              "value": -27.16,
+              "value": -29.73,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -2274,7 +2274,7 @@
             },
             {
               "label": "52W Position",
-              "value": 15.62,
+              "value": 15.6,
               "points": 4,
               "max": 20,
               "status": "ok",
@@ -2282,7 +2282,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 68.42,
+              "value": 68.45,
               "points": null,
               "max": 0,
               "status": "info",
@@ -2296,20 +2296,20 @@
       "ticker": "VH2.DE",
       "name": "Friedrich Vorwerk Group SE    I",
       "isin": "DE000A255F11",
-      "timestamp": "2026-12-17T20:59:34.196284",
-      "price_native": 85.9,
-      "prev_close": 83.8,
+      "timestamp": "2026-12-18T12:35:27.301651",
+      "price_native": 87.35,
+      "prev_close": 86.3,
       "currency": "EUR",
-      "change_pct": 2.51,
-      "price_eur": 85.9,
-      "pe_ratio": 13.51,
+      "change_pct": 1.22,
+      "price_eur": 87.35,
+      "pe_ratio": 13.16,
       "pe_source": "trailing",
-      "pb_ratio": 4.74,
-      "ps_ratio": 2.25,
+      "pb_ratio": 4.82,
+      "ps_ratio": 2.28,
       "beta": 0.83,
-      "market_cap": 1718000000,
-      "eps_ttm": 6.36,
-      "dividend_yield": 0.84,
+      "market_cap": 1746999936,
+      "eps_ttm": 6.64,
+      "dividend_yield": 0.83,
       "roe": 0.4601,
       "roa": 0.1652,
       "profit_margin": 0.1662,
@@ -2338,42 +2338,42 @@
       "analyst_target_mean": 92.75,
       "analyst_target_high": 115.0,
       "analyst_target_low": 72.0,
-      "analyst_upside_pct": 7.97,
+      "analyst_upside_pct": 6.18,
       "earnings_surprise": [],
       "revenue_earnings_trend": [
         {
           "period": "2025-12-31",
           "revenue": 199268000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 29215000
         },
         {
           "period": "2026-03-31",
           "revenue": 139167000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 16132000
         },
         {
           "period": "2026-06-30",
           "revenue": 198144000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 33817000
         },
         {
           "period": "2026-09-30",
           "revenue": 228325000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 47943000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": 25.68,
-      "chg_12m_pct": 9.99,
+      "chg_6m_pct": 24.79,
+      "chg_12m_pct": 6.39,
       "score": {
-        "total": 71,
+        "total": 70,
         "quality": 87,
         "value": 57,
-        "momentum": 66,
+        "momentum": 60,
         "coverage": {
           "used": 13,
           "of": 13
@@ -2441,7 +2441,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 4.74,
+              "value": 4.82,
               "points": 7,
               "max": 35,
               "status": "ok",
@@ -2449,7 +2449,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 13.51,
+              "value": 13.16,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -2457,7 +2457,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 7.72,
+              "value": 7.59,
               "points": 20,
               "max": 25,
               "status": "ok",
@@ -2465,7 +2465,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 2.25,
+              "value": 2.28,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -2475,7 +2475,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 9.99,
+              "value": 6.39,
               "points": 20,
               "max": 50,
               "status": "ok",
@@ -2483,15 +2483,15 @@
             },
             {
               "label": "6M Change",
-              "value": 25.68,
-              "points": 30,
+              "value": 24.79,
+              "points": 24,
               "max": 30,
               "status": "ok",
-              "reason": "Up more than 25% in 6 months"
+              "reason": "Up 12-25%"
             },
             {
               "label": "52W Position",
-              "value": 64.3,
+              "value": 67.33,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -2499,7 +2499,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 7.97,
+              "value": 6.18,
               "points": null,
               "max": 0,
               "status": "info",
@@ -2513,18 +2513,18 @@
       "ticker": "MILDEF.ST",
       "name": "Mildef Group AB",
       "isin": "SE0016074249",
-      "timestamp": "2026-12-17T20:59:35.000809",
-      "price_native": 282.2,
-      "prev_close": 281.2,
+      "timestamp": "2026-12-18T12:35:28.261404",
+      "price_native": 281.0,
+      "prev_close": 282.2,
       "currency": "SEK",
-      "change_pct": 0.36,
-      "price_eur": 24.8,
-      "pe_ratio": 40.14,
+      "change_pct": -0.43,
+      "price_eur": 24.75,
+      "pe_ratio": 39.97,
       "pe_source": "trailing",
-      "pb_ratio": 7.35,
-      "ps_ratio": 4.5,
+      "pb_ratio": 7.32,
+      "ps_ratio": 4.49,
       "beta": 1.06,
-      "market_cap": 13290180608,
+      "market_cap": 13233666048,
       "eps_ttm": 7.03,
       "dividend_yield": 0.27,
       "roe": 0.2052,
@@ -2546,16 +2546,16 @@
       "short_ratio": null,
       "short_pct_float": null,
       "shares_short": null,
-      "52w_high": 25.58,
-      "52w_low": 9.69,
+      "52w_high": 25.63,
+      "52w_low": 9.71,
       "sector": "Industrials",
       "country": "Sweden",
       "recommendation": "hold",
       "analyst_total": 4,
-      "analyst_target_mean": 25.22,
-      "analyst_target_high": 25.93,
-      "analyst_target_low": 24.61,
-      "analyst_upside_pct": 1.68,
+      "analyst_target_mean": 25.28,
+      "analyst_target_high": 25.98,
+      "analyst_target_low": 24.66,
+      "analyst_upside_pct": 2.14,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -2590,31 +2590,31 @@
         {
           "period": "2025-12-31",
           "revenue": 782700000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 93500000
         },
         {
           "period": "2026-03-31",
-          "revenue": 707900000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue": 707800000,
+          "revenue_source": "total_revenue",
           "net_income": 71100000
         },
         {
           "period": "2026-06-30",
           "revenue": 630400000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 56700000
         },
         {
           "period": "2026-09-30",
           "revenue": 829200000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 110100000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": 49.44,
-      "chg_12m_pct": 125.08,
+      "chg_6m_pct": 54.08,
+      "chg_12m_pct": 117.61,
       "score": {
         "total": 62,
         "quality": 81,
@@ -2687,7 +2687,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 7.35,
+              "value": 7.32,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -2695,7 +2695,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 40.14,
+              "value": 39.97,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -2711,7 +2711,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 4.5,
+              "value": 4.49,
               "points": 3,
               "max": 10,
               "status": "ok",
@@ -2721,7 +2721,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 125.08,
+              "value": 117.61,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -2729,7 +2729,7 @@
             },
             {
               "label": "6M Change",
-              "value": 49.44,
+              "value": 54.08,
               "points": 30,
               "max": 30,
               "status": "ok",
@@ -2737,7 +2737,7 @@
             },
             {
               "label": "52W Position",
-              "value": 95.09,
+              "value": 94.47,
               "points": 17,
               "max": 20,
               "status": "ok",
@@ -2745,7 +2745,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 1.68,
+              "value": 2.14,
               "points": null,
               "max": 0,
               "status": "info",
@@ -2759,20 +2759,20 @@
       "ticker": "NOK",
       "name": "Nokia Corporation Sponsored",
       "isin": "FI0009000681",
-      "timestamp": "2026-12-17T20:59:35.979726",
-      "price_native": 8.145,
-      "prev_close": 7.71,
+      "timestamp": "2026-12-18T12:35:29.597000",
+      "price_native": 8.15,
+      "prev_close": 8.05,
       "currency": "USD",
-      "change_pct": 5.64,
-      "price_eur": 7.59,
-      "pe_ratio": 50.91,
+      "change_pct": 1.24,
+      "price_eur": 7.61,
+      "pe_ratio": 50.94,
       "pe_source": "trailing",
       "pb_ratio": 1.93,
       "ps_ratio": 2.21,
       "beta": 0.77,
-      "market_cap": 46092034048,
+      "market_cap": 46120325120,
       "eps_ttm": 0.16,
-      "dividend_yield": 1.75,
+      "dividend_yield": 1.65,
       "roe": 0.0388,
       "roa": 0.0349,
       "profit_margin": 0.0375,
@@ -2792,16 +2792,16 @@
       "short_ratio": 1.61,
       "short_pct_float": 0.0183,
       "shares_short": 103594576,
-      "52w_high": 16.26,
-      "52w_low": 5.65,
+      "52w_high": 16.29,
+      "52w_low": 5.66,
       "sector": "Technology",
       "country": "Finland",
       "recommendation": "buy",
       "analyst_total": 12,
-      "analyst_target_mean": 12.96,
-      "analyst_target_high": 19.1,
-      "analyst_target_low": 7.83,
-      "analyst_upside_pct": 70.76,
+      "analyst_target_mean": 12.99,
+      "analyst_target_high": 19.14,
+      "analyst_target_low": 7.84,
+      "analyst_upside_pct": 70.69,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -2835,32 +2835,32 @@
       "revenue_earnings_trend": [
         {
           "period": "2025-12-31",
-          "revenue": 6125000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue": 6446000000,
+          "revenue_source": "total_revenue",
           "net_income": 542000000
         },
         {
           "period": "2026-03-31",
           "revenue": 4497000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 86000000
         },
         {
           "period": "2026-06-30",
           "revenue": 4815000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2000000
         },
         {
           "period": "2026-09-30",
           "revenue": 5154000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 152000000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": -36.28,
-      "chg_12m_pct": 43.37,
+      "chg_6m_pct": -35.08,
+      "chg_12m_pct": 40.06,
       "score": {
         "total": 43,
         "quality": 50,
@@ -2943,7 +2943,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 50.91,
+              "value": 50.94,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -2969,7 +2969,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 43.37,
+              "value": 40.06,
               "points": 40,
               "max": 50,
               "status": "ok",
@@ -2977,7 +2977,7 @@
             },
             {
               "label": "6M Change",
-              "value": -36.28,
+              "value": -35.08,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -2985,7 +2985,7 @@
             },
             {
               "label": "52W Position",
-              "value": 18.28,
+              "value": 18.34,
               "points": 4,
               "max": 20,
               "status": "ok",
@@ -2993,7 +2993,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 70.76,
+              "value": 70.69,
               "points": null,
               "max": 0,
               "status": "info",
@@ -3007,19 +3007,19 @@
       "ticker": "MU",
       "name": "Micron Technology, Inc.",
       "isin": "",
-      "timestamp": "2026-12-17T20:59:36.825626",
-      "price_native": 855.52,
-      "prev_close": 813.028,
+      "timestamp": "2026-12-18T12:35:30.702384",
+      "price_native": 859.81,
+      "prev_close": 803.0,
       "currency": "USD",
-      "change_pct": 5.23,
-      "price_eur": 797.17,
-      "pe_ratio": 11.5,
+      "change_pct": 7.07,
+      "price_eur": 802.89,
+      "pe_ratio": 7.76,
       "pe_source": "trailing",
-      "pb_ratio": 6.99,
-      "ps_ratio": 7.29,
+      "pb_ratio": 7.03,
+      "ps_ratio": 7.33,
       "beta": 2.46,
-      "market_cap": 970556047360,
-      "eps_ttm": 74.33,
+      "market_cap": 975827828736,
+      "eps_ttm": 110.86,
       "dividend_yield": 0.07,
       "roe": 0.8826,
       "roa": 0.4456,
@@ -3034,30 +3034,23 @@
       "revenue_growth": 3.793,
       "earnings_growth": 10.595,
       "next_earnings": {
-        "date": "2026-12-17",
-        "estimated": false
+        "date": "2027-03-24",
+        "estimated": true
       },
       "short_ratio": 0.65,
       "short_pct_float": 0.0216,
       "shares_short": 24407771,
-      "52w_high": 1169.41,
-      "52w_low": 228.29,
+      "52w_high": 1171.92,
+      "52w_low": 235.08,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 45,
-      "analyst_target_mean": 1299.47,
-      "analyst_target_high": 2795.4,
-      "analyst_target_low": 336.38,
-      "analyst_upside_pct": 63.01,
+      "analyst_target_mean": 1263.24,
+      "analyst_target_high": 2801.4,
+      "analyst_target_low": 337.1,
+      "analyst_upside_pct": 57.34,
       "earnings_surprise": [
-        {
-          "period": "2025-11-30",
-          "eps_estimate": 3.964,
-          "eps_actual": 4.78,
-          "surprise_pct": 20.6,
-          "beat": true
-        },
         {
           "period": "2026-02-28",
           "eps_estimate": 9.159,
@@ -3078,31 +3071,38 @@
           "eps_actual": 33.42,
           "surprise_pct": 5.0,
           "beat": true
+        },
+        {
+          "period": "2026-11-30",
+          "eps_estimate": 38.444,
+          "eps_actual": 39.93,
+          "surprise_pct": 3.9,
+          "beat": true
         }
       ],
       "revenue_earnings_trend": [
         {
           "period": "2025-11-30",
           "revenue": 13643000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 5240000000
         },
         {
           "period": "2026-02-28",
           "revenue": 23860000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 13785000000
         },
         {
           "period": "2026-05-31",
           "revenue": 41456000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 28243000000
         },
         {
           "period": "2026-08-31",
           "revenue": 54229000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 37701000000
         }
       ],
@@ -3165,14 +3165,6 @@
         },
         {
           "date": "2026-06-30",
-          "insider": "DUGLE LYNN A",
-          "title": "Director",
-          "transaction": "Stock Gift at price 0.00 per share.",
-          "shares": 700,
-          "value_usd": 0
-        },
-        {
-          "date": "2026-06-30",
           "insider": "LIU TEYIN MARK",
           "title": "Director",
           "transaction": "Stock Award(Grant) at price 0.00 per share.",
@@ -3186,14 +3178,22 @@
           "transaction": "Sale at price 1150.43 per share.",
           "shares": 1300,
           "value_usd": 1495559
+        },
+        {
+          "date": "2026-06-30",
+          "insider": "DUGLE LYNN A",
+          "title": "Director",
+          "transaction": "Stock Gift at price 0.00 per share.",
+          "shares": 700,
+          "value_usd": 0
         }
       ],
-      "chg_6m_pct": -11.28,
-      "chg_12m_pct": 315.32,
+      "chg_6m_pct": -18.53,
+      "chg_12m_pct": 279.31,
       "score": {
-        "total": 73,
+        "total": 70,
         "quality": 100,
-        "value": 47,
+        "value": 40,
         "momentum": 66,
         "coverage": {
           "used": 13,
@@ -3262,7 +3262,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 6.99,
+              "value": 7.03,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -3270,7 +3270,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 11.5,
+              "value": 7.76,
               "points": 30,
               "max": 30,
               "status": "ok",
@@ -3278,15 +3278,15 @@
             },
             {
               "label": "FCF Yield",
-              "value": 3.0,
-              "points": 14,
+              "value": 2.99,
+              "points": 7,
               "max": 25,
               "status": "ok",
-              "reason": "FCF yield 3-5%"
+              "reason": "FCF yield 0-3%"
             },
             {
               "label": "P/S Ratio",
-              "value": 7.29,
+              "value": 7.33,
               "points": 3,
               "max": 10,
               "status": "ok",
@@ -3296,7 +3296,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 315.32,
+              "value": 279.31,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -3304,7 +3304,7 @@
             },
             {
               "label": "6M Change",
-              "value": -11.28,
+              "value": -18.53,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -3312,7 +3312,7 @@
             },
             {
               "label": "52W Position",
-              "value": 60.45,
+              "value": 60.61,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -3320,7 +3320,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 63.01,
+              "value": 57.34,
               "points": null,
               "max": 0,
               "status": "info",
@@ -3334,18 +3334,18 @@
       "ticker": "INTC",
       "name": "Intel Corporation",
       "isin": "US4581401001",
-      "timestamp": "2026-12-17T20:59:37.754266",
-      "price_native": 58.435,
-      "prev_close": 54.0368,
+      "timestamp": "2026-12-18T12:35:31.742175",
+      "price_native": 58.59,
+      "prev_close": 57.4597,
       "currency": "USD",
-      "change_pct": 8.14,
-      "price_eur": 54.45,
-      "pe_ratio": 32.62,
+      "change_pct": 1.97,
+      "price_eur": 54.71,
+      "pe_ratio": 32.71,
       "pe_source": "forward",
-      "pb_ratio": 2.7,
-      "ps_ratio": 5.19,
+      "pb_ratio": 2.71,
+      "ps_ratio": 5.2,
       "beta": 2.44,
-      "market_cap": 310582018048,
+      "market_cap": 311405838336,
       "eps_ttm": -2.35,
       "dividend_yield": 0.0,
       "roe": -0.0962,
@@ -3367,16 +3367,16 @@
       "short_ratio": 1.14,
       "short_pct_float": 0.0337,
       "shares_short": 179277408,
-      "52w_high": 132.64,
-      "52w_low": 32.57,
+      "52w_high": 132.93,
+      "52w_low": 32.64,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 42,
-      "analyst_target_mean": 81.55,
-      "analyst_target_high": 149.09,
-      "analyst_target_low": 55.91,
-      "analyst_upside_pct": 49.77,
+      "analyst_target_mean": 81.73,
+      "analyst_target_high": 149.41,
+      "analyst_target_low": 56.03,
+      "analyst_upside_pct": 49.38,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -3411,25 +3411,25 @@
         {
           "period": "2025-12-31",
           "revenue": 13674000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": -591000000
         },
         {
           "period": "2026-03-31",
           "revenue": 13577000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": -3728000000
         },
         {
           "period": "2026-06-30",
           "revenue": 16128000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": -11033000000
         },
         {
           "period": "2026-09-30",
           "revenue": 16513000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 3320000000
         }
       ],
@@ -3484,6 +3484,22 @@
         },
         {
           "date": "2026-05-07",
+          "insider": "SANGHI STEVE",
+          "title": "Director",
+          "transaction": "",
+          "shares": 12552,
+          "value_usd": null
+        },
+        {
+          "date": "2026-05-07",
+          "insider": "SMITH GREGORY D",
+          "title": "Director",
+          "transaction": "",
+          "shares": 12552,
+          "value_usd": null
+        },
+        {
+          "date": "2026-05-07",
           "insider": "WEISLER DION J",
           "title": "Director",
           "transaction": "",
@@ -3497,26 +3513,10 @@
           "transaction": "",
           "shares": 12552,
           "value_usd": null
-        },
-        {
-          "date": "2026-05-07",
-          "insider": "GOLDSMITH ANDREA JO",
-          "title": "Director",
-          "transaction": "",
-          "shares": 12552,
-          "value_usd": null
-        },
-        {
-          "date": "2026-05-07",
-          "insider": "YEARY FRANK D",
-          "title": "Director",
-          "transaction": "",
-          "shares": 26611,
-          "value_usd": null
         }
       ],
-      "chg_6m_pct": -47.8,
-      "chg_12m_pct": 77.46,
+      "chg_6m_pct": -53.01,
+      "chg_12m_pct": 77.07,
       "score": {
         "total": 46,
         "quality": 49,
@@ -3589,7 +3589,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 2.7,
+              "value": 2.71,
               "points": 14,
               "max": 35,
               "status": "ok",
@@ -3597,7 +3597,7 @@
             },
             {
               "label": "P/E Ratio (forward)",
-              "value": 32.62,
+              "value": 32.71,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -3613,7 +3613,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 5.19,
+              "value": 5.2,
               "points": 3,
               "max": 10,
               "status": "ok",
@@ -3623,7 +3623,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 77.46,
+              "value": 77.07,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -3631,7 +3631,7 @@
             },
             {
               "label": "6M Change",
-              "value": -47.8,
+              "value": -53.01,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -3639,7 +3639,7 @@
             },
             {
               "label": "52W Position",
-              "value": 21.86,
+              "value": 22.01,
               "points": 8,
               "max": 20,
               "status": "ok",
@@ -3647,7 +3647,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 49.77,
+              "value": 49.38,
               "points": null,
               "max": 0,
               "status": "info",
@@ -3661,18 +3661,18 @@
       "ticker": "AMD",
       "name": "Advanced Micro Devices, Inc.",
       "isin": "US0079031078",
-      "timestamp": "2026-12-17T20:59:38.612213",
-      "price_native": 506.43,
-      "prev_close": 458.99,
+      "timestamp": "2026-12-18T12:35:32.633188",
+      "price_native": 507.18,
+      "prev_close": 497.864,
       "currency": "USD",
-      "change_pct": 10.34,
-      "price_eur": 471.89,
-      "pe_ratio": 108.21,
+      "change_pct": 1.87,
+      "price_eur": 473.6,
+      "pe_ratio": 108.37,
       "pe_source": "trailing",
-      "pb_ratio": 12.14,
-      "ps_ratio": 18.45,
+      "pb_ratio": 12.16,
+      "ps_ratio": 18.47,
       "beta": 2.57,
-      "market_cap": 838174834688,
+      "market_cap": 839416152064,
       "eps_ttm": 4.68,
       "dividend_yield": 0.0,
       "roe": 0.1196,
@@ -3694,16 +3694,16 @@
       "short_ratio": 0.97,
       "short_pct_float": 0.0273,
       "shares_short": 45076565,
-      "52w_high": 613.61,
-      "52w_low": 175.38,
+      "52w_high": 614.93,
+      "52w_low": 175.76,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 49,
-      "analyst_target_mean": 599.27,
-      "analyst_target_high": 1164.75,
-      "analyst_target_low": 465.9,
-      "analyst_upside_pct": 26.99,
+      "analyst_target_mean": 600.56,
+      "analyst_target_high": 1167.25,
+      "analyst_target_low": 466.9,
+      "analyst_upside_pct": 26.81,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -3738,29 +3738,45 @@
         {
           "period": "2025-12-31",
           "revenue": 10270000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1511000000
         },
         {
           "period": "2026-03-31",
           "revenue": 10253000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 1383000000
         },
         {
           "period": "2026-06-30",
           "revenue": 11536000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2297000000
         },
         {
           "period": "2026-09-30",
           "revenue": 13377000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2428000000
         }
       ],
       "insider_transactions": [
+        {
+          "date": "2026-12-15",
+          "insider": "NORROD FORREST EUGENE",
+          "title": "Officer",
+          "transaction": "Sale at price 410.53 - 419.68 per share.",
+          "shares": 10000,
+          "value_usd": 4165304
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "SU LISA T",
+          "title": "Chief Executive Offi",
+          "transaction": "Sale at price 410.05 - 411.08 per share.",
+          "shares": 40000,
+          "value_usd": 16435042
+        },
         {
           "date": "2026-12-11",
           "insider": "SU LISA T",
@@ -3811,44 +3827,28 @@
         },
         {
           "date": "2026-11-13",
+          "insider": "NORROD FORREST EUGENE",
+          "title": "Officer",
+          "transaction": "",
+          "shares": 611,
+          "value_usd": null
+        },
+        {
+          "date": "2026-11-13",
           "insider": "PAPERMASTER MARK D",
           "title": "Chief Technology Off",
           "transaction": "",
           "shares": 764,
           "value_usd": null
-        },
-        {
-          "date": "2026-11-13",
-          "insider": "GRASBY PAUL DARREN",
-          "title": "Officer",
-          "transaction": "",
-          "shares": 534,
-          "value_usd": null
-        },
-        {
-          "date": "2026-11-13",
-          "insider": "HUYNH JACK M",
-          "title": "Officer",
-          "transaction": "",
-          "shares": 458,
-          "value_usd": null
-        },
-        {
-          "date": "2026-11-13",
-          "insider": "GUIDO PHILIP",
-          "title": "Officer",
-          "transaction": "",
-          "shares": 458,
-          "value_usd": null
         }
       ],
-      "chg_6m_pct": 6.9,
-      "chg_12m_pct": 179.87,
+      "chg_6m_pct": 1.42,
+      "chg_12m_pct": 176.59,
       "score": {
-        "total": 55,
+        "total": 53,
         "quality": 78,
         "value": 7,
-        "momentum": 84,
+        "momentum": 78,
         "coverage": {
           "used": 13,
           "of": 13
@@ -3916,7 +3916,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 12.14,
+              "value": 12.16,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -3924,7 +3924,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 108.21,
+              "value": 108.37,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -3940,7 +3940,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 18.45,
+              "value": 18.47,
               "points": 0,
               "max": 10,
               "status": "ok",
@@ -3950,7 +3950,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 179.87,
+              "value": 176.59,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -3958,15 +3958,15 @@
             },
             {
               "label": "6M Change",
-              "value": 6.9,
-              "points": 18,
+              "value": 1.42,
+              "points": 12,
               "max": 30,
               "status": "ok",
-              "reason": "Up 5-12%"
+              "reason": "Up 0-5%"
             },
             {
               "label": "52W Position",
-              "value": 67.66,
+              "value": 67.82,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -3974,7 +3974,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 26.99,
+              "value": 26.81,
               "points": null,
               "max": 0,
               "status": "info",
@@ -3988,41 +3988,41 @@
       "ticker": "BTC-USD",
       "name": "Bitcoin",
       "isin": "",
-      "timestamp": "2026-12-17T20:59:39.381332",
+      "timestamp": "2026-12-18T12:35:33.552621",
       "skip": true
     },
     {
       "ticker": "GC=F",
       "name": "Gold",
       "isin": "",
-      "timestamp": "2026-12-17T20:59:39.381364",
+      "timestamp": "2026-12-18T12:35:33.552661",
       "skip": true
     },
     {
       "ticker": "SI=F",
       "name": "Silver",
       "isin": "",
-      "timestamp": "2026-12-17T20:59:39.381388",
+      "timestamp": "2026-12-18T12:35:33.552706",
       "skip": true
     },
     {
       "ticker": "ORCL",
       "name": "Oracle Corporation",
       "isin": "US68389X1054",
-      "timestamp": "2026-12-17T20:59:39.381411",
-      "price_native": 120.111,
-      "prev_close": 112.28,
+      "timestamp": "2026-12-18T12:35:33.552743",
+      "price_native": 120.01,
+      "prev_close": 118.3,
       "currency": "USD",
-      "change_pct": 6.97,
-      "price_eur": 111.92,
-      "pe_ratio": 20.5,
+      "change_pct": 1.45,
+      "price_eur": 112.07,
+      "pe_ratio": 20.48,
       "pe_source": "trailing",
       "pb_ratio": 4.94,
-      "ps_ratio": 4.85,
+      "ps_ratio": 4.84,
       "beta": 1.81,
-      "market_cap": 377082118144,
+      "market_cap": 376765054976,
       "eps_ttm": 5.86,
-      "dividend_yield": 1.78,
+      "dividend_yield": 1.67,
       "roe": 0.3164,
       "roa": 0.063,
       "profit_margin": 0.228,
@@ -4042,16 +4042,16 @@
       "short_ratio": 1.31,
       "short_pct_float": 0.026,
       "shares_short": 51259257,
-      "52w_high": 233.18,
-      "52w_low": 85.98,
+      "52w_high": 233.68,
+      "52w_low": 86.16,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 40,
-      "analyst_target_mean": 190.42,
-      "analyst_target_high": 372.72,
-      "analyst_target_low": 93.18,
-      "analyst_upside_pct": 70.14,
+      "analyst_target_mean": 190.83,
+      "analyst_target_high": 373.52,
+      "analyst_target_low": 93.38,
+      "analyst_upside_pct": 70.28,
       "earnings_surprise": [
         {
           "period": "2026-02-28",
@@ -4084,28 +4084,28 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-11-30",
-          "revenue": 16058000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 6135000000
-        },
-        {
           "period": "2026-02-28",
           "revenue": 17190000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 3721000000
         },
         {
           "period": "2026-05-31",
           "revenue": 19184000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 4304000000
         },
         {
           "period": "2026-08-31",
           "revenue": 19345000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 4760000000
+        },
+        {
+          "period": "2026-11-30",
+          "revenue": 22089000000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         }
       ],
       "insider_transactions": [
@@ -4190,8 +4190,8 @@
           "value_usd": null
         }
       ],
-      "chg_6m_pct": -29.2,
-      "chg_12m_pct": -26.31,
+      "chg_6m_pct": -30.02,
+      "chg_12m_pct": -26.9,
       "score": {
         "total": 42,
         "quality": 79,
@@ -4272,7 +4272,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 20.5,
+              "value": 20.48,
               "points": 18,
               "max": 30,
               "status": "ok",
@@ -4280,7 +4280,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": -14.28,
+              "value": -14.3,
               "points": 0,
               "max": 25,
               "status": "ok",
@@ -4288,7 +4288,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 4.85,
+              "value": 4.84,
               "points": 3,
               "max": 10,
               "status": "ok",
@@ -4298,7 +4298,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": -26.31,
+              "value": -26.9,
               "points": 0,
               "max": 50,
               "status": "ok",
@@ -4306,7 +4306,7 @@
             },
             {
               "label": "6M Change",
-              "value": -29.2,
+              "value": -30.02,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -4314,7 +4314,7 @@
             },
             {
               "label": "52W Position",
-              "value": 17.62,
+              "value": 17.56,
               "points": 4,
               "max": 20,
               "status": "ok",
@@ -4322,7 +4322,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 70.14,
+              "value": 70.28,
               "points": null,
               "max": 0,
               "status": "info",
@@ -4336,19 +4336,19 @@
       "ticker": "AMZN",
       "name": "Amazon.com, Inc.",
       "isin": "US0231351067",
-      "timestamp": "2026-12-17T20:59:40.190388",
-      "price_native": 259.2,
-      "prev_close": 250.6249,
+      "timestamp": "2026-12-18T12:35:34.587823",
+      "price_native": 259.43,
+      "prev_close": 258.8186,
       "currency": "USD",
-      "change_pct": 3.42,
-      "price_eur": 241.52,
-      "pe_ratio": 20.62,
+      "change_pct": 0.24,
+      "price_eur": 242.26,
+      "pe_ratio": 20.97,
       "pe_source": "trailing",
       "pb_ratio": 4.57,
-      "ps_ratio": 3.51,
+      "ps_ratio": 3.52,
       "beta": 1.46,
-      "market_cap": 2802711265280,
-      "eps_ttm": 12.57,
+      "market_cap": 2805252227072,
+      "eps_ttm": 12.37,
       "dividend_yield": 0.0,
       "roe": 0.2742,
       "roa": 0.0662,
@@ -4369,16 +4369,16 @@
       "short_ratio": 1.95,
       "short_pct_float": 0.0103,
       "shares_short": 101693563,
-      "52w_high": 267.61,
-      "52w_low": 182.63,
+      "52w_high": 268.19,
+      "52w_low": 183.02,
       "sector": "Consumer Cyclical",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 61,
-      "analyst_target_mean": 304.89,
-      "analyst_target_high": 377.38,
-      "analyst_target_low": 214.31,
-      "analyst_upside_pct": 26.24,
+      "analyst_target_mean": 305.54,
+      "analyst_target_high": 378.19,
+      "analyst_target_low": 214.77,
+      "analyst_upside_pct": 26.12,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -4411,27 +4411,27 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-09-30",
-          "revenue": 180169000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 21187000000
-        },
-        {
           "period": "2025-12-31",
           "revenue": 213386000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 21192000000
         },
         {
           "period": "2026-03-31",
           "revenue": 181519000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 30255000000
+        },
+        {
+          "period": "2026-06-30",
+          "revenue": 200606000000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         },
         {
           "period": "2026-09-30",
           "revenue": 201944000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 20685000000
         }
       ],
@@ -4517,8 +4517,8 @@
           "value_usd": null
         }
       ],
-      "chg_6m_pct": 18.06,
-      "chg_12m_pct": 28.25,
+      "chg_6m_pct": 14.07,
+      "chg_12m_pct": 25.45,
       "score": {
         "total": 60,
         "quality": 74,
@@ -4599,7 +4599,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 20.62,
+              "value": 20.97,
               "points": 18,
               "max": 30,
               "status": "ok",
@@ -4615,7 +4615,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 3.51,
+              "value": 3.52,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -4625,7 +4625,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 28.25,
+              "value": 25.45,
               "points": 40,
               "max": 50,
               "status": "ok",
@@ -4633,7 +4633,7 @@
             },
             {
               "label": "6M Change",
-              "value": 18.06,
+              "value": 14.07,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -4641,7 +4641,7 @@
             },
             {
               "label": "52W Position",
-              "value": 69.3,
+              "value": 69.56,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -4649,7 +4649,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 26.24,
+              "value": 26.12,
               "points": null,
               "max": 0,
               "status": "info",
@@ -4663,18 +4663,18 @@
       "ticker": "AAPL",
       "name": "Apple Inc.",
       "isin": "US0378331005",
-      "timestamp": "2026-12-17T20:59:40.972227",
-      "price_native": 327.87,
-      "prev_close": 327.1588,
+      "timestamp": "2026-12-18T12:35:35.461146",
+      "price_native": 328.73,
+      "prev_close": 329.6835,
       "currency": "USD",
-      "change_pct": 0.22,
-      "price_eur": 305.51,
-      "pe_ratio": 36.51,
+      "change_pct": -0.29,
+      "price_eur": 306.97,
+      "pe_ratio": 36.61,
       "pe_source": "trailing",
-      "pb_ratio": 42.51,
-      "ps_ratio": 9.95,
+      "pb_ratio": 42.62,
+      "ps_ratio": 9.98,
       "beta": 1.07,
-      "market_cap": 4764666429440,
+      "market_cap": 4777164406784,
       "eps_ttm": 8.98,
       "dividend_yield": 0.33,
       "roe": 1.4226,
@@ -4696,16 +4696,16 @@
       "short_ratio": 3.23,
       "short_pct_float": 0.0114,
       "shares_short": 164838306,
-      "52w_high": 336.22,
-      "52w_low": 226.82,
+      "52w_high": 336.94,
+      "52w_low": 227.31,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 38,
-      "analyst_target_mean": 326.44,
-      "analyst_target_high": 396.02,
-      "analyst_target_low": 232.95,
-      "analyst_upside_pct": 6.85,
+      "analyst_target_mean": 327.14,
+      "analyst_target_high": 396.86,
+      "analyst_target_low": 233.45,
+      "analyst_upside_pct": 6.57,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -4740,29 +4740,61 @@
         {
           "period": "2025-12-31",
           "revenue": 143756000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 42097000000
         },
         {
           "period": "2026-03-31",
           "revenue": 111184000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 29578000000
         },
         {
           "period": "2026-06-30",
           "revenue": 109417000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 29789000000
         },
         {
           "period": "2026-09-30",
           "revenue": 114477000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 30711000000
         }
       ],
       "insider_transactions": [
+        {
+          "date": "2026-12-16",
+          "insider": "BORDERS BEN",
+          "title": "Officer",
+          "transaction": "Sale at price 326.64 per share.",
+          "shares": 114,
+          "value_usd": 37237
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "NEWSTEAD JENNIFER",
+          "title": "Officer",
+          "transaction": "Sale at price 332.42 per share.",
+          "shares": 2398,
+          "value_usd": 797143
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "NEWSTEAD JENNIFER",
+          "title": "Officer",
+          "transaction": "",
+          "shares": 30104,
+          "value_usd": null
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "BORDERS BEN",
+          "title": "Officer",
+          "transaction": "",
+          "shares": 239,
+          "value_usd": null
+        },
         {
           "date": "2026-12-08",
           "insider": "NEWSTEAD JENNIFER",
@@ -4810,42 +4842,10 @@
           "transaction": "Sale at price 352.26 - 353.43 per share.",
           "shares": 90000,
           "value_usd": 31765653
-        },
-        {
-          "date": "2026-11-16",
-          "insider": "LEVINSON ARTHUR D",
-          "title": "Director",
-          "transaction": "Stock Gift at price 0.00 per share.",
-          "shares": 50000,
-          "value_usd": 0
-        },
-        {
-          "date": "2026-11-10",
-          "insider": "NEWSTEAD JENNIFER",
-          "title": "Officer",
-          "transaction": "Sale at price 351.36 per share.",
-          "shares": 2399,
-          "value_usd": 842913
-        },
-        {
-          "date": "2026-11-03",
-          "insider": "NEWSTEAD JENNIFER",
-          "title": "Officer",
-          "transaction": "Sale at price 325.75 per share.",
-          "shares": 2399,
-          "value_usd": 781474
-        },
-        {
-          "date": "2026-10-20",
-          "insider": "NEWSTEAD JENNIFER",
-          "title": "Officer",
-          "transaction": "Sale at price 339.62 per share.",
-          "shares": 2399,
-          "value_usd": 814748
         }
       ],
-      "chg_6m_pct": 19.85,
-      "chg_12m_pct": 32.05,
+      "chg_6m_pct": 18.53,
+      "chg_12m_pct": 32.43,
       "score": {
         "total": 58,
         "quality": 81,
@@ -4918,7 +4918,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 42.51,
+              "value": 42.62,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -4926,7 +4926,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 36.51,
+              "value": 36.61,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -4934,7 +4934,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 2.22,
+              "value": 2.21,
               "points": 7,
               "max": 25,
               "status": "ok",
@@ -4942,7 +4942,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 9.95,
+              "value": 9.98,
               "points": 1,
               "max": 10,
               "status": "ok",
@@ -4952,7 +4952,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 32.05,
+              "value": 32.43,
               "points": 40,
               "max": 50,
               "status": "ok",
@@ -4960,7 +4960,7 @@
             },
             {
               "label": "6M Change",
-              "value": 19.85,
+              "value": 18.53,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -4968,7 +4968,7 @@
             },
             {
               "label": "52W Position",
-              "value": 71.93,
+              "value": 72.66,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -4976,7 +4976,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 6.85,
+              "value": 6.57,
               "points": null,
               "max": 0,
               "status": "info",
@@ -4990,20 +4990,20 @@
       "ticker": "HO.PA",
       "name": "THALES",
       "isin": "FR0000121329",
-      "timestamp": "2026-12-17T20:59:42.064612",
-      "price_native": 264.7,
-      "prev_close": 266.4,
+      "timestamp": "2026-12-18T12:35:36.401523",
+      "price_native": 265.6,
+      "prev_close": 265.1,
       "currency": "EUR",
-      "change_pct": -0.64,
-      "price_eur": 264.7,
-      "pe_ratio": 37.23,
+      "change_pct": 0.19,
+      "price_eur": 265.6,
+      "pe_ratio": 36.58,
       "pe_source": "trailing",
-      "pb_ratio": 6.79,
-      "ps_ratio": 2.38,
+      "pb_ratio": 6.82,
+      "ps_ratio": 2.39,
       "beta": 0.1,
-      "market_cap": 54408093696,
-      "eps_ttm": 7.11,
-      "dividend_yield": 1.47,
+      "market_cap": 54593081344,
+      "eps_ttm": 7.26,
+      "dividend_yield": 1.51,
       "roe": 0.1935,
       "roa": 0.0376,
       "profit_margin": 0.0655,
@@ -5032,17 +5032,17 @@
       "analyst_target_mean": 286.32,
       "analyst_target_high": 330.0,
       "analyst_target_low": 250.0,
-      "analyst_upside_pct": 8.17,
+      "analyst_upside_pct": 7.8,
       "earnings_surprise": [],
       "revenue_earnings_trend": [],
       "insider_transactions": [],
-      "chg_6m_pct": 14.59,
-      "chg_12m_pct": 16.35,
+      "chg_6m_pct": 14.19,
+      "chg_12m_pct": 14.88,
       "score": {
-        "total": 51,
+        "total": 50,
         "quality": 55,
         "value": 30,
-        "momentum": 74,
+        "momentum": 71,
         "coverage": {
           "used": 13,
           "of": 13
@@ -5110,7 +5110,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 6.79,
+              "value": 6.82,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -5118,7 +5118,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 37.23,
+              "value": 36.58,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -5126,7 +5126,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 7.82,
+              "value": 7.79,
               "points": 20,
               "max": 25,
               "status": "ok",
@@ -5134,7 +5134,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 2.38,
+              "value": 2.39,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -5144,7 +5144,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 16.35,
+              "value": 14.88,
               "points": 30,
               "max": 50,
               "status": "ok",
@@ -5152,7 +5152,7 @@
             },
             {
               "label": "6M Change",
-              "value": 14.59,
+              "value": 14.19,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -5160,15 +5160,15 @@
             },
             {
               "label": "52W Position",
-              "value": 84.75,
-              "points": 20,
+              "value": 86.2,
+              "points": 17,
               "max": 20,
               "status": "ok",
-              "reason": "Upper range (70-85%)"
+              "reason": "Near 52-week high (>85% of range)"
             },
             {
               "label": "Analyst Upside %",
-              "value": 8.17,
+              "value": 7.8,
               "points": null,
               "max": 0,
               "status": "info",
@@ -5182,18 +5182,18 @@
       "ticker": "ALV.DE",
       "name": "Allianz SE                    v",
       "isin": "DE0008404005",
-      "timestamp": "2026-12-17T20:59:42.901539",
-      "price_native": 454.0,
-      "prev_close": 449.85,
+      "timestamp": "2026-12-18T12:35:37.361199",
+      "price_native": 459.3,
+      "prev_close": 454.3,
       "currency": "EUR",
-      "change_pct": 0.92,
-      "price_eur": 454.0,
-      "pe_ratio": 14.88,
+      "change_pct": 1.1,
+      "price_eur": 459.3,
+      "pe_ratio": 15.05,
       "pe_source": "trailing",
-      "pb_ratio": 2.8,
-      "ps_ratio": 1.42,
+      "pb_ratio": 2.83,
+      "ps_ratio": 1.43,
       "beta": 0.65,
-      "market_cap": 169793388544,
+      "market_cap": 171336482816,
       "eps_ttm": 30.52,
       "dividend_yield": 3.8,
       "roe": 0.1939,
@@ -5224,7 +5224,7 @@
       "analyst_target_mean": 460.78,
       "analyst_target_high": 684.0,
       "analyst_target_low": 375.0,
-      "analyst_upside_pct": 1.49,
+      "analyst_upside_pct": 0.32,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -5282,13 +5282,13 @@
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": 13.44,
-      "chg_12m_pct": 17.74,
+      "chg_6m_pct": 14.83,
+      "chg_12m_pct": 19.02,
       "score": {
-        "total": 63,
+        "total": 62,
         "quality": 58,
         "value": 61,
-        "momentum": 74,
+        "momentum": 71,
         "coverage": {
           "used": 9,
           "of": 10
@@ -5356,7 +5356,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 2.8,
+              "value": 2.83,
               "points": 14,
               "max": 35,
               "status": "ok",
@@ -5364,7 +5364,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 14.88,
+              "value": 15.05,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -5380,7 +5380,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 1.42,
+              "value": 1.43,
               "points": 8,
               "max": 10,
               "status": "ok",
@@ -5390,7 +5390,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 17.74,
+              "value": 19.02,
               "points": 30,
               "max": 50,
               "status": "ok",
@@ -5398,7 +5398,7 @@
             },
             {
               "label": "6M Change",
-              "value": 13.44,
+              "value": 14.83,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -5406,15 +5406,15 @@
             },
             {
               "label": "52W Position",
-              "value": 82.11,
-              "points": 20,
+              "value": 85.89,
+              "points": 17,
               "max": 20,
               "status": "ok",
-              "reason": "Upper range (70-85%)"
+              "reason": "Near 52-week high (>85% of range)"
             },
             {
               "label": "Analyst Upside %",
-              "value": 1.49,
+              "value": 0.32,
               "points": null,
               "max": 0,
               "status": "info",
@@ -5428,20 +5428,20 @@
       "ticker": "ASML",
       "name": "ASML Holding N.V. - New York Re",
       "isin": "NL0010273215",
-      "timestamp": "2026-12-17T20:59:43.663975",
-      "price_native": 1395.3199,
-      "prev_close": 1331.22,
+      "timestamp": "2026-12-18T12:35:38.374997",
+      "price_native": 1396.2,
+      "prev_close": 1378.5,
       "currency": "USD",
-      "change_pct": 4.82,
-      "price_eur": 1300.16,
-      "pe_ratio": 34.44,
+      "change_pct": 1.28,
+      "price_eur": 1303.77,
+      "pe_ratio": 34.46,
       "pe_source": "trailing",
-      "pb_ratio": 1198.09,
-      "ps_ratio": 13.62,
+      "pb_ratio": 1198.85,
+      "ps_ratio": 13.63,
       "beta": 1.37,
-      "market_cap": 537781043200,
+      "market_cap": 538120224768,
       "eps_ttm": 40.52,
-      "dividend_yield": 0.7,
+      "dividend_yield": 0.67,
       "roe": 0.6564,
       "roa": 0.1828,
       "profit_margin": 0.3413,
@@ -5461,16 +5461,16 @@
       "short_ratio": 1.1,
       "short_pct_float": 0.0055,
       "shares_short": 2122507,
-      "52w_high": 1863.56,
-      "52w_low": 964.55,
+      "52w_high": 1867.56,
+      "52w_low": 973.54,
       "sector": "Technology",
       "country": "Netherlands",
       "recommendation": "buy",
       "analyst_total": 16,
       "analyst_target_mean": 1843.69,
-      "analyst_target_high": 2628.56,
+      "analyst_target_high": 2628.57,
       "analyst_target_low": 773.64,
-      "analyst_upside_pct": 41.8,
+      "analyst_upside_pct": 41.41,
       "earnings_surprise": [
         {
           "period": "2025-12-31",
@@ -5505,42 +5505,42 @@
         {
           "period": "2025-12-31",
           "revenue": 9718100000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2839600000
         },
         {
           "period": "2026-03-31",
           "revenue": 8766900000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2756700000
         },
         {
           "period": "2026-06-30",
           "revenue": 9326500000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 2917600000
         },
         {
           "period": "2026-09-30",
           "revenue": 11662000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 4960400000
         }
       ],
       "insider_transactions": [],
-      "chg_6m_pct": -19.19,
-      "chg_12m_pct": 50.44,
+      "chg_6m_pct": -22.25,
+      "chg_12m_pct": 47.73,
       "score": {
-        "total": 61,
+        "total": 59,
         "quality": 92,
         "value": 26,
-        "momentum": 62,
+        "momentum": 52,
         "coverage": {
           "used": 12,
           "of": 13
         },
         "warnings": [
-          "P/B Ratio: implausible value 1198.09 left out",
+          "P/B Ratio: implausible value 1198.85 left out",
           "Quoted in USD, company reports in EUR: Yahoo's valuation ratios may be distorted"
         ],
         "items": {
@@ -5605,7 +5605,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 1198.09,
+              "value": 1198.85,
               "points": null,
               "max": 35,
               "status": "implausible",
@@ -5613,7 +5613,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 34.44,
+              "value": 34.46,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -5629,7 +5629,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 13.62,
+              "value": 13.63,
               "points": 0,
               "max": 10,
               "status": "ok",
@@ -5639,15 +5639,15 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 50.44,
-              "points": 50,
+              "value": 47.73,
+              "points": 40,
               "max": 50,
               "status": "ok",
-              "reason": "Up more than 50% in 12 months"
+              "reason": "Up 25-50%"
             },
             {
               "label": "6M Change",
-              "value": -19.19,
+              "value": -22.25,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -5655,7 +5655,7 @@
             },
             {
               "label": "52W Position",
-              "value": 37.33,
+              "value": 36.94,
               "points": 12,
               "max": 20,
               "status": "ok",
@@ -5663,7 +5663,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 41.8,
+              "value": 41.41,
               "points": null,
               "max": 0,
               "status": "info",
@@ -5677,20 +5677,20 @@
       "ticker": "SU.PA",
       "name": "SCHNEIDER ELECTRIC SE",
       "isin": "FR0000121972",
-      "timestamp": "2026-12-17T20:59:44.558368",
-      "price_native": 229.65,
-      "prev_close": 220.05,
+      "timestamp": "2026-12-18T12:35:39.370877",
+      "price_native": 230.7,
+      "prev_close": 230.1,
       "currency": "EUR",
-      "change_pct": 4.36,
-      "price_eur": 229.65,
-      "pe_ratio": 27.8,
+      "change_pct": 0.26,
+      "price_eur": 230.7,
+      "pe_ratio": 27.73,
       "pe_source": "trailing",
-      "pb_ratio": 5.28,
-      "ps_ratio": 3.21,
+      "pb_ratio": 5.3,
+      "ps_ratio": 3.22,
       "beta": 1.21,
-      "market_cap": 134949953536,
-      "eps_ttm": 8.26,
-      "dividend_yield": 1.89,
+      "market_cap": 135547920384,
+      "eps_ttm": 8.32,
+      "dividend_yield": 1.83,
       "roe": 0.1862,
       "roa": 0.074,
       "profit_margin": 0.1127,
@@ -5719,12 +5719,12 @@
       "analyst_target_mean": 315.18,
       "analyst_target_high": 370.0,
       "analyst_target_low": 240.0,
-      "analyst_upside_pct": 37.24,
+      "analyst_upside_pct": 36.62,
       "earnings_surprise": [],
       "revenue_earnings_trend": [],
       "insider_transactions": [],
-      "chg_6m_pct": -18.78,
-      "chg_12m_pct": -0.58,
+      "chg_6m_pct": -20.72,
+      "chg_12m_pct": -1.47,
       "score": {
         "total": 42,
         "quality": 65,
@@ -5797,7 +5797,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 5.28,
+              "value": 5.3,
               "points": 7,
               "max": 35,
               "status": "ok",
@@ -5805,7 +5805,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 27.8,
+              "value": 27.73,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -5813,7 +5813,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 3.98,
+              "value": 3.97,
               "points": 14,
               "max": 25,
               "status": "ok",
@@ -5821,7 +5821,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 3.21,
+              "value": 3.22,
               "points": 6,
               "max": 10,
               "status": "ok",
@@ -5831,7 +5831,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": -0.58,
+              "value": -1.47,
               "points": 10,
               "max": 50,
               "status": "ok",
@@ -5839,7 +5839,7 @@
             },
             {
               "label": "6M Change",
-              "value": -18.78,
+              "value": -20.72,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -5847,7 +5847,7 @@
             },
             {
               "label": "52W Position",
-              "value": 14.62,
+              "value": 15.7,
               "points": 4,
               "max": 20,
               "status": "ok",
@@ -5855,7 +5855,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 37.24,
+              "value": 36.62,
               "points": null,
               "max": 0,
               "status": "info",
@@ -5869,12 +5869,12 @@
       "ticker": "SMSN.L",
       "name": "Samsung Electronics Co., Ltd.",
       "isin": "US7960502018",
-      "timestamp": "2026-12-17T20:59:45.424832",
+      "timestamp": "2026-12-18T12:35:40.343391",
       "price_native": 1179.5,
       "prev_close": 1179.5,
       "currency": "USD",
       "change_pct": 0.0,
-      "price_eur": 1099.06,
+      "price_eur": 1101.42,
       "pe_ratio": 2.16,
       "pe_source": "trailing",
       "pb_ratio": 0.67,
@@ -5882,7 +5882,7 @@
       "beta": 1.62,
       "market_cap": 307232735232,
       "eps_ttm": 546.26,
-      "dividend_yield": 3.34,
+      "dividend_yield": 3.16,
       "roe": 0.4158,
       "roa": 0.2606,
       "profit_margin": 0.3581,
@@ -5902,15 +5902,15 @@
       "short_ratio": null,
       "short_pct_float": null,
       "shares_short": null,
-      "52w_high": 5642.05,
-      "52w_low": 1092.4,
+      "52w_high": 5654.16,
+      "52w_low": 1094.74,
       "sector": "Technology",
       "country": "South Korea",
       "recommendation": "buy",
       "analyst_total": 5,
-      "analyst_target_mean": 6274.93,
-      "analyst_target_high": 7827.12,
-      "analyst_target_low": 4003.94,
+      "analyst_target_mean": 6288.4,
+      "analyst_target_high": 7843.92,
+      "analyst_target_low": 4012.54,
       "analyst_upside_pct": 470.94,
       "earnings_surprise": [
         {
@@ -5946,25 +5946,25 @@
         {
           "period": "2025-12-31",
           "revenue": 93837371000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 19292054000000
         },
         {
           "period": "2026-03-31",
           "revenue": 133873444000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 47101190000000
         },
         {
           "period": "2026-06-30",
           "revenue": 171499470000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 71269468000000
         },
         {
           "period": "2026-09-30",
           "revenue": 195253209000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 75208134000000
         }
       ],
@@ -6119,32 +6119,32 @@
       "ticker": "AVGO",
       "name": "Broadcom Inc.",
       "isin": "US11135F1012",
-      "timestamp": "2026-12-17T20:59:46.222219",
-      "price_native": 388.11,
-      "prev_close": 365.62,
+      "timestamp": "2026-12-18T12:35:41.229103",
+      "price_native": 389.05,
+      "prev_close": 383.9995,
       "currency": "USD",
-      "change_pct": 6.15,
-      "price_eur": 361.64,
-      "pe_ratio": 41.46,
+      "change_pct": 1.32,
+      "price_eur": 363.29,
+      "pe_ratio": 41.57,
       "pe_source": "trailing",
-      "pb_ratio": 16.49,
-      "ps_ratio": 17.39,
+      "pb_ratio": 16.53,
+      "ps_ratio": 17.47,
       "beta": 1.5,
-      "market_cap": 1852454862848,
+      "market_cap": 1861206016000,
       "eps_ttm": 9.36,
-      "dividend_yield": 0.8,
+      "dividend_yield": 0.74,
       "roe": 0.4693,
       "roa": 0.1841,
       "profit_margin": 0.4268,
       "gross_margin": 0.7415,
       "ebitda_margin": 0.5997,
-      "debt_to_equity": 50.87,
+      "debt_to_equity": 51.9,
       "current_ratio": 2.94,
-      "quick_ratio": 2.13,
-      "free_cashflow": 32387999744,
+      "quick_ratio": 2.54,
+      "free_cashflow": 33230999552,
       "financial_currency": "USD",
       "revenue_growth": 0.967,
-      "earnings_growth": 0.846,
+      "earnings_growth": 0.845,
       "next_earnings": {
         "date": "2027-03-03",
         "estimated": false
@@ -6152,16 +6152,16 @@
       "short_ratio": 1.86,
       "short_pct_float": 0.0129,
       "shares_short": 60409816,
-      "52w_high": 461.24,
-      "52w_low": 259.04,
+      "52w_high": 462.23,
+      "52w_low": 259.6,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 47,
-      "analyst_target_mean": 467.82,
-      "analyst_target_high": 642.94,
-      "analyst_target_low": 326.13,
-      "analyst_upside_pct": 29.36,
+      "analyst_target_mean": 468.83,
+      "analyst_target_high": 644.32,
+      "analyst_target_low": 326.83,
+      "analyst_upside_pct": 29.05,
       "earnings_surprise": [
         {
           "period": "2026-01-31",
@@ -6194,31 +6194,55 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-10-31",
-          "revenue": 18015000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 8518000000
-        },
-        {
           "period": "2026-01-31",
           "revenue": 19311000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 7349000000
         },
         {
           "period": "2026-04-30",
           "revenue": 22187000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 9310000000
         },
         {
           "period": "2026-07-31",
           "revenue": 29591000000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 13088000000
+        },
+        {
+          "period": "2026-10-31",
+          "revenue": 35442000000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         }
       ],
       "insider_transactions": [
+        {
+          "date": "2026-12-14",
+          "insider": "SAMUELI HENRY",
+          "title": "Director",
+          "transaction": "Stock Gift at price 0.00 per share.",
+          "shares": 75313,
+          "value_usd": 0
+        },
+        {
+          "date": "2026-12-14",
+          "insider": "SAMUELI HENRY",
+          "title": "Director",
+          "transaction": "Sale at price 349.46 - 365.17 per share.",
+          "shares": 70182,
+          "value_usd": 25000829
+        },
+        {
+          "date": "2026-12-14",
+          "insider": "SAMUELI HENRY",
+          "title": "Director",
+          "transaction": "Sale at price 349.35 - 365.77 per share.",
+          "shares": 631624,
+          "value_usd": 225005394
+        },
         {
           "date": "2026-07-10",
           "insider": "DELLY GAYLA J",
@@ -6274,39 +6298,15 @@
           "transaction": "Stock Gift at price 0.00 per share.",
           "shares": 336893,
           "value_usd": 0
-        },
-        {
-          "date": "2026-06-24",
-          "insider": "SAMUELI HENRY",
-          "title": "Director",
-          "transaction": "Sale at price 377.61 - 388.17 per share.",
-          "shares": 654241,
-          "value_usd": 250005852
-        },
-        {
-          "date": "2026-06-17",
-          "insider": "BRAZEAL MARK DAVID",
-          "title": "Officer",
-          "transaction": "Sale at price 377.10 - 400.29 per share.",
-          "shares": 8152,
-          "value_usd": 3175919
-        },
-        {
-          "date": "2026-06-15",
-          "insider": "O TOOLE AMIE THUENER",
-          "title": "Chief Financial Offi",
-          "transaction": "Stock Award(Grant) at price 0.00 per share.",
-          "shares": 50000,
-          "value_usd": 0
         }
       ],
-      "chg_6m_pct": 6.86,
-      "chg_12m_pct": 30.33,
+      "chg_6m_pct": 1.63,
+      "chg_12m_pct": 29.32,
       "score": {
-        "total": 61,
+        "total": 60,
         "quality": 97,
         "value": 11,
-        "momentum": 74,
+        "momentum": 68,
         "coverage": {
           "used": 13,
           "of": 13
@@ -6348,7 +6348,7 @@
             },
             {
               "label": "Debt/Equity",
-              "value": 0.51,
+              "value": 0.52,
               "points": 12,
               "max": 15,
               "status": "ok",
@@ -6364,7 +6364,7 @@
             },
             {
               "label": "Quick Ratio",
-              "value": 2.13,
+              "value": 2.54,
               "points": null,
               "max": 0,
               "status": "info",
@@ -6374,7 +6374,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 16.49,
+              "value": 16.53,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -6382,7 +6382,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 41.46,
+              "value": 41.57,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -6390,7 +6390,7 @@
             },
             {
               "label": "FCF Yield",
-              "value": 1.75,
+              "value": 1.79,
               "points": 7,
               "max": 25,
               "status": "ok",
@@ -6398,7 +6398,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 17.39,
+              "value": 17.47,
               "points": 0,
               "max": 10,
               "status": "ok",
@@ -6408,7 +6408,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 30.33,
+              "value": 29.32,
               "points": 40,
               "max": 50,
               "status": "ok",
@@ -6416,15 +6416,15 @@
             },
             {
               "label": "6M Change",
-              "value": 6.86,
-              "points": 18,
+              "value": 1.63,
+              "points": 12,
               "max": 30,
               "status": "ok",
-              "reason": "Up 5-12%"
+              "reason": "Up 0-5%"
             },
             {
               "label": "52W Position",
-              "value": 50.74,
+              "value": 51.17,
               "points": 16,
               "max": 20,
               "status": "ok",
@@ -6432,7 +6432,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 29.36,
+              "value": 29.05,
               "points": null,
               "max": 0,
               "status": "info",
@@ -6446,20 +6446,20 @@
       "ticker": "MRVL",
       "name": "Marvell Technology, Inc.",
       "isin": "US5738741041",
-      "timestamp": "2026-12-17T20:59:46.988637",
-      "price_native": 176.3,
-      "prev_close": 160.28,
+      "timestamp": "2026-12-18T12:35:42.255635",
+      "price_native": 176.69,
+      "prev_close": 172.5,
       "currency": "USD",
-      "change_pct": 10.0,
-      "price_eur": 164.28,
-      "pe_ratio": 110.19,
+      "change_pct": 2.43,
+      "price_eur": 164.99,
+      "pe_ratio": 54.87,
       "pe_source": "trailing",
-      "pb_ratio": 8.12,
-      "ps_ratio": 15.07,
+      "pb_ratio": 10.46,
+      "ps_ratio": 15.1,
       "beta": 2.4,
-      "market_cap": 158666129408,
-      "eps_ttm": 1.6,
-      "dividend_yield": 0.15,
+      "market_cap": 159012601856,
+      "eps_ttm": 3.22,
+      "dividend_yield": 0.14,
       "roe": 0.0864,
       "roa": 0.0473,
       "profit_margin": 0.1359,
@@ -6479,16 +6479,16 @@
       "short_ratio": 1.06,
       "short_pct_float": 0.0479,
       "shares_short": 35980548,
-      "52w_high": 307.38,
-      "52w_low": 65.87,
+      "52w_high": 308.04,
+      "52w_low": 66.01,
       "sector": "Technology",
       "country": "United States",
       "recommendation": "buy",
       "analyst_total": 38,
-      "analyst_target_mean": 237.48,
-      "analyst_target_high": 344.77,
-      "analyst_target_low": 135.11,
-      "analyst_upside_pct": 44.56,
+      "analyst_target_mean": 237.99,
+      "analyst_target_high": 345.51,
+      "analyst_target_low": 135.4,
+      "analyst_upside_pct": 44.24,
       "earnings_surprise": [
         {
           "period": "2026-01-31",
@@ -6521,31 +6521,55 @@
       ],
       "revenue_earnings_trend": [
         {
-          "period": "2025-10-31",
-          "revenue": 2074500000,
-          "revenue_source": "gross_profit+cost_of_revenue",
-          "net_income": 1901300000
-        },
-        {
           "period": "2026-01-31",
           "revenue": 2218700000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 396100000
         },
         {
           "period": "2026-04-30",
           "revenue": 2417800000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 34500000
         },
         {
           "period": "2026-07-31",
           "revenue": 2739300000,
-          "revenue_source": "gross_profit+cost_of_revenue",
+          "revenue_source": "total_revenue",
           "net_income": 308000000
+        },
+        {
+          "period": "2026-10-31",
+          "revenue": 3155200000,
+          "revenue_source": "total_revenue",
+          "net_income": null
         }
       ],
       "insider_transactions": [
+        {
+          "date": "2026-12-15",
+          "insider": "DURN DANIEL JAMES",
+          "title": "Chief Financial Offi",
+          "transaction": "",
+          "shares": 6469,
+          "value_usd": null
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "BHARATHI SANDEEP",
+          "title": "Officer",
+          "transaction": "",
+          "shares": 4713,
+          "value_usd": null
+        },
+        {
+          "date": "2026-12-15",
+          "insider": "MURPHY MATTHEW JOSEPH",
+          "title": "Chief Executive Offi",
+          "transaction": "Sale at price 152.10 per share.",
+          "shares": 7500,
+          "value_usd": 1140750
+        },
         {
           "date": "2026-12-01",
           "insider": "KOOPMANS CHRISTOPHER R",
@@ -6601,34 +6625,10 @@
           "transaction": "Sale at price 203.27 per share.",
           "shares": 10000,
           "value_usd": 2032700
-        },
-        {
-          "date": "2026-08-17",
-          "insider": "MURPHY MATTHEW JOSEPH",
-          "title": "Chief Executive Offi",
-          "transaction": "Sale at price 236.08 per share.",
-          "shares": 7500,
-          "value_usd": 1770600
-        },
-        {
-          "date": "2026-08-14",
-          "insider": "SCARPULLA JUSTIN",
-          "title": "Officer",
-          "transaction": "",
-          "shares": 3166,
-          "value_usd": null
-        },
-        {
-          "date": "2026-08-03",
-          "insider": "KOOPMANS CHRISTOPHER R",
-          "title": "President",
-          "transaction": "Sale at price 180.50 per share.",
-          "shares": 10000,
-          "value_usd": 1805000
         }
       ],
-      "chg_6m_pct": -34.13,
-      "chg_12m_pct": 136.26,
+      "chg_6m_pct": -38.87,
+      "chg_12m_pct": 129.36,
       "score": {
         "total": 47,
         "quality": 72,
@@ -6701,7 +6701,7 @@
           "value": [
             {
               "label": "P/B Ratio",
-              "value": 8.12,
+              "value": 10.46,
               "points": 0,
               "max": 35,
               "status": "ok",
@@ -6709,7 +6709,7 @@
             },
             {
               "label": "P/E Ratio",
-              "value": 110.19,
+              "value": 54.87,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -6725,7 +6725,7 @@
             },
             {
               "label": "P/S Ratio",
-              "value": 15.07,
+              "value": 15.1,
               "points": 0,
               "max": 10,
               "status": "ok",
@@ -6735,7 +6735,7 @@
           "momentum": [
             {
               "label": "12M Change",
-              "value": 136.26,
+              "value": 129.36,
               "points": 50,
               "max": 50,
               "status": "ok",
@@ -6743,7 +6743,7 @@
             },
             {
               "label": "6M Change",
-              "value": -34.13,
+              "value": -38.87,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -6751,7 +6751,7 @@
             },
             {
               "label": "52W Position",
-              "value": 40.75,
+              "value": 40.9,
               "points": 12,
               "max": 20,
               "status": "ok",
@@ -6759,7 +6759,7 @@
             },
             {
               "label": "Analyst Upside %",
-              "value": 44.56,
+              "value": 44.24,
               "points": null,
               "max": 0,
               "status": "info",
@@ -6773,12 +6773,12 @@
       "ticker": "SPYY.DE",
       "name": "SGASE1-STS.S.MSCI A.C.W U.E.  R",
       "isin": "IE00B44Z5B48",
-      "timestamp": "2026-12-17T20:59:47.731329",
-      "price_native": 283.6,
-      "prev_close": 274.9,
+      "timestamp": "2026-12-18T12:35:43.211064",
+      "price_native": 284.1,
+      "prev_close": 283.25,
       "currency": "EUR",
-      "change_pct": 3.16,
-      "price_eur": 283.6,
+      "change_pct": 0.3,
+      "price_eur": 284.1,
       "pe_ratio": null,
       "pe_source": "",
       "pb_ratio": null,
@@ -6819,13 +6819,13 @@
       "ticker": "EUNK.DE",
       "name": "iShsIII-C.MSCI Eu.U.E.EUR Acc R",
       "isin": "IE00B4K48X80",
-      "timestamp": "2026-12-17T20:59:48.114880",
-      "price_native": 104.02,
-      "prev_close": 102.72,
+      "timestamp": "2026-12-18T12:35:43.677055",
+      "price_native": 104.58,
+      "prev_close": 103.88,
       "currency": "EUR",
-      "change_pct": 1.27,
-      "price_eur": 104.02,
-      "pe_ratio": 16.33,
+      "change_pct": 0.67,
+      "price_eur": 104.58,
+      "pe_ratio": 16.42,
       "pe_source": "trailing",
       "pb_ratio": null,
       "ps_ratio": null,
@@ -6865,13 +6865,13 @@
       "ticker": "SEMI.AS",
       "name": "iShares MSCI Global Semiconduct",
       "isin": "IE000I8KRLL9",
-      "timestamp": "2026-12-17T20:59:48.559322",
-      "price_native": 16.24,
-      "prev_close": 14.796,
+      "timestamp": "2026-12-18T12:35:44.136206",
+      "price_native": 16.168,
+      "prev_close": 16.24,
       "currency": "USD",
-      "change_pct": 9.76,
-      "price_eur": 15.13,
-      "pe_ratio": 20.28,
+      "change_pct": -0.44,
+      "price_eur": 15.1,
+      "pe_ratio": 20.19,
       "pe_source": "trailing",
       "pb_ratio": null,
       "ps_ratio": null,
@@ -6894,8 +6894,8 @@
       "short_ratio": null,
       "short_pct_float": null,
       "shares_short": null,
-      "52w_high": 22.91,
-      "52w_low": 9.78,
+      "52w_high": 22.96,
+      "52w_low": 9.92,
       "sector": "",
       "country": "",
       "analyst_total": 0,
@@ -6911,12 +6911,12 @@
       "ticker": "QDVE.DE",
       "name": "iShsV-S&P 500 Inf.Te.Sec.U.ETFR",
       "isin": "IE00B3WJKG14",
-      "timestamp": "2026-12-17T20:59:48.944539",
-      "price_native": 41.745,
-      "prev_close": 39.27,
+      "timestamp": "2026-12-18T12:35:44.600893",
+      "price_native": 42.0,
+      "prev_close": 41.755,
       "currency": "EUR",
-      "change_pct": 6.3,
-      "price_eur": 41.74,
+      "change_pct": 0.59,
+      "price_eur": 42.0,
       "pe_ratio": null,
       "pe_source": "",
       "pb_ratio": null,
@@ -6957,12 +6957,12 @@
       "ticker": "IS3N.DE",
       "name": "iShs Core MSCI EM IMI U.ETF   R",
       "isin": "IE00BKM4GZ66",
-      "timestamp": "2026-12-17T20:59:49.297265",
-      "price_native": 44.679,
-      "prev_close": 43.104,
+      "timestamp": "2026-12-18T12:35:45.069488",
+      "price_native": 44.26,
+      "prev_close": 44.636,
       "currency": "EUR",
-      "change_pct": 3.65,
-      "price_eur": 44.68,
+      "change_pct": -0.84,
+      "price_eur": 44.26,
       "pe_ratio": null,
       "pe_source": "",
       "pb_ratio": null,
@@ -6987,7 +6987,7 @@
       "short_pct_float": null,
       "shares_short": null,
       "52w_high": 51.01,
-      "52w_low": 37.07,
+      "52w_low": 37.43,
       "sector": "",
       "country": "",
       "analyst_total": 0,
@@ -7000,6 +7000,6 @@
       "insider_transactions": []
     }
   ],
-  "updated": "2026-12-17T20:59:49.664825",
+  "updated": "2026-12-18T12:35:45.553378",
   "count": 32
 }
