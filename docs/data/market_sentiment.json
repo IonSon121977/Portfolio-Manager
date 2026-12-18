@@ -1,47 +1,47 @@
 {
   "composite": {
-    "score": 48,
+    "score": 50,
     "label": "Neutral",
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 18.55,
+        "value": 18.17,
         "score": 60,
         "interpretation": "Calm",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.876,
-        "vix": 18.55,
-        "vix3m": 21.17,
+        "value": 0.873,
+        "vix": 18.17,
+        "vix3m": 20.81,
         "score": 60,
         "interpretation": "VIX below 3-month VIX",
         "contribution": 1.0,
         "weight_pct": 10.0
       },
       "hy_spread": {
-        "value": 3.89,
-        "date": "2026-12-16",
+        "value": 3.71,
+        "date": "2026-12-17",
         "score": 60,
         "interpretation": "Low spread",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "sp500": {
-        "value": 7286.2002,
-        "ma50": 7438.72,
-        "pct_from_ma": -2.05,
+        "value": 7293.96,
+        "ma50": 7438.8752,
+        "pct_from_ma": -1.95,
         "above_ma50": false,
-        "score": 35,
+        "score": 45,
         "interpretation": "Downtrend",
-        "contribution": -3.8,
+        "contribution": -1.2,
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 10021.123,
-        "ma50": 10163.7463,
-        "pct_from_ma": -1.4,
+        "value": 10139.5664,
+        "ma50": 10166.1151,
+        "pct_from_ma": -0.26,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -49,9 +49,9 @@
         "weight_pct": 10.0
       },
       "dax": {
-        "value": 25444.1992,
-        "ma50": 25653.5448,
-        "pct_from_ma": -0.82,
+        "value": 25464.8809,
+        "ma50": 25653.9585,
+        "pct_from_ma": -0.74,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0678,
+        "value": 1.0692,
         "ma50": 1.1032,
-        "pct_from_ma": -3.21,
+        "pct_from_ma": -3.08,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,64 +77,64 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 18.55,
+      "price": 18.17,
       "prev": 20.38,
-      "chg_pct": -8.98,
-      "ma50": 21.3662,
+      "chg_pct": -10.84,
+      "ma50": 21.3586,
       "above_ma50": false
     },
     "vix_term": {
       "ticker": "^VIX3M",
       "label": "3-month VIX",
-      "price": 21.17,
+      "price": 20.81,
       "prev": 22.01,
-      "chg_pct": -3.82,
-      "ma50": 21.9328,
+      "chg_pct": -5.45,
+      "ma50": 21.9256,
       "above_ma50": false
     },
     "sp500": {
       "ticker": "^GSPC",
       "label": "S&P 500",
-      "price": 7286.2002,
+      "price": 7293.96,
       "prev": 7196.6001,
-      "chg_pct": 1.25,
-      "ma50": 7438.72,
+      "chg_pct": 1.35,
+      "ma50": 7438.8752,
       "above_ma50": false
     },
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 10021.123,
+      "price": 10139.5664,
       "prev": 10180.0303,
-      "chg_pct": -1.56,
-      "ma50": 10163.7463,
+      "chg_pct": -0.4,
+      "ma50": 10166.1151,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 25444.1992,
+      "price": 25464.8809,
       "prev": 25175.5098,
-      "chg_pct": 1.07,
-      "ma50": 25653.5448,
+      "chg_pct": 1.15,
+      "ma50": 25653.9585,
       "above_ma50": false
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0678,
+      "price": 1.0692,
       "prev": 1.0672,
-      "chg_pct": 0.06,
+      "chg_pct": 0.19,
       "ma50": 1.1032,
       "above_ma50": false
     },
     "hy_spread": {
       "ticker": "BAMLH0A0HYM2",
       "label": "US high-yield spread",
-      "price": 3.89,
-      "date": "2026-12-16",
+      "price": 3.71,
+      "date": "2026-12-17",
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-18T16:09:42.065758"
+  "updated": "2026-12-18T18:00:37.701592"
 }
