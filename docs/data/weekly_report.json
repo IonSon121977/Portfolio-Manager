@@ -1,115 +1,117 @@
 {
-  "week_from": "Mon 14 Dec",
-  "week_to": "Fri 18 Dec",
-  "week_from_iso": "2026-12-14",
-  "week_to_iso": "2026-12-18",
-  "earnings": {
-    "ORCL": [
+  "week_from": "Mon 21 Dec",
+  "week_to": "Fri 25 Dec",
+  "week_from_iso": "2026-12-21",
+  "week_to_iso": "2026-12-25",
+  "earnings": {},
+  "dividends": {
+    "AVGO": [
       {
-        "date": "2026-12-14",
-        "hour": "",
-        "eps_estimate": 1.89,
-        "eps_actual": null,
-        "revenue_est": 21315473520.0,
-        "revenue_act": null,
-        "quarter": 4,
-        "year": 2026,
-        "ticker": "ORCL",
-        "name": "Oracle"
-      }
-    ],
-    "MU": [
-      {
-        "date": "2026-12-17",
-        "hour": "",
-        "eps_estimate": 38.32,
-        "eps_actual": null,
-        "revenue_est": 61987453200.0,
-        "revenue_act": null,
-        "quarter": 4,
-        "year": 2026,
-        "ticker": "MU",
-        "name": "Micron Technology Inc."
+        "ex_date": "2026-12-21",
+        "pay_date": "2026-12-31",
+        "record_date": "",
+        "amount": 0.65,
+        "currency": "USD",
+        "freq": "",
+        "ticker": "AVGO",
+        "name": "Broadcom Inc."
       }
     ]
   },
-  "dividends": {},
   "splits": {},
   "ipos": [],
-  "earnings_calendar": [
-    {
-      "date": "2026-12-14",
-      "hour": "",
-      "eps_estimate": 1.89,
-      "eps_actual": null,
-      "revenue_est": 21315473520.0,
-      "revenue_act": null,
-      "quarter": 4,
-      "year": 2026,
-      "ticker": "ORCL",
-      "name": "Oracle"
-    },
-    {
-      "date": "2026-12-17",
-      "hour": "",
-      "eps_estimate": 38.32,
-      "eps_actual": null,
-      "revenue_est": 61987453200.0,
-      "revenue_act": null,
-      "quarter": 4,
-      "year": 2026,
-      "ticker": "MU",
-      "name": "Micron Technology Inc."
-    }
-  ],
+  "earnings_calendar": [],
   "dividend_calendar": [
     {
       "ex_date": "2026-12-21",
-      "pay_date": "2026-09-30",
+      "pay_date": "2026-12-31",
       "record_date": "",
       "amount": 0.65,
       "currency": "USD",
       "freq": "",
       "ticker": "AVGO",
       "name": "Broadcom Inc."
+    },
+    {
+      "ex_date": "2027-01-08",
+      "pay_date": "2026-10-23",
+      "record_date": "",
+      "amount": 0.5,
+      "currency": "USD",
+      "freq": "",
+      "ticker": "ORCL",
+      "name": "Oracle"
+    },
+    {
+      "ex_date": "2027-01-08",
+      "pay_date": "2027-01-28",
+      "record_date": "",
+      "amount": 0.06,
+      "currency": "USD",
+      "freq": "",
+      "ticker": "MRVL",
+      "name": "Marvell Technology"
     }
   ],
   "what_changed": {
-    "since": "2026-12-12",
+    "since": "2026-12-13",
     "baseline": false,
     "grade_changes": [],
-    "target_changes": [],
-    "new_dates": [],
+    "target_changes": [
+      {
+        "ticker": "ORCL",
+        "name": "Oracle",
+        "from": 208.44,
+        "to": 191.55,
+        "pct": -8.1
+      }
+    ],
+    "new_dates": [
+      {
+        "type": "Ex-dividend",
+        "ticker": "ORCL",
+        "name": "Oracle",
+        "date": "2027-01-08",
+        "detail": "USD 0.50"
+      },
+      {
+        "type": "Ex-dividend",
+        "ticker": "MRVL",
+        "name": "Marvell Technology",
+        "date": "2027-01-08",
+        "detail": "USD 0.06"
+      }
+    ],
     "movers": [
       {
-        "ticker": "BTC-USD",
-        "name": "Bitcoin",
-        "chg_1w_pct": 11.26
+        "ticker": "SMSN.L",
+        "name": "Samsung Electronics GDR",
+        "chg_1w_pct": -65.38
       },
       {
-        "ticker": "AVGO",
-        "name": "Broadcom Inc.",
-        "chg_1w_pct": 11.12
-      },
-      {
-        "ticker": "NVDA",
-        "name": "NVIDIA",
-        "chg_1w_pct": -7.69
+        "ticker": "ORCL",
+        "name": "Oracle",
+        "chg_1w_pct": 25.01
       },
       {
         "ticker": "AMD",
         "name": "Advanced Micro Devices",
-        "chg_1w_pct": -6.4
+        "chg_1w_pct": 23.06
       },
       {
-        "ticker": "INTC",
-        "name": "Intel",
-        "chg_1w_pct": -6.15
+        "ticker": "ANET",
+        "name": "Arista Networks",
+        "chg_1w_pct": 20.34
+      },
+      {
+        "ticker": "MRVL",
+        "name": "Marvell Technology",
+        "chg_1w_pct": 18.7
       }
     ],
     "health": [
-      "Broker rating feed looks stale: newest rating is 2026-11-12 (30 days old). Yahoo may have stopped updating it."
+      "Broker rating feed looks stale: newest rating is 2026-11-12 (36 days old). Yahoo may have stopped updating it."
     ]
   },
-  "generated": "2026-12-13T01:02:17.742032"
+  "generated": "2026-12-19T14:56:03.553233"
 }
