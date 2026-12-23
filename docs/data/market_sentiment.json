@@ -1,23 +1,23 @@
 {
   "composite": {
-    "score": 54,
+    "score": 53,
     "label": "Neutral",
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 17.15,
+        "value": 16.98,
         "score": 60,
         "interpretation": "Calm",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.862,
-        "vix": 17.15,
-        "vix3m": 19.89,
-        "score": 60,
-        "interpretation": "VIX below 3-month VIX",
-        "contribution": 1.0,
+        "value": 0.849,
+        "vix": 16.98,
+        "vix3m": 19.99,
+        "score": 70,
+        "interpretation": "VIX well below 3-month VIX",
+        "contribution": 2.0,
         "weight_pct": 10.0
       },
       "hy_spread": {
@@ -29,9 +29,9 @@
         "weight_pct": 15.0
       },
       "sp500": {
-        "value": 7349.1602,
-        "ma50": 7429.775,
-        "pct_from_ma": -1.09,
+        "value": 7327.5801,
+        "ma50": 7420.1818,
+        "pct_from_ma": -1.25,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -39,19 +39,19 @@
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 10125.6201,
-        "ma50": 10118.276,
-        "pct_from_ma": 0.07,
-        "above_ma50": true,
-        "score": 55,
-        "interpretation": "Uptrend",
-        "contribution": 0.5,
+        "value": 9615.3691,
+        "ma50": 10065.8476,
+        "pct_from_ma": -4.48,
+        "above_ma50": false,
+        "score": 35,
+        "interpretation": "Downtrend",
+        "contribution": -1.5,
         "weight_pct": 10.0
       },
       "dax": {
-        "value": 26295.7891,
-        "ma50": 25684.8621,
-        "pct_from_ma": 2.38,
+        "value": 26389.1504,
+        "ma50": 25686.7293,
+        "pct_from_ma": 2.73,
         "above_ma50": true,
         "score": 65,
         "interpretation": "Uptrend",
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0677,
+        "value": 1.0672,
         "ma50": 1.1003,
-        "pct_from_ma": -2.96,
+        "pct_from_ma": -3.01,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,54 +77,54 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 17.15,
+      "price": 16.98,
       "prev": 17.0,
-      "chg_pct": 0.88,
-      "ma50": 21.4164,
+      "chg_pct": -0.12,
+      "ma50": 21.413,
       "above_ma50": false
     },
     "vix_term": {
       "ticker": "^VIX3M",
       "label": "3-month VIX",
-      "price": 19.89,
-      "prev": 20.29,
-      "chg_pct": -1.97,
-      "ma50": 21.9576,
+      "price": 19.99,
+      "prev": 19.89,
+      "chg_pct": 0.5,
+      "ma50": 21.9988,
       "above_ma50": false
     },
     "sp500": {
       "ticker": "^GSPC",
       "label": "S&P 500",
-      "price": 7349.1602,
-      "prev": 7301.3301,
-      "chg_pct": 0.66,
-      "ma50": 7429.775,
+      "price": 7327.5801,
+      "prev": 7349.1602,
+      "chg_pct": -0.29,
+      "ma50": 7420.1818,
       "above_ma50": false
     },
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 10125.6201,
-      "prev": 10194.4102,
-      "chg_pct": -0.67,
-      "ma50": 10118.276,
-      "above_ma50": true
+      "price": 9615.3691,
+      "prev": 10125.6201,
+      "chg_pct": -5.04,
+      "ma50": 10065.8476,
+      "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 26295.7891,
+      "price": 26389.1504,
       "prev": 25786.9707,
-      "chg_pct": 1.97,
-      "ma50": 25684.8621,
+      "chg_pct": 2.34,
+      "ma50": 25686.7293,
       "above_ma50": true
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0677,
+      "price": 1.0672,
       "prev": 1.0707,
-      "chg_pct": -0.28,
+      "chg_pct": -0.32,
       "ma50": 1.1003,
       "above_ma50": false
     },
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-23T13:38:56.567130"
+  "updated": "2026-12-23T15:43:40.640725"
 }
