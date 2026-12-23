@@ -5,33 +5,33 @@
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 16.98,
+        "value": 16.45,
         "score": 60,
         "interpretation": "Calm",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.849,
-        "vix": 16.98,
-        "vix3m": 19.99,
+        "value": 0.836,
+        "vix": 16.45,
+        "vix3m": 19.68,
         "score": 70,
         "interpretation": "VIX well below 3-month VIX",
         "contribution": 2.0,
         "weight_pct": 10.0
       },
       "hy_spread": {
-        "value": 3.57,
-        "date": "2026-12-21",
+        "value": 3.58,
+        "date": "2026-12-22",
         "score": 60,
         "interpretation": "Low spread",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "sp500": {
-        "value": 7327.5801,
-        "ma50": 7420.1818,
-        "pct_from_ma": -1.25,
+        "value": 7333.9102,
+        "ma50": 7420.3084,
+        "pct_from_ma": -1.16,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -39,9 +39,9 @@
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 9615.3691,
-        "ma50": 10065.8476,
-        "pct_from_ma": -4.48,
+        "value": 9631.6816,
+        "ma50": 10066.1738,
+        "pct_from_ma": -4.32,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -49,9 +49,9 @@
         "weight_pct": 10.0
       },
       "dax": {
-        "value": 26389.1504,
-        "ma50": 25686.7293,
-        "pct_from_ma": 2.73,
+        "value": 26305.6191,
+        "ma50": 25685.0587,
+        "pct_from_ma": 2.42,
         "above_ma50": true,
         "score": 65,
         "interpretation": "Uptrend",
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0672,
+        "value": 1.0675,
         "ma50": 1.1003,
-        "pct_from_ma": -3.01,
+        "pct_from_ma": -2.98,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,64 +77,64 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 16.98,
+      "price": 16.45,
       "prev": 17.0,
-      "chg_pct": -0.12,
-      "ma50": 21.413,
+      "chg_pct": -3.24,
+      "ma50": 21.4024,
       "above_ma50": false
     },
     "vix_term": {
       "ticker": "^VIX3M",
       "label": "3-month VIX",
-      "price": 19.99,
+      "price": 19.68,
       "prev": 19.89,
-      "chg_pct": 0.5,
-      "ma50": 21.9988,
+      "chg_pct": -1.06,
+      "ma50": 21.9926,
       "above_ma50": false
     },
     "sp500": {
       "ticker": "^GSPC",
       "label": "S&P 500",
-      "price": 7327.5801,
+      "price": 7333.9102,
       "prev": 7349.1602,
-      "chg_pct": -0.29,
-      "ma50": 7420.1818,
+      "chg_pct": -0.21,
+      "ma50": 7420.3084,
       "above_ma50": false
     },
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 9615.3691,
+      "price": 9631.6816,
       "prev": 10125.6201,
-      "chg_pct": -5.04,
-      "ma50": 10065.8476,
+      "chg_pct": -4.88,
+      "ma50": 10066.1738,
       "above_ma50": false
     },
     "dax": {
       "ticker": "^GDAXI",
       "label": "DAX",
-      "price": 26389.1504,
+      "price": 26305.6191,
       "prev": 25786.9707,
-      "chg_pct": 2.34,
-      "ma50": 25686.7293,
+      "chg_pct": 2.01,
+      "ma50": 25685.0587,
       "above_ma50": true
     },
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0672,
+      "price": 1.0675,
       "prev": 1.0707,
-      "chg_pct": -0.32,
+      "chg_pct": -0.3,
       "ma50": 1.1003,
       "above_ma50": false
     },
     "hy_spread": {
       "ticker": "BAMLH0A0HYM2",
       "label": "US high-yield spread",
-      "price": 3.57,
-      "date": "2026-12-21",
+      "price": 3.58,
+      "date": "2026-12-22",
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-23T15:43:40.640725"
+  "updated": "2026-12-23T17:10:28.802819"
 }
