@@ -1,5 +1,11 @@
 [
   {
+    "ts": "2026-12-25 20:27 UTC",
+    "type": "health",
+    "ticker": "",
+    "message": "FRED returned no US CPI / payrolls / Eurozone HICP date for the next 4 weeks (each is monthly) - see the Fundamentals log"
+  },
+  {
     "ts": "2026-12-25 15:10 UTC",
     "type": "52w_high",
     "ticker": "ALV.DE",
@@ -2992,11 +2998,5 @@
     "type": "movement",
     "ticker": "AVGO",
     "message": "AVGO UP [CROSSED 3%] | vs morning: +4.7% | vs last check: +4.7% (morning EUR 284.94, last EUR 284.94, now EUR 298.36)"
-  },
-  {
-    "ts": "2026-11-10 15:09 UTC",
-    "type": "movement",
-    "ticker": "AMD",
-    "message": "AMD UP [CROSSED 3%] | vs morning: +5.7% | vs last check: +5.7% (morning EUR 453.60, last EUR 453.60, now EUR 479.65)"
   }
 ]
