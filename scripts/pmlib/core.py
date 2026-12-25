@@ -80,7 +80,6 @@ def save_config(cfg: dict):
         safe["alerts"]["email_to"]       = ""
     # share counts from the HOLDINGS secret are never written back (public repo)
     strip_for_saving(safe, bool(os.environ.get("GITHUB_ACTIONS")))
-    # preserve morning_prices and last_prices — never wipe them
     CONFIG_F.write_text(json.dumps(safe, indent=2))
 
 

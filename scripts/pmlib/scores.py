@@ -20,6 +20,11 @@ except where noted). Rules:
     that is where Yahoo's ratios have been seen to go wrong). Shown as a data warning.
   - P/E: Yahoo's trailing P/E, else its forward P/E (there is no trailing one after a loss
     year); a forward P/E is labelled "P/E Ratio (forward)" in the breakdown.
+  - Profit margin and P/E use the average net margin of the last 3-5 full years when Yahoo has
+    them (fundamentals.fetch_margin_history), otherwise the last 12 months.
+  - No score at all when Yahoo's P/E contradicts price / earnings per share (contradiction()).
+  - "group" (High / Middle / Low) is what the dashboard shows. The score is a rough sorting aid;
+    nothing shows that it predicts returns.
   - Momentum = 12-month and 6-month price change in EUR + position in the 52-week range.
     Analyst upside is shown for information only (no points).
 The bands and weights are design choices, not taken from a published model.
@@ -31,6 +36,8 @@ WEIGHTS = {"quality": 0.40, "value": 0.35, "momentum": 0.25}
 FINANCIAL_SECTORS = {"Financial Services"}
 MIN_PILLAR_SHARE = 0.5          # of the pillar's applicable weight
 MIN_PILLARS = 2
+GROUPS = ((65, "High"), (50, "Middle"), (0, "Low"))     # total >= bound; the project's own choice
+MAX_PE_GAP = 0.10               # Yahoo's P/E may differ this much from price / earnings per share
 
 # value -> True if believable; outside -> "implausible", left out
 PLAUSIBLE = {
@@ -70,6 +77,27 @@ def _band_low(v, bands):
     return bands[-1][1], bands[-1][2]
 
 
+def group_of(total) -> str:
+    """High / Middle / Low: a few points are within the noise, so no exact ranking is shown."""
+    return "" if total is None else next(g for bound, g in GROUPS if total >= bound)
+
+
+def contradiction(h: dict) -> str:
+    """
+    Reason when Yahoo's figures contradict each other, else "". Its trailing P/E must be price /
+    earnings per share; SMSN.L had 2.2 instead of 6.4 because Yahoo mixes two prices of the stock.
+    Then nothing that uses the price can be trusted and the stock gets no score.
+    """
+    pe, eps, price = _num(h.get("pe_ratio")), _num(h.get("eps_ttm")), _num(h.get("price_native"))
+    if h.get("pe_source") != "trailing" or not pe or not price or not eps or abs(eps) < 0.05:
+        return ""
+    calc = price / eps
+    if abs(pe - calc) <= MAX_PE_GAP * abs(calc):
+        return ""
+    return (f"No score: Yahoo's figures contradict each other (P/E {pe:.1f}, but price / earnings "
+            f"per share = {calc:.1f})")
+
+
 def _inputs(h: dict) -> dict:
     price, lo, hi = _num(h.get("price_eur")), _num(h.get("52w_low")), _num(h.get("52w_high"))
     pos = None
@@ -77,12 +105,20 @@ def _inputs(h: dict) -> dict:
         pos = min(100.0, max(0.0, (price - lo) / (hi - lo) * 100))
     fcf, mcap = _num(h.get("free_cashflow")), _num(h.get("market_cap"))
     de = _num(h.get("debt_to_equity"))
+    margin, pe, ps = _pct(h.get("profit_margin")), _num(h.get("pe_ratio")), _num(h.get("ps_ratio"))
+    # Average margin of 3-5 years instead of the last 12 months, and the P/E that follows from it
+    # (price / sales : average margin), so a record year does not look both excellent and cheap.
+    avg = _num((h.get("margin_history") or {}).get("margin_pct"))
+    if avg is not None:
+        margin = avg
+        if avg and ps is not None and PLAUSIBLE["ps"](ps):
+            pe = ps / (avg / 100)
     return {
-        "roe": _pct(h.get("roe")), "margin": _pct(h.get("profit_margin")),
+        "roe": _pct(h.get("roe")), "margin": margin,
         "gmargin": _pct(h.get("gross_margin")), "rev_growth": _pct(h.get("revenue_growth")),
         "de": None if de is None else de / 100,                      # Yahoo: percent
         "cr": _num(h.get("current_ratio")), "qr": _num(h.get("quick_ratio")),
-        "pb": _num(h.get("pb_ratio")), "pe": _num(h.get("pe_ratio")), "ps": _num(h.get("ps_ratio")),
+        "pb": _num(h.get("pb_ratio")), "pe": pe, "ps": ps,
         "fcf_yield": fcf / mcap * 100 if fcf is not None and mcap and mcap > 0 else None,
         "chg_12m": _num(h.get("chg_12m_pct")), "chg_6m": _num(h.get("chg_6m_pct")),
         "pos52": pos, "upside": _num(h.get("analyst_upside_pct")),
@@ -151,10 +187,12 @@ _INFO = [
 
 
 def calc_score(h: dict) -> dict:
-    """-> {"total", "quality", "value", "momentum", "coverage": {"used", "of"}, "warnings",
+    """-> {"total", "group", "quality", "value", "momentum", "coverage": {"used", "of"}, "warnings",
            "items": {pillar: [{label, value, points, max, status, reason}]}}"""
     x = _inputs(h)
     financial = (h.get("sector") or "") in FINANCIAL_SECTORS
+    years = (h.get("margin_history") or {}).get("years")
+    avg_pe = bool(years) and x["pe"] != _num(h.get("pe_ratio"))
     items = {p: [] for p in WEIGHTS}
     got = {p: [0.0, 0.0, 0.0] for p in WEIGHTS}      # points, usable max, applicable max
     used = of = 0
@@ -162,7 +200,11 @@ def calc_score(h: dict) -> dict:
         v = x[key]
         item = {"label": label, "value": None if v is None else round(v, 2), "points": None,
                 "max": mx}
-        if key == "pe" and v is not None and h.get("pe_source") == "forward":
+        if key == "margin" and years:
+            item["label"] = f"Profit Margin ({years}-year average)"
+        elif key == "pe" and avg_pe:
+            item["label"] = f"P/E Ratio ({years}-year average margin)"
+        elif key == "pe" and v is not None and h.get("pe_source") == "forward":
             item["label"] = "P/E Ratio (forward)"
         if financial and not_fin:
             item.update(status="n/a", reason="Not applicable to banks / insurers")
@@ -205,5 +247,9 @@ def calc_score(h: dict) -> dict:
     if quote and fin and quote != fin:
         warnings.append(f"Quoted in {quote}, company reports in {fin}: Yahoo's valuation "
                         f"ratios may be distorted")
-    return {"total": total, **pillars, "coverage": {"used": used, "of": of},
+    problem = contradiction(h)
+    if problem:
+        total, pillars = None, {p: None for p in pillars}
+        warnings.insert(0, problem)
+    return {"total": total, "group": group_of(total), **pillars, "coverage": {"used": used, "of": of},
             "warnings": warnings, "items": items}

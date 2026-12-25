@@ -15,6 +15,12 @@ from .exposure import compute_exposure
 
 PRIVATE_KEYS = ("shares", "value_eur")
 
+# Weights and exposure are published with one decimal (owner's choice, Dec 2026). With two decimals and
+# the public prices, the numbers of (whole) shares and the portfolio value could be worked out.
+WEIGHT_DECIMALS = 1
+
+BENCHMARK = "SPYY.DE"        # MSCI ACWI: the world index the portfolio is compared with
+
 
 def _rows(snapshot: dict) -> list:
     return [r for r in snapshot.get("stocks", []) + snapshot.get("etfs", []) if not r.get("error")]
@@ -48,6 +54,36 @@ def portfolio_fx_split(snapshot: dict, period: str) -> dict:
     return {"local_pct": round(local * 100, 2), "fx_pct": round(((now / before) / (1 + local) - 1) * 100, 2)}
 
 
+def _with_day_eur(snapshot: dict) -> dict:
+    """Same rows, "day_eur" = day change incl. currency (trading currency only if FX is unknown)."""
+    def row(r):
+        d = r.get("chg_day_pct")
+        return dict(r, day_eur=d if d is not None else r.get("change_pct"))
+    return {k: [row(r) for r in snapshot.get(k, [])] for k in ("stocks", "etfs")}
+
+
+def benchmark(snapshot: dict, total: float):
+    """The world index ETF's own changes in EUR, or None when it has no usable price."""
+    for r in _with_day_eur(snapshot)["etfs"]:
+        if r.get("ticker") == BENCHMARK and not r.get("error") and not r.get("stale"):
+            v = r.get("value_eur") or 0
+            return {"ticker": BENCHMARK, "day_pct": r["day_eur"], "w1_pct": r.get("chg_1w_pct"),
+                    "m1_pct": r.get("chg_1m_pct"),
+                    "weight_pct": round(v / total * 100, WEIGHT_DECIMALS) if total > 0 and v > 0 else None}
+    return None
+
+
+def _rounded(obj):
+    """Every number of the exposure view with WEIGHT_DECIMALS; lines that become 0.0 are dropped."""
+    if isinstance(obj, float):
+        return round(obj, WEIGHT_DECIMALS)
+    if isinstance(obj, dict):
+        return {k: _rounded(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [r for r in map(_rounded, obj) if not (isinstance(r, dict) and r.get("pct", 1) == 0)]
+    return obj
+
+
 def public_snapshot(snapshot: dict, cfg: dict) -> dict:
     holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
     isin  = {h["ticker"]: h["isin"] for h in holdings if h.get("ticker") and h.get("isin")}
@@ -57,19 +93,20 @@ def public_snapshot(snapshot: dict, cfg: dict) -> dict:
     pub = copy.deepcopy(snapshot)
     for r in pub.get("stocks", []) + pub.get("etfs", []):
         v = r.get("value_eur") or 0
-        r["weight_pct"] = round(v / total * 100, 2) if total > 0 and v > 0 else None
+        r["weight_pct"] = round(v / total * 100, WEIGHT_DECIMALS) if total > 0 and v > 0 else None
         for k in PRIVATE_KEYS:
             r.pop(k, None)
     pub.pop("total_eur", None)
     pub.pop("week_start_eur", None)
     pub["portfolio"] = {
-        "day_pct": portfolio_change(snapshot, "change_pct"),
+        "day_pct": portfolio_change(_with_day_eur(snapshot), "day_eur"),
         "w1_pct":  portfolio_change(snapshot, "chg_1w_pct"),
         "m1_pct":  portfolio_change(snapshot, "chg_1m_pct"),
         "w1_split": portfolio_fx_split(snapshot, "1w"),
         "m1_split": portfolio_fx_split(snapshot, "1m"),
+        "benchmark": benchmark(snapshot, total),
     }
-    pub["exposure"] = compute_exposure(snapshot, isin, names)
+    pub["exposure"] = _rounded(compute_exposure(snapshot, isin, names))
     return pub
 
 

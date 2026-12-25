@@ -7,6 +7,7 @@ from .core import DATA_DIR, load_json, log, save_json
 # the companies "via ETFs" in the exposure. The provider files have every holding; Yahoo's
 # fallback gives at most 10.
 ETF_TOP_N = 30
+ALL_HOLDINGS = 100_000     # "no limit": the ETF overlap needs every holding
 
 # iShares product ID map (module level so scripts/refresh_etf_holdings.py can use it).
 # SXRV.DE (iShares NASDAQ 100) removed Dec 2026 (owner no longer follows it); to add it back:

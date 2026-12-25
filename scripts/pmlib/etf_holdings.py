@@ -7,13 +7,14 @@ of each iShares / SSGA ETF: top holdings + sector / currency / country split.
 get_etf_holdings_with_meta() also reports WHERE the data came from, so the dashboard can
 show "iShares, as of ..." / "cached, as of ..." / "yfinance (top 10 only)".
 For iShares and SSGA, meta also carries "breakdown": the sector / currency / country split
-(price_digest moves it to the ETF row; compute_exposure uses it).
+(price_digest moves it to the ETF row; compute_exposure uses it), and after a download
+"all_holdings": every holding, for the ETF overlap only (never saved).
 """
 
 from datetime import date
 
 from .core import log
-from .etf_common import (ETF_TOP_N, ISHARES_PRODUCTS, SSGA_PRODUCTS, _etf_cache_load,
+from .etf_common import (ALL_HOLDINGS, ETF_TOP_N, ISHARES_PRODUCTS, SSGA_PRODUCTS, _etf_cache_load,
                          _etf_cache_store)
 from .etf_ishares import get_ishares_data
 from .etf_ssga import get_ssga_data
@@ -42,7 +43,8 @@ def get_etf_holdings_with_meta(ticker: str, max_holdings: int = ETF_TOP_N,
     """-> (holdings, meta) with meta = {source, as_of, full_list[, breakdown]}."""
     if ticker in ISHARES_PRODUCTS:
         try:
-            results, breakdown = get_ishares_data(ticker, max_holdings)
+            every, breakdown = get_ishares_data(ticker, ALL_HOLDINGS)
+            results = every[:max_holdings]
             if results:
                 log.info(f"    iShares: {len(results)} holdings for {ticker}" +
                          (f", {len(breakdown.get('sectors') or {})} sectors / "
@@ -50,7 +52,7 @@ def get_etf_holdings_with_meta(ticker: str, max_holdings: int = ETF_TOP_N,
                           f"{len(breakdown.get('countries') or {})} countries" if breakdown
                           else ", no sector / currency split"))
                 _etf_cache_store(ticker, results, breakdown)
-                return results, dict(_meta("ishares"), breakdown=breakdown)
+                return results, dict(_meta("ishares"), breakdown=breakdown, all_holdings=every)
             log.warning(f"    iShares returned 0 usable rows for {ticker}")
         except Exception as e:
             log.warning(f"    iShares failed for {ticker}: {e}")
@@ -60,13 +62,14 @@ def get_etf_holdings_with_meta(ticker: str, max_holdings: int = ETF_TOP_N,
 
     if ticker in SSGA_PRODUCTS:
         try:
-            results, breakdown = get_ssga_data(ticker, max_holdings)
+            every, breakdown = get_ssga_data(ticker, ALL_HOLDINGS)
+            results = every[:max_holdings]
             if results:
                 log.info(f"    SSGA xlsx: {len(results)} holdings for {ticker}" +
                          (f", {len((breakdown or {}).get('countries') or {})} countries"
                           if breakdown else ", no sector / currency split"))
                 _etf_cache_store(ticker, results, breakdown)
-                return results, dict(_meta("ssga"), breakdown=breakdown)
+                return results, dict(_meta("ssga"), breakdown=breakdown, all_holdings=every)
             log.warning(f"    SSGA xlsx returned 0 usable rows for {ticker}")
         except Exception as e:
             log.warning(f"    SSGA xlsx failed for {ticker}: {e}")

@@ -9,6 +9,8 @@ So the % includes the currency effect: what happened to money held in EUR.
 fx_*_pct = currency effect; (1 + chg) = (1 + local) x (1 + fx). For ETFs the effect of the
 currencies of their holdings is estimated in fx_effect.py.
 
+Day = change since the previous close, also in EUR (day_change).
+
 "Now" is the snapshot's current price_eur (current rate). Closes are split-adjusted but not
 dividend-adjusted (auto_adjust=False), so this is a price change, not a total return.
 
@@ -87,6 +89,28 @@ def compute_changes(price_eur_now, closes: dict, currency: str, fx_hist: dict,
     return out
 
 
+def day_change(change_pct, closes: dict, currency: str, fx_hist: dict, today: date) -> dict:
+    """
+    Change since the previous close in EUR: the price change in the trading currency (change_pct,
+    from the quote) times the currency's move since that day.
+    {"chg_day_pct": .., "fx_day_pct": ..}, None values when the exchange rate is not known.
+    """
+    out = {"chg_day_pct": None, "fx_day_pct": None}
+    days = sorted(d for d in closes if d <= today)
+    if change_pct is None:
+        return out
+    if (currency or "EUR").upper() == "EUR":
+        return {"chg_day_pct": round(change_pct, 2), "fx_day_pct": 0.0}
+    if len(days) < 2:
+        return out
+    then, now = fx_rate_on(currency, days[-2], fx_hist), fx_rate_on(currency, today, fx_hist)
+    if then and now:
+        fx = now / then - 1
+        out["fx_day_pct"]  = round(fx * 100, 2)
+        out["chg_day_pct"] = round(((1 + change_pct / 100) * (1 + fx) - 1) * 100, 2)
+    return out
+
+
 def _daily_closes(symbol: str, period: str = "3mo") -> dict:
     hist = yf.Ticker(symbol).history(period=period, interval="1d", auto_adjust=False)
     if hist is None or hist.empty:
@@ -114,29 +138,36 @@ def get_period_changes(data: dict, today: date = None) -> dict:
     """{"chg_1w_pct", "chg_1m_pct", "local_1w_pct", "fx_1w_pct", ...} for one snapshot entry;
     None values on any problem."""
     empty = {p + k + "_pct": None for k in ("1w", "1m") for p in ("chg_", "local_", "fx_")}
+    empty.update(chg_day_pct=None, fx_day_pct=None)
     if data.get("error") or not data.get("price_eur") or data.get("stale"):
         return empty
     try:
         closes   = _daily_closes(data["ticker"])
         currency = data.get("currency") or "EUR"
-        return compute_changes(data["price_eur"], closes, currency, _fx_history(currency),
-                               today or date.today(), price_native_now=data.get("price_native"))
+        fx_hist, today = _fx_history(currency), today or date.today()
+        out = compute_changes(data["price_eur"], closes, currency, fx_hist, today,
+                              price_native_now=data.get("price_native"))
+        out.update(day_change(data.get("change_pct"), closes, currency, fx_hist, today))
+        return out
     except Exception as e:
         log.warning("  1W/1M change failed for " + str(data.get("ticker")) + ": " + str(e))
         return empty
 
 
 def get_long_changes(data: dict, today: date = None) -> dict:
-    """{"chg_6m_pct": .., "chg_12m_pct": ..} in EUR for one stock; None values on any problem."""
+    """{"chg_6m_pct": .., "chg_12m_pct": .., "chg_day_pct": ..} in EUR for one stock; None values on any problem."""
     periods = ("6m", "12m")
     empty = {"chg_" + k + "_pct": None for k in periods}
+    empty.update(chg_day_pct=None, fx_day_pct=None)
     if data.get("error") or not data.get("price_eur") or data.get("stale"):
         return empty
     try:
         closes   = _daily_closes(data["ticker"], "2y")
         currency = data.get("currency") or "EUR"
-        return compute_changes(data["price_eur"], closes, currency, _fx_history(currency),
-                               today or date.today(), periods)
+        fx_hist, today = _fx_history(currency), today or date.today()
+        out = compute_changes(data["price_eur"], closes, currency, fx_hist, today, periods)
+        out.update(day_change(data.get("change_pct"), closes, currency, fx_hist, today))
+        return out
     except Exception as e:
         log.warning("  6M/12M change failed for " + str(data.get("ticker")) + ": " + str(e))
         return empty
