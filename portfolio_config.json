@@ -2,34 +2,10 @@
   "portfolio": {
     "stocks": [
       {
-        "ticker": "MSFT",
-        "name": "Microsoft",
-        "isin": "US5949181045",
-        "finnhub_symbol": "MSFT"
-      },
-      {
-        "ticker": "ENR.DE",
-        "name": "Siemens Energy",
-        "isin": "DE000ENER6Y0",
-        "finnhub_symbol": "XETRA:ENR"
-      },
-      {
-        "ticker": "GOOG",
-        "name": "Alphabet (Google) Class C",
-        "isin": "US02079K1079",
-        "finnhub_symbol": "GOOG"
-      },
-      {
-        "ticker": "ANET",
-        "name": "Arista Networks",
-        "isin": "US0404132054",
-        "finnhub_symbol": "ANET"
-      },
-      {
-        "ticker": "IFX.DE",
-        "name": "Infineon Technologies AG",
-        "isin": "DE0006231004",
-        "finnhub_symbol": "XETRA:IFX"
+        "ticker": "AAPL",
+        "name": "Apple",
+        "isin": "US0378331005",
+        "finnhub_symbol": "AAPL"
       },
       {
         "ticker": "AIR.PA",
@@ -38,46 +14,10 @@
         "finnhub_symbol": "EPA:AIR"
       },
       {
-        "ticker": "SIE.DE",
-        "name": "Siemens AG",
-        "isin": "DE0007236101",
-        "finnhub_symbol": "XETRA:SIE"
-      },
-      {
-        "ticker": "NVDA",
-        "name": "NVIDIA",
-        "isin": "US67066G1040",
-        "finnhub_symbol": "NVDA"
-      },
-      {
-        "ticker": "VH2.DE",
-        "name": "Friedrich Vorwerk Group",
-        "isin": "DE000A255F11",
-        "finnhub_symbol": "XETRA:VH2"
-      },
-      {
-        "ticker": "MILDEF.ST",
-        "name": "MilDef Group",
-        "isin": "SE0016074249",
-        "finnhub_symbol": "STO:MILDEF"
-      },
-      {
-        "ticker": "NOK",
-        "name": "Nokia",
-        "isin": "FI0009000681",
-        "finnhub_symbol": "NOK"
-      },
-      {
-        "ticker": "MU",
-        "name": "Micron Technology Inc.",
-        "isin": "",
-        "finnhub_symbol": "MU"
-      },
-      {
-        "ticker": "INTC",
-        "name": "Intel",
-        "isin": "US4581401001",
-        "finnhub_symbol": "INTC"
+        "ticker": "ALV.DE",
+        "name": "Allianz SE",
+        "isin": "DE0008404005",
+        "finnhub_symbol": "XETRA:ALV"
       },
       {
         "ticker": "AMD",
@@ -86,49 +26,16 @@
         "finnhub_symbol": "AMD"
       },
       {
-        "ticker": "BTC-USD",
-        "name": "Bitcoin",
-        "isin": ""
-      },
-      {
-        "ticker": "GC=F",
-        "name": "Gold",
-        "isin": ""
-      },
-      {
-        "ticker": "SI=F",
-        "name": "Silver",
-        "isin": ""
-      },
-      {
-        "ticker": "ORCL",
-        "name": "Oracle",
-        "isin": "US68389X1054",
-        "finnhub_symbol": "ORCL"
-      },
-      {
         "ticker": "AMZN",
         "name": "Amazon",
         "isin": "US0231351067",
         "finnhub_symbol": "AMZN"
       },
       {
-        "ticker": "AAPL",
-        "name": "Apple",
-        "isin": "US0378331005",
-        "finnhub_symbol": "AAPL"
-      },
-      {
-        "ticker": "HO.PA",
-        "name": "Thales",
-        "isin": "FR0000121329",
-        "finnhub_symbol": "EPA:HO"
-      },
-      {
-        "ticker": "ALV.DE",
-        "name": "Allianz SE",
-        "isin": "DE0008404005",
-        "finnhub_symbol": "XETRA:ALV"
+        "ticker": "ANET",
+        "name": "Arista Networks",
+        "isin": "US0404132054",
+        "finnhub_symbol": "ANET"
       },
       {
         "ticker": "ASML",
@@ -137,10 +44,103 @@
         "finnhub_symbol": "ASML"
       },
       {
-        "ticker": "SU.PA",
-        "name": "Schneider Electric S.E.",
-        "isin": "FR0000121972",
-        "finnhub_symbol": "EPA:SU"
+        "ticker": "AVGO",
+        "name": "Broadcom Inc.",
+        "isin": "US11135F1012",
+        "finnhub_symbol": "AVGO"
+      },
+      {
+        "ticker": "BTC-USD",
+        "name": "Bitcoin",
+        "isin": ""
+      },
+      {
+        "ticker": "ENR.DE",
+        "name": "Siemens Energy",
+        "isin": "DE000ENER6Y0",
+        "finnhub_symbol": "XETRA:ENR"
+      },
+      {
+        "ticker": "GC=F",
+        "name": "Gold",
+        "isin": ""
+      },
+      {
+        "ticker": "GOOG",
+        "name": "Alphabet (Google) Class C",
+        "isin": "US02079K1079",
+        "finnhub_symbol": "GOOG"
+      },
+      {
+        "ticker": "HO.PA",
+        "name": "Thales",
+        "isin": "FR0000121329",
+        "finnhub_symbol": "EPA:HO"
+      },
+      {
+        "ticker": "IFX.DE",
+        "name": "Infineon Technologies AG",
+        "isin": "DE0006231004",
+        "finnhub_symbol": "XETRA:IFX"
+      },
+      {
+        "ticker": "INTC",
+        "name": "Intel",
+        "isin": "US4581401001",
+        "finnhub_symbol": "INTC"
+      },
+      {
+        "ticker": "MILDEF.ST",
+        "name": "MilDef Group",
+        "isin": "SE0016074249",
+        "finnhub_symbol": "STO:MILDEF"
+      },
+      {
+        "ticker": "MRVL",
+        "name": "Marvell Technology",
+        "isin": "US5738741041",
+        "finnhub_symbol": "MRVL"
+      },
+      {
+        "ticker": "MSFT",
+        "name": "Microsoft",
+        "isin": "US5949181045",
+        "finnhub_symbol": "MSFT"
+      },
+      {
+        "ticker": "MU",
+        "name": "Micron Technology Inc.",
+        "isin": "",
+        "finnhub_symbol": "MU"
+      },
+      {
+        "ticker": "NOK",
+        "name": "Nokia",
+        "isin": "FI0009000681",
+        "finnhub_symbol": "NOK"
+      },
+      {
+        "ticker": "NVDA",
+        "name": "NVIDIA",
+        "isin": "US67066G1040",
+        "finnhub_symbol": "NVDA"
+      },
+      {
+        "ticker": "ORCL",
+        "name": "Oracle",
+        "isin": "US68389X1054",
+        "finnhub_symbol": "ORCL"
+      },
+      {
+        "ticker": "SI=F",
+        "name": "Silver",
+        "isin": ""
+      },
+      {
+        "ticker": "SIE.DE",
+        "name": "Siemens AG",
+        "isin": "DE0007236101",
+        "finnhub_symbol": "XETRA:SIE"
       },
       {
         "ticker": "SMSN.L",
@@ -149,25 +149,19 @@
         "finnhub_symbol": "LON:SMSN"
       },
       {
-        "ticker": "AVGO",
-        "name": "Broadcom Inc.",
-        "isin": "US11135F1012",
-        "finnhub_symbol": "AVGO"
+        "ticker": "SU.PA",
+        "name": "Schneider Electric S.E.",
+        "isin": "FR0000121972",
+        "finnhub_symbol": "EPA:SU"
       },
       {
-        "ticker": "MRVL",
-        "name": "Marvell Technology",
-        "isin": "US5738741041",
-        "finnhub_symbol": "MRVL"
+        "ticker": "VH2.DE",
+        "name": "Friedrich Vorwerk Group",
+        "isin": "DE000A255F11",
+        "finnhub_symbol": "XETRA:VH2"
       }
     ],
     "etfs": [
-      {
-        "ticker": "SPYY.DE",
-        "name": "SPDR MSCI ACWI UCITS ETF",
-        "isin": "IE00B44Z5B48",
-        "finnhub_symbol": "XETRA:SPYY"
-      },
       {
         "ticker": "EUNK.DE",
         "name": "iShares Core MSCI Europe UCITS ETF",
@@ -175,10 +169,10 @@
         "finnhub_symbol": "XETRA:EUNK"
       },
       {
-        "ticker": "SEMI.AS",
-        "name": "iShares MSCI Global Semiconductors UCITS ETF",
-        "isin": "IE000I8KRLL9",
-        "finnhub_symbol": "AMS:SEMI"
+        "ticker": "IS3N.DE",
+        "name": "iShares Core MSCI EM IMI UCITS ETF",
+        "isin": "IE00BKM4GZ66",
+        "finnhub_symbol": "XETRA:IS3N"
       },
       {
         "ticker": "QDVE.DE",
@@ -187,10 +181,16 @@
         "finnhub_symbol": "XETRA:QDVE"
       },
       {
-        "ticker": "IS3N.DE",
-        "name": "iShares Core MSCI EM IMI UCITS ETF",
-        "isin": "IE00BKM4GZ66",
-        "finnhub_symbol": "XETRA:IS3N"
+        "ticker": "SEMI.AS",
+        "name": "iShares MSCI Global Semiconductors UCITS ETF",
+        "isin": "IE000I8KRLL9",
+        "finnhub_symbol": "AMS:SEMI"
+      },
+      {
+        "ticker": "SPYY.DE",
+        "name": "SPDR MSCI ACWI UCITS ETF",
+        "isin": "IE00B44Z5B48",
+        "finnhub_symbol": "XETRA:SPYY"
       }
     ]
   },
@@ -208,71 +208,71 @@
     "ratings_days_back": 7
   },
   "last_prices": {
-    "MSFT": 435.93,
-    "ENR.DE": 136.84,
-    "GOOG": 270.17,
-    "ANET": 219.11,
-    "IFX.DE": 49.22,
-    "AIR.PA": 210.2,
-    "SIE.DE": 263.55,
-    "NVDA": 132.5,
-    "VH2.DE": 85.0,
-    "MILDEF.ST": 26.28,
-    "NOK": 7.74,
-    "MU": 710.17,
-    "INTC": 53.31,
-    "AMD": 449.44,
-    "BTC-USD": 46809.62,
-    "GC=F": 3406.75,
-    "SI=F": 39.63,
-    "ORCL": 112.14,
-    "AMZN": 256.17,
     "AAPL": 322.92,
-    "HO.PA": 283.1,
+    "AIR.PA": 210.2,
     "ALV.DE": 482.6,
+    "AMD": 449.44,
+    "AMZN": 256.17,
+    "ANET": 219.11,
     "ASML": 1256.07,
-    "SU.PA": 235.85,
-    "SMSN.L": 3206.17,
     "AVGO": 372.17,
-    "MRVL": 150.04,
-    "SPYY.DE": 290.2,
+    "BTC-USD": 46583.97,
+    "ENR.DE": 136.84,
     "EUNK.DE": 107.38,
-    "SEMI.AS": 14.7,
+    "GC=F": 3406.75,
+    "GOOG": 270.17,
+    "HO.PA": 283.1,
+    "IFX.DE": 49.22,
+    "INTC": 53.31,
+    "IS3N.DE": 44.18,
+    "MILDEF.ST": 26.28,
+    "MRVL": 150.04,
+    "MSFT": 435.93,
+    "MU": 710.17,
+    "NOK": 7.74,
+    "NVDA": 132.5,
+    "ORCL": 112.14,
     "QDVE.DE": 42.47,
-    "IS3N.DE": 44.18
+    "SEMI.AS": 14.7,
+    "SI=F": 39.63,
+    "SIE.DE": 263.55,
+    "SMSN.L": 3206.17,
+    "SPYY.DE": 290.2,
+    "SU.PA": 235.85,
+    "VH2.DE": 85.0
   },
   "last_closes": {
-    "MSFT": 460.21,
-    "ENR.DE": 132.7,
-    "GOOG": 285.5,
-    "ANET": 231.83,
-    "IFX.DE": 48.675,
-    "AIR.PA": 210.35,
-    "SIE.DE": 259.7,
-    "NVDA": 140.81,
-    "VH2.DE": 84.15,
-    "MILDEF.ST": 295.8,
-    "NOK": 8.29,
-    "MU": 771.03,
-    "INTC": 58.0,
-    "AMD": 487.62,
-    "BTC-USD": 49187.4961,
-    "GC=F": 3618.6001,
-    "SI=F": 41.461,
-    "ORCL": 117.82,
-    "AMZN": 273.24,
     "AAPL": 342.43,
-    "HO.PA": 283.2,
+    "AIR.PA": 210.35,
     "ALV.DE": 475.1,
+    "AMD": 487.62,
+    "AMZN": 273.24,
+    "ANET": 231.83,
     "ASML": 1365.01,
-    "SU.PA": 235.85,
-    "SMSN.L": 3370.0,
     "AVGO": 399.65,
-    "MRVL": 164.58,
-    "SPYY.DE": 288.05,
+    "BTC-USD": 49187.4961,
+    "ENR.DE": 132.7,
     "EUNK.DE": 106.24,
-    "SEMI.AS": 15.498,
+    "GC=F": 3618.6001,
+    "GOOG": 285.5,
+    "HO.PA": 283.2,
+    "IFX.DE": 48.675,
+    "INTC": 58.0,
+    "IS3N.DE": 44.034,
+    "MILDEF.ST": 295.8,
+    "MRVL": 164.58,
+    "MSFT": 460.21,
+    "MU": 771.03,
+    "NOK": 8.29,
+    "NVDA": 140.81,
+    "ORCL": 117.82,
     "QDVE.DE": 42.065,
-    "IS3N.DE": 44.034
+    "SEMI.AS": 15.498,
+    "SI=F": 41.461,
+    "SIE.DE": 259.7,
+    "SMSN.L": 3370.0,
+    "SPYY.DE": 288.05,
+    "SU.PA": 235.85,
+    "VH2.DE": 84.15
   }
 }
