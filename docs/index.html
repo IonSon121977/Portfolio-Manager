@@ -190,22 +190,11 @@ tr:hover td{background:rgba(79,158,248,.07)}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cb2{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:20px}
 .cb2 h3{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--border)}
-.fl{display:flex;flex-direction:column;gap:11px}
 .fr{display:flex;gap:8px;align-items:center}
 label{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:block;margin-bottom:5px}
 input[type=text],input[type=number],input[type=email],input[type=password]{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font-family:var(--ff);font-size:12.5px;outline:none;transition:border-color .15s}
 input:focus{border-color:var(--accent)}
 input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
-.hr{display:flex;gap:7px;align-items:center;background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:8px 10px}
-.hr input{margin-bottom:0;flex:1}
-.ht{max-width:110px!important;flex:0 0 110px!important}
-.hs{max-width:75px!important;flex:0 0 75px!important}
-.addb{width:100%;background:none;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-family:var(--ff);font-size:11px;padding:8px;cursor:pointer;transition:all .15s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:5px}
-.addb:hover{color:var(--accent);border-color:var(--accent)}
-.stags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.stag{background:var(--s2);border:1px solid var(--border);border-radius:5px;padding:4px 10px;font-size:11px;color:var(--lime);display:flex;align-items:center;gap:6px}
-.stag.it{color:var(--intel)}
-.stag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0}
 
 /* ── DEPLOY INFO ── */
 .deploy-box{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:22px;margin-bottom:18px}
@@ -293,7 +282,6 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
   <div class="tab"       onclick="go('exposure',this)">🧭 Exposure</div>
   <div class="tab"       onclick="go('alerts',this)">Alerts <span id="ac"></span></div>
   <div class="tab"       onclick="go('weekly',this)">📅 Weekly Report</div>
-  <div class="tab"       onclick="go('config',this)">⚙ Configure</div>
 </nav>
 <div id="health-banner" style="display:none"></div>
 
@@ -306,15 +294,24 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     <div class="stat"><div class="slbl">Data From</div><div class="sval" style="font-size:16px" id="s-ts">—</div><div class="ssub">GitHub Actions run</div></div>
   </div>
 
+  <div id="bench-wrap" style="display:none">
+    <div class="sh"><div class="st">🌐 Portfolio vs world index</div></div>
+    <div class="tbox"><table>
+      <thead><tr><th>Change in EUR</th><th>Today</th><th>1 week</th><th>1 month</th></tr></thead>
+      <tbody id="tb-bench"></tbody>
+    </table></div>
+    <div id="bench-note" style="font-size:11px;color:var(--muted);margin:8px 0 4px"></div>
+  </div>
+
   <div class="sh"><div class="st">📈 Stocks</div><div class="bdg" id="b-stk">0</div></div>
   <div class="tbox"><table>
-    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>Analyst</th><th>Target</th><th>P/E</th><th>Beta</th><th>Sector</th></tr></thead>
+    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th title="Since the previous close, in EUR (incl. currency)">Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>Analyst</th><th>Target</th><th>P/E</th><th>Beta</th><th>Sector</th></tr></thead>
     <tbody id="tb-stk"><tr><td colspan="12" class="empty">Loading snapshot…</td></tr></tbody>
   </table></div>
 
   <div class="sh"><div class="st">🗂 ETFs</div><div class="bdg" id="b-etf">0</div></div>
   <div class="tbox"><table>
-    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th>Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>52W Low</th><th>52W High</th></tr></thead>
+    <thead><tr><th>Ticker</th><th>Name</th><th>Price EUR</th><th title="Since the previous close, in EUR (incl. currency)">Day Chg</th><th title="Change vs. close 1 week ago, in EUR">1W</th><th title="Change vs. close 1 month ago, in EUR">1M</th><th title="Share of the portfolio (watchlist: —)">Weight</th><th>52W Low</th><th>52W High</th></tr></thead>
     <tbody id="tb-etf"><tr><td colspan="9" class="empty">Loading snapshot…</td></tr></tbody>
   </table></div>
 </div>
@@ -329,7 +326,9 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     </div>
   </div>
   <p style="color:var(--muted);font-size:11px;margin-bottom:16px">
-    QVM score (0–100) for single stocks: Quality 40% (ROE, margins, growth, debt, liquidity), Value 35% (P/B, P/E, FCF yield, P/S), Momentum 25% (12M / 6M change in EUR, 52-week position).
+    <b>A rough sorting aid, not a forecast:</b> nothing shows that it predicts returns. High = 65 or more points, Middle = 50–64, Low = below 50; differences inside a group mean little.
+    Quality 40% (ROE, margins, growth, debt, liquidity), Value 35% (P/B, P/E, FCF yield, P/S), Momentum 25% (12M / 6M change in EUR, 52-week position).
+    Profit margin and P/E use the average margin of the last 3–5 years where Yahoo has it, so one record year does not decide. No group when Yahoo's figures contradict each other.
     Calculated by the Fundamentals job (<code>scripts/pmlib/scores.py</code>). Missing or implausible values are left out, not counted as 0; ⚠ = data warning, click a row for details.
     Bands and weights are the project's own choices, not a published model. ETFs are not scored.
   </p>
@@ -350,12 +349,11 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
 
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <div style="display:flex;align-items:center;gap:6px">
-        <label style="margin:0;white-space:nowrap">Score:</label>
-        <input type="number" id="sc-min-score" placeholder="Min" min="0" max="100"
-          oninput="renderScores()" style="width:70px">
-        <span style="color:var(--muted)">–</span>
-        <input type="number" id="sc-max-score" placeholder="Max" min="0" max="100"
-          oninput="renderScores()" style="width:70px">
+        <label style="margin:0;white-space:nowrap">Group:</label>
+        <select id="sc-group" onchange="renderScores()"
+          style="background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;font-family:var(--ff);font-size:12px">
+          <option value="">All groups</option><option>High</option><option>Middle</option><option>Low</option>
+        </select>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <label style="margin:0;white-space:nowrap">Price EUR:</label>
@@ -408,9 +406,10 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
         <tr>
           <th onclick="scSort('symbol')"    style="cursor:pointer">Ticker <span id="scs-symbol"></span></th>
           <th onclick="scSort('name')"      style="cursor:pointer">Name <span id="scs-name"></span></th>
-          <th onclick="scSort('score')"     style="cursor:pointer">Score <span id="scs-score">↓</span></th>
+          <th onclick="scSort('score')"     style="cursor:pointer">Group <span id="scs-score">↓</span></th>
+          <th title="Quality, 0–100">Qual.</th><th title="Value, 0–100">Value</th><th title="Momentum, 0–100">Mom.</th>
           <th onclick="scSort('price')"     style="cursor:pointer">Price EUR <span id="scs-price"></span></th>
-          <th onclick="scSort('change')"    style="cursor:pointer">Day Chg <span id="scs-change"></span></th>
+          <th onclick="scSort('change')"    style="cursor:pointer" title="Since the previous close, in EUR (incl. currency)">Day Chg <span id="scs-change"></span></th>
           <th onclick="scSort('pe')"        style="cursor:pointer">P/E <span id="scs-pe"></span></th>
           <th onclick="scSort('pb')"        style="cursor:pointer">P/B <span id="scs-pb"></span></th>
           <th onclick="scSort('roe')"       style="cursor:pointer">ROE % <span id="scs-roe"></span></th>
@@ -420,7 +419,7 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
           <th onclick="scSort('sector')"    style="cursor:pointer">Sector <span id="scs-sector"></span></th>
         </tr>
       </thead>
-      <tbody id="tb-scores"><tr><td colspan="12" class="empty">Loading fundamentals…</td></tr></tbody>
+      <tbody id="tb-scores"><tr><td colspan="15" class="empty">Loading fundamentals…</td></tr></tbody>
     </table>
   </div>
 
@@ -583,6 +582,11 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
       <div class="tbox"><table><thead><tr><th>By market (MSCI)</th><th>%</th></tr></thead><tbody id="tb-exp-mkt"></tbody></table></div>
     </div>
   </div>
+  <div id="ovl-wrap" style="display:none">
+    <div class="sh" style="margin-top:22px"><div class="st">🔗 ETF overlap</div></div>
+    <div class="tbox"><table id="tb-ovl"></table></div>
+    <div id="ovl-note" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6"></div>
+  </div>
   <div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6">
     Companies: only each ETF's top 30 holdings are used, so "Via ETFs" is a minimum; the rest is one line.
     Sector and currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency).
@@ -610,51 +614,6 @@ pre{background:var(--s2);border:1px solid var(--border);border-radius:8px;paddin
     </div>
   </div>
   <div class="af" id="alert-feed"><div class="empty">Loading…</div></div>
-</div>
-
-<!-- CONFIG -->
-<div class="page" id="pg-config">
-  <div style="background:rgba(79,158,248,.08);border:1px solid rgba(79,158,248,.10);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:11.5px;color:var(--muted);line-height:1.7">
-    ℹ Add your stocks and ETFs below, then click <strong style="color:var(--accent)">Generate JSON</strong>.
-    Copy the result and commit it to your repo as <code>portfolio_config.json</code>.
-  </div>
-
-  <div class="cb2">
-    <h3>📈 Stocks</h3>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Share counts are not set here: they live in the <b>HOLDINGS</b> GitHub Secret (Settings → Secrets → Actions), because this repo is public.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:6px">
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Ticker</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Name</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">ISIN</span>
-    </div>
-    <div id="sl" class="fl"></div>
-    <button class="addb" onclick="addRow('s')">+ Add Stock</button>
-  </div>
-
-  <div class="cb2" style="margin-top:16px">
-    <h3>🗂 ETFs</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:6px">
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Ticker</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Name</span>
-      <span style="font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">ISIN</span>
-    </div>
-    <div id="el" class="fl"></div>
-    <button class="addb" onclick="addRow('e')">+ Add ETF</button>
-  </div>
-
-  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
-    <button class="btn bg" onclick="loadCfg()">↺ Reset</button>
-    <button class="btn" onclick="exportCfg()">📋 Generate JSON</button>
-  </div>
-
-  <!-- JSON preview -->
-  <div id="cfg-preview" style="display:none;margin-top:16px">
-    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
-      Generated portfolio_config.json — copy and commit to your repo
-    </div>
-    <pre id="cfg-json" style="max-height:400px;overflow-y:auto;cursor:text;user-select:all"></pre>
-    <button class="btn bg sm" style="margin-top:8px" onclick="copyCfgJson()">📋 Copy to Clipboard</button>
-  </div>
 </div>
 
 <!-- WEEKLY REPORT -->
@@ -759,9 +718,6 @@ let sentHistory  = null;
 let macroCal     = null;
 let alerts       = [];
 let health       = null;
-let cfg          = null;
-let dTimes       = [];
-let iTimes       = [];
 
 // Text from outside (headlines, company / broker / insider names, error messages) goes through
 // esc() before it is put into HTML; links only when they are http(s).
@@ -833,7 +789,6 @@ function go(id, el) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   el.classList.add('on');
   document.getElementById('pg-'+id).classList.add('on');
-  if (id==='config')  loadCfg();
   if (id==='weekly')  { renderWeekly(); renderMacro(); }
   if (id==='exposure') renderExposure();
   if (id==='scores')  renderScores();
@@ -872,8 +827,33 @@ function fxSplitLine(pf) {
   const parts = [part('1W', pf.w1_split), part('1M', pf.m1_split)].filter(Boolean);
   return parts.length ? `<div class="fx-split" style="font-size:10px;margin-top:3px" title="Change in EUR = price change in the trading currencies + currency effect (ETFs estimated from their holdings' currencies)">${parts.join(' &nbsp;|&nbsp; ')}</div>` : '';
 }
+// Day change in EUR (incl. currency, like 1W / 1M); without an exchange rate: trading currency
+const dayPct = r => r.chg_day_pct ?? r.change_pct;
+function dayCell(r) {
+  const cur = r.currency && r.currency !== 'EUR' ? r.currency : '';
+  if (!cur) return chgCell(dayPct(r));
+  const tip = r.chg_day_pct == null ? `In ${cur}: exchange rate of the previous day not available`
+            : `Price ${fp(r.change_pct)} · currency ${fp(r.fx_day_pct)} (${cur} vs EUR)`;
+  return `<div class="fx-cell" title="${esc(tip)}">${chgCell(dayPct(r))}</div>`;
+}
+function renderBenchmark(pf) {
+  const b = pf.benchmark, wrap = document.getElementById('bench-wrap');
+  wrap.style.display = b ? '' : 'none';
+  if (!b) return;
+  const keys = ['day_pct', 'w1_pct', 'm1_pct'];
+  const diff = k => pf[k] == null || b[k] == null ? null : pf[k] - b[k];
+  const pts  = d => d == null ? pctCell(null) : `<span class="${cc(+d.toFixed(2))}">${d >= 0 ? '+' : ''}${d.toFixed(2)}</span>`;
+  const row  = (name, cells) => `<tr><td>${name}</td>${cells.map(c => `<td class="mn">${c}</td>`).join('')}</tr>`;
+  document.getElementById('tb-bench').innerHTML =
+    row('<b>Portfolio</b>', keys.map(k => pctCell(pf[k]))) +
+    row(`World index (${esc(b.ticker)}, MSCI ACWI)`, keys.map(k => pctCell(b[k]))) +
+    row('Difference (points)', keys.map(k => pts(diff(k))));
+  document.getElementById('bench-note').textContent =
+    'Based on today\'s holdings for the whole period (purchases and sales are not known).' +
+    (b.weight_pct != null ? ` ${b.ticker} is itself ${b.weight_pct}% of the portfolio.` : '');
+}
 // share of the portfolio; "—" for watchlist rows
-const wCell = w => w==null ? '<span class="dm">—</span>' : Number(w).toFixed(2)+'%';
+const wCell = w => w==null ? '<span class="dm">—</span>' : Number(w).toFixed(1)+'%';
 
 function recTag(r) {
   if(!r) return '—';
@@ -897,6 +877,7 @@ function renderDashboard() {
   const pf = snap.portfolio || {};
   document.getElementById('s-tot').innerHTML = pf.day_pct!=null ? `<span class="${cc(pf.day_pct)}">${fp(pf.day_pct)}</span>` : '—';
   document.getElementById('s-tot-sub').innerHTML = `today · 1W ${pctCell(pf.w1_pct)} · 1M ${pctCell(pf.m1_pct)}` + fxSplitLine(pf);
+  renderBenchmark(pf);
   document.getElementById('s-stk').textContent = snap.stocks?.length || 0;
   document.getElementById('s-etf').textContent = snap.etfs?.length  || 0;
   document.getElementById('s-ts').textContent  = (snap.timestamp||'').slice(11,16) + ' UTC';
@@ -909,7 +890,7 @@ function renderDashboard() {
       <td class="tk">${s.ticker}${staleMark(s)}</td>
       <td class="nm" title="${esc(s.name)}">${esc(s.name)}</td>
       <td class="mn">${fe(s.price_eur)}</td>
-      <td>${chgCell(s.change_pct)}</td>
+      <td>${dayCell(s)}</td>
       <td>${fxCell(s, '1w')}</td>
       <td>${fxCell(s, '1m')}</td>
       <td class="vl mn">${wCell(s.weight_pct)}</td>
@@ -926,7 +907,7 @@ function renderDashboard() {
       <td class="tk">${e.ticker}${staleMark(e)}</td>
       <td class="nm" title="${esc(e.name)}">${esc(e.name)}</td>
       <td class="mn">${fe(e.price_eur)}</td>
-      <td>${chgCell(e.change_pct)}</td>
+      <td>${dayCell(e)}</td>
       <td>${fxCell(e, '1w')}</td>
       <td>${fxCell(e, '1m')}</td>
       <td class="vl mn">${wCell(e.weight_pct)}</td>
@@ -1189,90 +1170,6 @@ function renderAlerts() {
       <span>${a.ticker?`<span class="atk">${a.ticker}</span>`:''}${esc(a.message)}</span>
       <span class="ats">${a.ts||''}</span>
     </div>`).join('') : `<div class="empty">No alerts yet.</div>`;
-}
-
-// ── CONFIG ───────────────────────────────────────────────────────────────────
-const LS_KEY = 'portfolio_cfg_v2';
-
-function loadCfg() {
-  const stored = localStorage.getItem(LS_KEY);
-  cfg = stored ? JSON.parse(stored) : {
-    portfolio:{ stocks:[], etfs:[] },
-    alerts:{ movement_threshold_pct:3, digest_times_cet:['08:15'], intel_times_cet:['08:00','17:00'] },
-    news:{ enabled:true },
-    finnhub:{ api_key:'' }
-  };
-  // Ensure nested objects exist
-  cfg.news    = cfg.news    || { enabled:true };
-  cfg.finnhub = cfg.finnhub || { api_key:'' };
-  dTimes = [...(cfg.alerts.digest_times_cet||[])];
-  iTimes = [...(cfg.alerts.intel_times_cet||[])];
-  renderRows('s', cfg.portfolio.stocks||[]);
-  renderRows('e', cfg.portfolio.etfs||[]);
-
-}
-
-function renderRows(t, list) {
-  document.getElementById(t==='s'?'sl':'el').innerHTML = list.map((h,i)=>`
-    <div class="hr" style="flex-wrap:wrap">
-      <input class="ht" type="text" placeholder="Ticker e.g. MSFT" value="${esc(h.ticker)}" onchange="updH('${t}',${i},'ticker',this.value)">
-      <input type="text" placeholder="Name e.g. Microsoft" value="${esc(h.name)}" onchange="updH('${t}',${i},'name',this.value)">
-      <input type="text" placeholder="ISIN (optional)" value="${esc(h.isin)}" style="max-width:140px;flex:0 0 140px" onchange="updH('${t}',${i},'isin',this.value)">
-      <button class="btn sm" style="background:var(--dn);color:#fff;flex-shrink:0" onclick="remH('${t}',${i})">✕</button>
-    </div>`).join('');
-}
-function addRow(t) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k].push({ticker:'',name:''}); renderRows(t,cfg.portfolio[k]); }
-function remH(t,i) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k].splice(i,1); renderRows(t,cfg.portfolio[k]); }
-function updH(t,i,f,v) { const k=t==='s'?'stocks':'etfs'; cfg.portfolio[k][i][f]=v; }
-
-function renderTags(k,arr) {
-  document.getElementById(k==='d'?'dt':'it').innerHTML=arr.map((t,i)=>
-    `<div class="stag ${k==='i'?'it':''}">${t}<button onclick="remT('${k}',${i})">✕</button></div>`).join('');
-}
-function addT(k) {
-  const v=document.getElementById(k==='d'?'ndt':'nit').value.trim();
-  const a=k==='d'?dTimes:iTimes;
-  if(/^\d{2}:\d{2}$/.test(v)&&!a.includes(v)){a.push(v);a.sort();document.getElementById(k==='d'?'ndt':'nit').value='';renderTags(k,a);}
-  else toast('Enter valid HH:MM','err');
-}
-function remT(k,i){(k==='d'?dTimes:iTimes).splice(i,1);renderTags(k,k==='d'?dTimes:iTimes);}
-
-function saveCfg() {
-  localStorage.setItem(LS_KEY, JSON.stringify(cfg));
-  toast('Saved to browser.');
-}
-
-function exportCfg() {
-  // Build clean config with only portfolio data
-  const out = {
-    portfolio: {
-      stocks: cfg.portfolio.stocks.filter(h=>h.ticker),
-      etfs:   cfg.portfolio.etfs.filter(h=>h.ticker)
-    },
-    alerts: {
-      movement_threshold_pct: 3.0,
-      email_enabled: true,
-      email_from: "",
-      email_password: "",
-      email_to: ""
-    },
-    last_prices: {},
-    morning_prices: {}
-  };
-  const json = JSON.stringify(out, null, 2);
-  const pre  = document.getElementById('cfg-json');
-  const wrap = document.getElementById('cfg-preview');
-  if (pre && wrap) {
-    pre.textContent = json;
-    wrap.style.display = 'block';
-    wrap.scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-  toast('JSON generated — copy and commit to your repo');
-}
-
-function copyCfgJson() {
-  const text = document.getElementById('cfg-json')?.textContent || '';
-  navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard')).catch(()=>toast('Select text and copy manually','err'));
 }
 
 // ── WEEKLY REPORT ─────────────────────────────────────────────────────────────
@@ -1544,7 +1441,32 @@ function renderTargets() {
 }
 
 
+// Share of two ETFs invested in the same companies (scripts/pmlib/etf_overlap.py)
+function renderOverlap() {
+  const pairs = snap?.etf_overlap || [], wrap = document.getElementById('ovl-wrap');
+  wrap.style.display = pairs.length ? '' : 'none';
+  if (!pairs.length) return;
+  const all  = pairs.flatMap(p => [p.a, p.b]);
+  const tick = (snap.etfs || []).map(e => e.ticker).filter(t => all.includes(t));
+  const find = (a, b) => pairs.find(p => (p.a === a && p.b === b) || (p.a === b && p.b === a));
+  const cell = (a, b) => {
+    const p = a === b ? null : find(a, b);
+    if (!p) return '<td class="dm">—</td>';
+    return `<td class="mn" title="${esc(p.a)} / ${esc(p.b)}, holdings of ${esc(p.as_of)}" style="background:rgba(79,158,248,${(Math.min(p.pct, 60) / 100).toFixed(2)})">${p.pct.toFixed(1)}%</td>`;
+  };
+  const name = t => esc((snap.etfs.find(e => e.ticker === t)?.name || '').slice(0, 34));
+  document.getElementById('tb-ovl').innerHTML =
+    `<thead><tr><th></th>${tick.map(t => `<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>` +
+    tick.map(a => `<tr><td><span class="tk">${esc(a)}</span> <span class="dm" style="font-size:11px">${name(a)}</span></td>${tick.map(b => cell(a, b)).join('')}</tr>`).join('') + '</tbody>';
+  const newest = pairs.map(p => p.as_of).sort().pop();
+  const old = pairs.filter(p => p.as_of < newest).map(p => `${p.a} / ${p.b} (${p.as_of})`);
+  document.getElementById('ovl-note').textContent =
+    'Share of both funds invested in the same companies, from the full holdings lists. A minimum: companies are matched by name and some spellings differ.' +
+    (old.length ? ' Older values, because a list could not be downloaded since: ' + old.join(', ') + '.' : '');
+}
+
 function renderExposure() {
+  renderOverlap();
   const x = snap && snap.exposure;
   const tb = document.getElementById('tb-exp');
   if (!x || !(x.companies||[]).length) {
@@ -1552,7 +1474,7 @@ function renderExposure() {
     ['tb-exp-sec','tb-exp-ccy','tb-exp-cty','tb-exp-reg','tb-exp-mkt'].forEach(id => document.getElementById(id).innerHTML = '');
     return;
   }
-  const p = v => v ? Number(v).toFixed(2)+'%' : '<span class="dm">—</span>';
+  const p = v => v ? Number(v).toFixed(1)+'%' : '<span class="dm">—</span>';
   tb.innerHTML = x.companies.map(c => `<tr>
       <td class="nm" style="max-width:none">${esc(c.name)}</td><td class="mn">${p(c.direct_pct)}</td>
       <td class="mn">${p(c.via_etf_pct)}</td><td class="vl mn">${p(c.total_pct)}</td>
@@ -1839,12 +1761,9 @@ let scSortDir   = 'desc';
 let scPage      = 1;
 let scFiltered  = [];
 
-function scoreBadgeColor(s) {
-  if (s == null) return 'var(--muted)';
-  if (s >= 70) return 'var(--up)';
-  if (s >= 50) return 'var(--warn)';
-  return 'var(--dn)';
-}
+const scGroup    = h => h.score?.group ?? '';
+const scRank     = h => ({High: 3, Middle: 2, Low: 1})[scGroup(h)] ?? null;
+const groupColor = g => ({High: 'var(--up)', Middle: 'var(--warn)', Low: 'var(--dn)'})[g] || 'var(--muted)';
 function pillarColor(s) {
   if (s == null) return 'var(--muted)';
   if (s >= 65) return 'var(--up)';
@@ -1855,7 +1774,7 @@ function pillarColor(s) {
 function renderScores() {
   if (!fundamentals?.holdings?.length) {
     document.getElementById('tb-scores').innerHTML =
-      '<tr><td colspan="10" class="empty">No fundamentals data yet — trigger the Fundamentals workflow in GitHub Actions.</td></tr>';
+      '<tr><td colspan="15" class="empty">No fundamentals data yet — trigger the Fundamentals workflow in GitHub Actions.</td></tr>';
     return;
   }
 
@@ -1865,11 +1784,11 @@ function renderScores() {
 
   // Build scored list: single stocks with a score from the Fundamentals job (ETFs have none)
   const scored = fundamentals.holdings
-    .filter(h => !h.error && !h.skip && h.price_eur && h.score)
+    .filter(h => !h.error && !h.skip && h.price_eur && h.score?.group != null)   // no "group" = written before v17
     .map(h => ({ h, score: h.score.total }));
   if (!scored.length) {
     document.getElementById('tb-scores').innerHTML =
-      '<tr><td colspan="12" class="empty">Scores appear after the next Fundamentals run.</td></tr>';
+      '<tr><td colspan="15" class="empty">Scores appear after the next Fundamentals run.</td></tr>';
     return;
   }
 
@@ -1888,8 +1807,7 @@ function renderScores() {
   const q          = (document.getElementById('sc-search')?.value    || '').toLowerCase();
   const sectorF    = document.getElementById('sc-sector')?.value || '';
   const numVal     = id => { const v = parseFloat(document.getElementById(id)?.value); return isNaN(v) ? null : v; };  // 0 is a limit too
-  const minScore   = numVal('sc-min-score');
-  const maxScore   = numVal('sc-max-score');
+  const groupF     = document.getElementById('sc-group')?.value || '';
   const minPrice   = numVal('sc-min-price');
   const maxPrice   = numVal('sc-max-price');
   const minChg     = numVal('sc-min-chg');
@@ -1898,12 +1816,11 @@ function renderScores() {
   scFiltered = scored.filter(({h, score}) => {
     if (q && !h.ticker.toLowerCase().includes(q) && !(h.name||'').toLowerCase().includes(q)) return false;
     if (sectorF && (h.sector||'') !== sectorF) return false;
-    if (minScore != null && (score == null || score < minScore)) return false;
-    if (maxScore != null && (score == null || score > maxScore)) return false;
+    if (groupF && scGroup(h) !== groupF) return false;
     if (minPrice != null && (h.price_eur||0) < minPrice) return false;
     if (maxPrice != null && (h.price_eur||0) > maxPrice) return false;
-    if (minChg   != null && (h.change_pct||0) < minChg) return false;
-    if (maxChg   != null && (h.change_pct||0) > maxChg) return false;
+    if (minChg   != null && (dayPct(h)||0) < minChg) return false;
+    if (maxChg   != null && (dayPct(h)||0) > maxChg) return false;
     return true;
   });
 
@@ -1914,9 +1831,9 @@ function renderScores() {
     switch(scSortField) {
       case 'symbol': av = a.h.ticker;       bv = b.h.ticker;       break;
       case 'name':   av = a.h.name||'';     bv = b.h.name||'';     break;
-      case 'score':  av = a.score;          bv = b.score;    break;
+      case 'score':  av = scRank(a.h);      bv = scRank(b.h);      break;
       case 'price':  av = a.h.price_eur||0; bv = b.h.price_eur||0; break;
-      case 'change': av = a.h.change_pct||0;bv = b.h.change_pct||0;break;
+      case 'change': av = dayPct(a.h); bv = dayPct(b.h); break;
       case 'pe':     av = a.h.pe_ratio; bv = b.h.pe_ratio;  break;
       case 'pb':     av = a.h.pb_ratio; bv = b.h.pb_ratio;  break;
       case 'roe':    av = a.h.roe; bv = b.h.roe; break;
@@ -1924,11 +1841,11 @@ function renderScores() {
       case 'beta':     av = a.h.beta; bv = b.h.beta;                      break;
       case 'divyield': av = a.h.dividend_yield||0;             bv = b.h.dividend_yield||0;             break;
       case 'sector':   av = a.h.sector||'';                    bv = b.h.sector||'';                    break;
-      default:       av = a.score;          bv = b.score;
+      default:       av = scRank(a.h);      bv = scRank(b.h);
     }
     if (av == null || bv == null) return (av == null) - (bv == null);     // no value: always last
     if (typeof av === 'string') return av.localeCompare(bv) * dir;
-    return (av - bv) * dir;
+    return (av - bv) * dir || a.h.ticker.localeCompare(b.h.ticker);      // same group: by ticker, no hidden ranking
   });
 
   // Pagination
@@ -1954,7 +1871,8 @@ function renderScores() {
 
   // Render rows
   document.getElementById('tb-scores').innerHTML = slice.map(({h, score}, idx) => {
-    const col  = scoreBadgeColor(score);
+    const col  = groupColor(scGroup(h));
+    const pil  = k => '<td class="dm" style="color:' + pillarColor(h.score[k]) + '">' + (h.score[k] ?? '—') + '</td>';
     const roe  = h.roe   != null ? (h.roe   * 100).toFixed(1)+'%' : '—';
     const marg = h.profit_margin != null ? (h.profit_margin * 100).toFixed(1)+'%' : '—';
     const sectorPill = h.sector
@@ -1966,10 +1884,11 @@ function renderScores() {
     return '<tr onclick="showBreakdown('+idx+')" style="cursor:pointer" title="Click for score breakdown">'
       + '<td class="tk">'+h.ticker+'</td>'
       + '<td class="nm">'+esc((h.name||'').slice(0,22))+'</td>'
-      + '<td title="'+(h.score.coverage ? h.score.coverage.used+' of '+h.score.coverage.of+' metrics used' : '')+'"><span style="background:'+col+'22;border:1px solid '+col+'44;color:'+col+';border-radius:12px;padding:3px 10px;font-weight:700;font-size:12px">'+(score ?? '—')+'</span>'
+      + '<td title="'+(h.score.coverage ? h.score.coverage.used+' of '+h.score.coverage.of+' metrics used' : '')+'"><span style="background:'+col+'22;border:1px solid '+col+'44;color:'+col+';border-radius:12px;padding:3px 10px;font-weight:700;font-size:12px">'+(scGroup(h) || '—')+'</span>'
       + ((h.score.warnings||[]).length ? ' <span style="color:var(--warn)" title="'+h.score.warnings.join(' · ').replace(/"/g,'&quot;')+'">⚠</span>' : '')+'</td>'
+      + pil('quality') + pil('value') + pil('momentum')
       + '<td class="mn">'+fe(h.price_eur)+'</td>'
-      + '<td>'+chgCell(h.change_pct)+'</td>'
+      + '<td>'+dayCell(h)+'</td>'
       + '<td class="dm">'+fn(h.pe_ratio)+'</td>'
       + '<td class="dm">'+fn(h.pb_ratio)+'</td>'
       + '<td class="dm">'+roe+'</td>'
@@ -1978,7 +1897,7 @@ function renderScores() {
       + '<td class="dm" style="'+divYCol+'">'+divY+'</td>'
       + '<td>'+sectorPill+'</td>'
       + '</tr>';
-  }).join('') || '<tr><td colspan="12" class="empty">No results match your filters.</td></tr>';
+  }).join('') || '<tr><td colspan="15" class="empty">No results match your filters.</td></tr>';
 }
 
 function scSort(field) {
@@ -1990,7 +1909,7 @@ function scSort(field) {
 }
 
 function clearScoreFilters() {
-  ['sc-search','sc-min-score','sc-max-score','sc-min-price','sc-max-price','sc-min-chg','sc-max-chg','sc-sector']
+  ['sc-search','sc-group','sc-min-price','sc-max-price','sc-min-chg','sc-max-chg','sc-sector']
     .forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
   scPage = 1;
   renderScores();
@@ -2003,7 +1922,7 @@ function showBreakdown(idx) {
   const sc = h.score;
   document.getElementById('sc-bd-ticker').textContent = h.ticker;
   document.getElementById('sc-bd-name').textContent   = h.name || '';
-  const tcol = scoreBadgeColor(sc.total);
+  const tcol = groupColor(scGroup(h));
   const show = s => s == null ? '—' : s;
 
   function pillarBar(label, s, weight, icon) {
@@ -2027,9 +1946,9 @@ function showBreakdown(idx) {
     ${pillarBar('Value', sc.value, 35, '💰')}
     ${pillarBar('Momentum', sc.momentum, 25, '📈')}
     <div style="background:${tcol}18;border:1px solid ${tcol}44;border-radius:10px;padding:14px 16px;flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <div style="font-size:10px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">⭐ QVM Score</div>
-      <div style="font-size:32px;font-weight:700;color:${tcol};font-family:var(--fh)">${show(sc.total)}</div>
-      <div style="font-size:10px;color:var(--muted);margin-top:4px">/ 100 · ${cov}</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">⭐ Group</div>
+      <div style="font-size:32px;font-weight:700;color:${tcol};font-family:var(--fh)">${scGroup(h) || '—'}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${sc.total == null ? 'no score' : sc.total + ' of 100 points'} · ${cov}</div>
     </div>
   </div>`;
 
@@ -2074,9 +1993,12 @@ function scExport(fmt) {
   const rows = scFiltered.map(({h,score})=>({
     ticker:        h.ticker,
     name:          h.name||'',
-    score,
+    group:         scGroup(h),
+    quality:       h.score.quality,
+    value:         h.score.value,
+    momentum:      h.score.momentum,
     price_eur:     h.price_eur||0,
-    change_pct:    h.change_pct||0,
+    change_pct:    dayPct(h)||0,
     pe_ratio:      h.pe_ratio||null,
     pb_ratio:      h.pb_ratio||null,
     roe_pct:       h.roe   != null ? +(h.roe   *100).toFixed(2) : null,
@@ -2120,8 +2042,8 @@ function scExport(fmt) {
         doc.setFontSize(14);
         doc.text('Stock Investment Scores — ' + date, 14, 15);
         doc.autoTable({
-          head: [['Ticker','Name','Score','Price EUR','Day Chg%','P/E','P/B','ROE%','Margin%','Beta']],
-          body: rows.map(r=>[r.ticker,r.name,r.score,'€'+r.price_eur.toFixed(2),(r.change_pct>=0?'+':'')+r.change_pct.toFixed(2)+'%',r.pe_ratio??'—',r.pb_ratio??'—',r.roe_pct??'—',r.margin_pct??'—',r.beta??'—']),
+          head: [['Ticker','Name','Group','Quality','Value','Momentum','Price EUR','Day Chg%','P/E','P/B','ROE%','Margin%','Beta']],
+          body: rows.map(r=>[r.ticker,r.name,r.group||'—',r.quality??'—',r.value??'—',r.momentum??'—','€'+r.price_eur.toFixed(2),(r.change_pct>=0?'+':'')+r.change_pct.toFixed(2)+'%',r.pe_ratio??'—',r.pb_ratio??'—',r.roe_pct??'—',r.margin_pct??'—',r.beta??'—']),
           startY: 22,
           styles: { fontSize: 8 },
           headStyles: { fillColor: [79,158,248] },
