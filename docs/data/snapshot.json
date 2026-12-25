@@ -1,219 +1,46 @@
 {
   "stocks": [
     {
-      "ticker": "MSFT",
-      "name": "Microsoft Corporation",
-      "price_native": 466.63,
-      "prev_close": 460.21,
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "price_native": 345.67,
+      "prev_close": 342.43,
       "currency": "USD",
-      "change_pct": 1.4,
-      "price_eur": 435.93,
-      "prev_eur": 429.93,
+      "change_pct": 0.95,
+      "price_eur": 322.92,
+      "prev_eur": 319.9,
       "sector": "Technology",
       "country": "United States",
-      "pe_ratio": 24.354385,
-      "beta": 1.057,
-      "eps_ttm": 19.16,
-      "dividend_yield": 0.84,
-      "market_cap": 3465285206016,
-      "pb_ratio": 7.3657875,
-      "ps_ratio": 10.002411,
-      "roe": 0.34221,
-      "roa": 0.14408,
-      "debt_to_equity": 28.465,
-      "current_ratio": 1.225,
-      "profit_margin": 0.41169998,
-      "revenue_growth": 0.188,
-      "earnings_growth": 0.323,
+      "pe_ratio": 38.49332,
+      "beta": 1.071,
+      "eps_ttm": 8.98,
+      "dividend_yield": 0.31,
+      "market_cap": 5023339642880,
+      "pb_ratio": 44.816547,
+      "ps_ratio": 10.490775,
+      "roe": 1.42257,
+      "roa": 0.25868,
+      "debt_to_equity": 84.286,
+      "current_ratio": 1.023,
+      "profit_margin": 0.27604,
+      "revenue_growth": 0.117,
+      "earnings_growth": 0.141,
       "recommendation": "buy",
-      "analyst_total": 54,
-      "analyst_target_mean": 593.52,
-      "analyst_target_high": 812.75,
-      "analyst_target_low": 411.05,
-      "52w_high": 522.36,
-      "52w_low": 326.22,
-      "timestamp": "2026-12-25T22:09:15.672804",
-      "chg_1w_pct": 3.46,
-      "chg_1m_pct": -2.46,
-      "local_1w_pct": 3.2,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": -4.76,
+      "analyst_total": 38,
+      "analyst_target_mean": 327.28,
+      "analyst_target_high": 397.03,
+      "analyst_target_low": 233.55,
+      "52w_high": 337.09,
+      "52w_low": 227.4,
+      "timestamp": "2026-12-25T22:54:11.643721",
+      "chg_1w_pct": 2.59,
+      "chg_1m_pct": -0.45,
+      "local_1w_pct": 2.34,
+      "fx_1w_pct": 0.24,
+      "local_1m_pct": -2.79,
       "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.39,
-      "fx_day_pct": -0.01,
-      "weight_pct": 6.1
-    },
-    {
-      "ticker": "ENR.DE",
-      "name": "Siemens Energy AG             N",
-      "price_native": 136.84,
-      "prev_close": 132.7,
-      "currency": "EUR",
-      "change_pct": 3.12,
-      "price_eur": 136.84,
-      "prev_eur": 132.7,
-      "sector": "Industrials",
-      "country": "Germany",
-      "pe_ratio": 31.313501,
-      "beta": 1.868,
-      "eps_ttm": 4.37,
-      "dividend_yield": 0.51,
-      "market_cap": 114963857408,
-      "pb_ratio": 10.259409,
-      "ps_ratio": 2.5984643,
-      "roe": 0.36879003,
-      "roa": 0.052199997,
-      "debt_to_equity": 25.393,
-      "current_ratio": 0.894,
-      "profit_margin": 0.08550999,
-      "revenue_growth": 0.23,
-      "earnings_growth": 6.734,
-      "recommendation": "buy",
-      "analyst_total": 28,
-      "analyst_target_mean": 190.06,
-      "analyst_target_high": 260.0,
-      "analyst_target_low": 100.0,
-      "52w_high": 191.66,
-      "52w_low": 110.92,
-      "timestamp": "2026-12-25T22:09:15.990835",
-      "chg_1w_pct": 4.43,
-      "chg_1m_pct": 21.68,
-      "local_1w_pct": 4.43,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 21.68,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": 3.12,
-      "fx_day_pct": 0.0,
-      "weight_pct": 8.5
-    },
-    {
-      "ticker": "GOOG",
-      "name": "Alphabet Inc.",
-      "price_native": 289.2,
-      "prev_close": 285.5,
-      "currency": "USD",
-      "change_pct": 1.3,
-      "price_eur": 270.17,
-      "prev_eur": 266.71,
-      "sector": "Communication Services",
-      "country": "United States",
-      "pe_ratio": 15.093946,
-      "beta": 1.197,
-      "eps_ttm": 19.16,
-      "dividend_yield": 0.3,
-      "market_cap": 3555424731136,
-      "pb_ratio": 5.3908963,
-      "ps_ratio": 7.547102,
-      "roe": 0.44286,
-      "roa": 0.12743,
-      "debt_to_equity": 22.187,
-      "current_ratio": 2.786,
-      "profit_margin": 0.50031,
-      "revenue_growth": 0.247,
-      "earnings_growth": -0.262,
-      "recommendation": "buy",
-      "analyst_total": 15,
-      "analyst_target_mean": 363.59,
-      "analyst_target_high": 429.73,
-      "analyst_target_low": 298.94,
-      "52w_high": 377.86,
-      "52w_low": 238.99,
-      "timestamp": "2026-12-25T22:09:16.241610",
-      "chg_1w_pct": 4.06,
-      "chg_1m_pct": 9.29,
-      "local_1w_pct": 3.8,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 6.72,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.29,
-      "fx_day_pct": -0.01,
-      "weight_pct": 8.9
-    },
-    {
-      "ticker": "ANET",
-      "name": "Arista Networks, Inc.",
-      "price_native": 234.54,
-      "prev_close": 231.83,
-      "currency": "USD",
-      "change_pct": 1.17,
-      "price_eur": 219.11,
-      "prev_eur": 216.58,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 61.078125,
-      "beta": 1.601,
-      "eps_ttm": 3.84,
-      "dividend_yield": 0.0,
-      "market_cap": 296318369792,
-      "pb_ratio": 18.016592,
-      "ps_ratio": 24.921436,
-      "roe": 0.33519,
-      "roa": 0.15039,
-      "debt_to_equity": null,
-      "current_ratio": 3.293,
-      "profit_margin": 0.39966,
-      "revenue_growth": 0.585,
-      "earnings_growth": 0.821,
-      "recommendation": "buy",
-      "analyst_total": 29,
-      "analyst_target_mean": 233.22,
-      "analyst_target_high": 284.93,
-      "analyst_target_low": 188.46,
-      "52w_high": 220.69,
-      "52w_low": 107.83,
-      "timestamp": "2026-12-25T22:09:16.484032",
-      "chg_1w_pct": 3.94,
-      "chg_1m_pct": 46.47,
-      "local_1w_pct": 3.69,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 43.02,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.16,
-      "fx_day_pct": -0.01,
-      "weight_pct": 8.2
-    },
-    {
-      "ticker": "IFX.DE",
-      "name": "INFINEON TECHNOLOGIES AG      N",
-      "price_native": 49.22,
-      "prev_close": 48.675,
-      "currency": "EUR",
-      "change_pct": 1.12,
-      "price_eur": 49.22,
-      "prev_eur": 48.67,
-      "sector": "Technology",
-      "country": "Germany",
-      "pe_ratio": 43.17544,
-      "beta": 1.966,
-      "eps_ttm": 1.14,
-      "dividend_yield": 0.71,
-      "market_cap": 64018259968,
-      "pb_ratio": 3.5620208,
-      "ps_ratio": 3.9147716,
-      "roe": 0.08483,
-      "roa": 0.045619998,
-      "debt_to_equity": 39.435,
-      "current_ratio": 1.619,
-      "profit_margin": 0.09246001,
-      "revenue_growth": 0.193,
-      "earnings_growth": 1.296,
-      "recommendation": "buy",
-      "analyst_total": 25,
-      "analyst_target_mean": 78.28,
-      "analyst_target_high": 124.0,
-      "analyst_target_low": 50.0,
-      "52w_high": 88.83,
-      "52w_low": 35.78,
-      "timestamp": "2026-12-25T22:09:16.755424",
-      "chg_1w_pct": -1.56,
-      "chg_1m_pct": 20.36,
-      "local_1w_pct": -1.56,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 20.36,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": 1.12,
-      "fx_day_pct": 0.0,
-      "weight_pct": 3.6
+      "chg_day_pct": 0.94,
+      "fx_day_pct": -0.01
     },
     {
       "ticker": "AIR.PA",
@@ -247,7 +74,7 @@
       "analyst_target_low": 186.0,
       "52w_high": 221.3,
       "52w_low": 157.42,
-      "timestamp": "2026-12-25T22:09:17.068589",
+      "timestamp": "2026-12-25T22:54:12.191041",
       "chg_1w_pct": 5.37,
       "chg_1m_pct": 10.63,
       "local_1w_pct": 5.37,
@@ -255,639 +82,7 @@
       "local_1m_pct": 10.63,
       "fx_1m_pct": 0.0,
       "chg_day_pct": -0.07,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
-    },
-    {
-      "ticker": "SIE.DE",
-      "name": "SIEMENS AG                    N",
-      "price_native": 263.55,
-      "prev_close": 259.7,
-      "currency": "EUR",
-      "change_pct": 1.48,
-      "price_eur": 263.55,
-      "prev_eur": 259.7,
-      "sector": "Industrials",
-      "country": "Germany",
-      "pe_ratio": 24.561975,
-      "beta": 1.339,
-      "eps_ttm": 10.73,
-      "dividend_yield": 2.09,
-      "market_cap": 201408790528,
-      "pb_ratio": 2.9280403,
-      "ps_ratio": 2.4157846,
-      "roe": 0.12983,
-      "roa": 0.04087,
-      "debt_to_equity": 61.777,
-      "current_ratio": 1.448,
-      "profit_margin": 0.10181,
-      "revenue_growth": 0.105,
-      "earnings_growth": 0.353,
-      "recommendation": "buy",
-      "analyst_total": 22,
-      "analyst_target_mean": 306.59,
-      "analyst_target_high": 340.0,
-      "analyst_target_low": 240.0,
-      "52w_high": 291.7,
-      "52w_low": 198.0,
-      "timestamp": "2026-12-25T22:09:17.441516",
-      "chg_1w_pct": 3.05,
-      "chg_1m_pct": 7.35,
-      "local_1w_pct": 3.05,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 7.35,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": 1.48,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
-    },
-    {
-      "ticker": "NVDA",
-      "name": "NVIDIA Corporation",
-      "price_native": 141.83,
-      "prev_close": 140.81,
-      "currency": "USD",
-      "change_pct": 0.72,
-      "price_eur": 132.5,
-      "prev_eur": 131.54,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 15.234157,
-      "beta": 2.318,
-      "eps_ttm": 9.31,
-      "dividend_yield": 0.71,
-      "market_cap": 3403919917056,
-      "pb_ratio": 12.798232,
-      "ps_ratio": 9.408084,
-      "roe": 1.17364,
-      "roa": 0.56036,
-      "debt_to_equity": 14.517,
-      "current_ratio": 4.084,
-      "profit_margin": 0.62535,
-      "revenue_growth": 1.032,
-      "earnings_growth": 1.077,
-      "recommendation": "buy",
-      "analyst_total": 59,
-      "analyst_target_mean": 218.04,
-      "analyst_target_high": 336.31,
-      "analyst_target_low": 126.12,
-      "52w_high": 227.36,
-      "52w_low": 110.47,
-      "timestamp": "2026-12-25T22:09:17.722259",
-      "chg_1w_pct": 0.68,
-      "chg_1m_pct": -2.71,
-      "local_1w_pct": 0.43,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": -5.0,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 0.71,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "VH2.DE",
-      "name": "Friedrich Vorwerk Group SE    I",
-      "price_native": 85.0,
-      "prev_close": 84.15,
-      "currency": "EUR",
-      "change_pct": 1.01,
-      "price_eur": 85.0,
-      "prev_eur": 84.15,
-      "sector": "Industrials",
-      "country": "Germany",
-      "pe_ratio": 13.219285,
-      "beta": 0.833,
-      "eps_ttm": 6.43,
-      "dividend_yield": 0.82,
-      "market_cap": 1700000000,
-      "pb_ratio": 4.686294,
-      "ps_ratio": 2.222501,
-      "roe": 0.46007,
-      "roa": 0.16520001,
-      "debt_to_equity": 6.978,
-      "current_ratio": 2.179,
-      "profit_margin": 0.16617,
-      "revenue_growth": 0.13,
-      "earnings_growth": 0.655,
-      "analyst_total": 4,
-      "analyst_target_mean": 92.75,
-      "analyst_target_high": 115.0,
-      "analyst_target_low": 72.0,
-      "52w_high": 103.0,
-      "52w_low": 55.1,
-      "timestamp": "2026-12-25T22:09:17.992292",
-      "chg_1w_pct": 0.06,
-      "chg_1m_pct": 11.04,
-      "local_1w_pct": 0.06,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 11.04,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": 1.01,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
-    },
-    {
-      "ticker": "MILDEF.ST",
-      "name": "Mildef Group AB",
-      "price_native": 296.9,
-      "prev_close": 295.8,
-      "currency": "SEK",
-      "change_pct": 0.37,
-      "price_eur": 26.28,
-      "prev_eur": 26.18,
-      "sector": "Industrials",
-      "country": "Sweden",
-      "pe_ratio": 41.350975,
-      "beta": 1.065,
-      "eps_ttm": 7.18,
-      "dividend_yield": 0.25,
-      "market_cap": 13982474240,
-      "pb_ratio": 7.729758,
-      "ps_ratio": 4.739661,
-      "roe": 0.20521,
-      "roa": 0.09703,
-      "debt_to_equity": 39.25,
-      "current_ratio": 2.152,
-      "profit_margin": 0.112229995,
-      "revenue_growth": 0.536,
-      "earnings_growth": 1.434,
-      "analyst_total": 4,
-      "analyst_target_mean": 25.4,
-      "analyst_target_high": 26.11,
-      "analyst_target_low": 24.78,
-      "52w_high": 26.67,
-      "52w_low": 9.75,
-      "timestamp": "2026-12-25T22:09:18.367690",
-      "chg_1w_pct": 3.15,
-      "chg_1m_pct": 22.41,
-      "local_1w_pct": 2.98,
-      "fx_1w_pct": 0.16,
-      "local_1m_pct": 23.09,
-      "fx_1m_pct": -0.56,
-      "chg_day_pct": -0.1,
-      "fx_day_pct": -0.47,
-      "weight_pct": null
-    },
-    {
-      "ticker": "NOK",
-      "name": "Nokia Corporation Sponsored",
-      "price_native": 8.28,
-      "prev_close": 8.29,
-      "currency": "USD",
-      "change_pct": -0.12,
-      "price_eur": 7.74,
-      "prev_eur": 7.74,
-      "sector": "Technology",
-      "country": "Finland",
-      "pe_ratio": 51.75,
-      "beta": 0.77,
-      "eps_ttm": 0.16,
-      "dividend_yield": 1.63,
-      "market_cap": 46855987200,
-      "pb_ratio": 1.963856,
-      "ps_ratio": 2.247505,
-      "roe": 0.03882,
-      "roa": 0.03494,
-      "debt_to_equity": 15.815,
-      "current_ratio": 1.461,
-      "profit_margin": 0.03751,
-      "revenue_growth": 0.097,
-      "earnings_growth": 2.221,
-      "recommendation": "buy",
-      "analyst_total": 12,
-      "analyst_target_mean": 12.99,
-      "analyst_target_high": 19.15,
-      "analyst_target_low": 7.85,
-      "52w_high": 16.3,
-      "52w_low": 5.66,
-      "timestamp": "2026-12-25T22:09:18.717272",
-      "chg_1w_pct": -0.53,
-      "chg_1m_pct": 16.23,
-      "local_1w_pct": -0.84,
-      "fx_1w_pct": 0.31,
-      "local_1m_pct": 13.42,
-      "fx_1m_pct": 2.47,
-      "chg_day_pct": -0.13,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "MU",
-      "name": "Micron Technology, Inc.",
-      "price_native": 760.19,
-      "prev_close": 771.03,
-      "currency": "USD",
-      "change_pct": -1.41,
-      "price_eur": 710.17,
-      "prev_eur": 720.3,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 6.8572073,
-      "beta": 2.46,
-      "eps_ttm": 110.86,
-      "dividend_yield": 0.08,
-      "market_cap": 859512700928,
-      "pb_ratio": 4.6842036,
-      "ps_ratio": 4.692739,
-      "roe": 1.04476,
-      "roa": 0.51945,
-      "debt_to_equity": 2.576,
-      "current_ratio": 4.108,
-      "profit_margin": 0.69306,
-      "revenue_growth": 3.663,
-      "earnings_growth": 7.954,
-      "recommendation": "buy",
-      "analyst_total": 46,
-      "analyst_target_mean": 1202.66,
-      "analyst_target_high": 2802.6,
-      "analyst_target_low": 337.25,
-      "52w_high": 1172.42,
-      "52w_low": 260.17,
-      "timestamp": "2026-12-25T22:09:19.004090",
-      "chg_1w_pct": -5.5,
-      "chg_1m_pct": 29.48,
-      "local_1w_pct": -5.73,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 26.43,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": -1.42,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "INTC",
-      "name": "Intel Corporation",
-      "price_native": 57.07,
-      "prev_close": 58.0,
-      "currency": "USD",
-      "change_pct": -1.6,
-      "price_eur": 53.31,
-      "prev_eur": 54.18,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 31.811417,
-      "beta": 2.437,
-      "eps_ttm": -2.36,
-      "dividend_yield": 0.0,
-      "market_cap": 303327051776,
-      "pb_ratio": 2.6371238,
-      "ps_ratio": 5.064567,
-      "roe": -0.0962,
-      "roa": 0.01783,
-      "debt_to_equity": 38.108,
-      "current_ratio": 2.208,
-      "profit_margin": -0.20089,
-      "revenue_growth": 0.209,
-      "earnings_growth": -0.327,
-      "recommendation": "buy",
-      "analyst_total": 42,
-      "analyst_target_mean": 81.1,
-      "analyst_target_high": 149.47,
-      "analyst_target_low": 46.71,
-      "52w_high": 132.98,
-      "52w_low": 33.46,
-      "timestamp": "2026-12-25T22:09:19.304241",
-      "chg_1w_pct": -2.71,
-      "chg_1m_pct": 7.29,
-      "local_1w_pct": -2.94,
-      "fx_1w_pct": 0.24,
-      "local_1m_pct": 4.77,
-      "fx_1m_pct": 2.4,
-      "chg_day_pct": -1.61,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "AMD",
-      "name": "Advanced Micro Devices, Inc.",
-      "price_native": 481.1,
-      "prev_close": 487.62,
-      "currency": "USD",
-      "change_pct": -1.34,
-      "price_eur": 449.44,
-      "prev_eur": 455.53,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 102.79915,
-      "beta": 2.573,
-      "eps_ttm": 4.68,
-      "dividend_yield": 0.0,
-      "market_cap": 796252045312,
-      "pb_ratio": 11.536894,
-      "ps_ratio": 17.524696,
-      "roe": 0.1196,
-      "roa": 0.05895,
-      "debt_to_equity": 13.469,
-      "current_ratio": 2.725,
-      "profit_margin": 0.16769,
-      "revenue_growth": 0.447,
-      "earnings_growth": 0.938,
-      "recommendation": "buy",
-      "analyst_total": 49,
-      "analyst_target_mean": 601.0,
-      "analyst_target_high": 1167.75,
-      "analyst_target_low": 467.1,
-      "52w_high": 615.19,
-      "52w_low": 175.84,
-      "timestamp": "2026-12-25T22:09:19.621555",
-      "chg_1w_pct": -5.96,
-      "chg_1m_pct": 21.34,
-      "local_1w_pct": -6.19,
-      "fx_1w_pct": 0.24,
-      "local_1m_pct": 18.49,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": -1.35,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "BTC-USD",
-      "name": "Bitcoin USD",
-      "price_native": 50106.6406,
-      "prev_close": 49187.4961,
-      "currency": "USD",
-      "change_pct": 1.87,
-      "price_eur": 46809.62,
-      "prev_eur": 45950.96,
-      "sector": "",
-      "country": "",
-      "pe_ratio": null,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": null,
-      "market_cap": 1008830644224,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 91421.37,
-      "52w_low": 38175.08,
-      "timestamp": "2026-12-25T22:09:19.917910",
-      "chg_1w_pct": 9.91,
-      "chg_1m_pct": -15.01,
-      "local_1w_pct": 9.64,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": -17.01,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.59,
-      "fx_day_pct": -0.28,
-      "weight_pct": null
-    },
-    {
-      "ticker": "GC=F",
-      "name": "Gold Feb 27",
-      "price_native": 3646.7,
-      "prev_close": 3618.6001,
-      "currency": "USD",
-      "change_pct": 0.78,
-      "price_eur": 3406.75,
-      "prev_eur": 3380.5,
-      "sector": "",
-      "country": "",
-      "pe_ratio": null,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": null,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 5218.63,
-      "52w_low": 3199.82,
-      "timestamp": "2026-12-25T22:09:20.137558",
-      "chg_1w_pct": -0.6,
-      "chg_1m_pct": 5.62,
-      "local_1w_pct": -0.85,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 3.14,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 0.77,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "SI=F",
-      "name": "Silver Mar 27",
-      "price_native": 42.424,
-      "prev_close": 41.461,
-      "currency": "USD",
-      "change_pct": 2.32,
-      "price_eur": 39.63,
-      "prev_eur": 38.73,
-      "sector": "",
-      "country": "",
-      "pe_ratio": null,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": null,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 113.32,
-      "52w_low": 37.42,
-      "timestamp": "2026-12-25T22:09:20.363223",
-      "chg_1w_pct": -0.52,
-      "chg_1m_pct": 8.47,
-      "local_1w_pct": -0.75,
-      "fx_1w_pct": 0.24,
-      "local_1m_pct": 5.92,
-      "fx_1m_pct": 2.4,
-      "chg_day_pct": 2.31,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "ORCL",
-      "name": "Oracle Corporation",
-      "price_native": 120.04,
-      "prev_close": 117.82,
-      "currency": "USD",
-      "change_pct": 1.88,
-      "price_eur": 112.14,
-      "prev_eur": 110.07,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 20.484642,
-      "beta": 1.813,
-      "eps_ttm": 5.86,
-      "dividend_yield": 1.67,
-      "market_cap": 376859230208,
-      "pb_ratio": 4.9397144,
-      "ps_ratio": 4.843451,
-      "roe": 0.31636,
-      "roa": 0.062989995,
-      "debt_to_equity": 229.895,
-      "current_ratio": 0.965,
-      "profit_margin": 0.22804001,
-      "revenue_growth": 0.376,
-      "earnings_growth": -0.248,
-      "recommendation": "buy",
-      "analyst_total": 41,
-      "analyst_target_mean": 190.81,
-      "analyst_target_high": 373.68,
-      "analyst_target_low": 93.42,
-      "52w_high": 233.78,
-      "52w_low": 86.2,
-      "timestamp": "2026-12-25T22:09:20.650929",
-      "chg_1w_pct": -0.11,
-      "chg_1m_pct": 18.34,
-      "local_1w_pct": -0.35,
-      "fx_1w_pct": 0.24,
-      "local_1m_pct": 15.56,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.87,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "AMZN",
-      "name": "Amazon.com, Inc.",
-      "price_native": 274.21,
-      "prev_close": 273.24,
-      "currency": "USD",
-      "change_pct": 0.35,
-      "price_eur": 256.17,
-      "prev_eur": 255.26,
-      "sector": "Consumer Cyclical",
-      "country": "United States",
-      "pe_ratio": 22.16734,
-      "beta": 1.46,
-      "eps_ttm": 12.37,
-      "dividend_yield": 0.0,
-      "market_cap": 2965070413824,
-      "pb_ratio": 4.8312984,
-      "ps_ratio": 3.7181664,
-      "roe": 0.27416,
-      "roa": 0.06618,
-      "debt_to_equity": 49.681,
-      "current_ratio": 0.989,
-      "profit_margin": 0.16900998,
-      "revenue_growth": 0.121,
-      "earnings_growth": -0.031,
-      "recommendation": "buy",
-      "analyst_total": 61,
-      "analyst_target_mean": 305.67,
-      "analyst_target_high": 378.35,
-      "analyst_target_low": 214.87,
-      "52w_high": 268.3,
-      "52w_low": 183.1,
-      "timestamp": "2026-12-25T22:09:20.895482",
-      "chg_1w_pct": 3.97,
-      "chg_1m_pct": 14.89,
-      "local_1w_pct": 3.72,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 12.18,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 0.34,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "AAPL",
-      "name": "Apple Inc.",
-      "price_native": 345.67,
-      "prev_close": 342.43,
-      "currency": "USD",
-      "change_pct": 0.95,
-      "price_eur": 322.92,
-      "prev_eur": 319.9,
-      "sector": "Technology",
-      "country": "United States",
-      "pe_ratio": 38.49332,
-      "beta": 1.071,
-      "eps_ttm": 8.98,
-      "dividend_yield": 0.31,
-      "market_cap": 5023339642880,
-      "pb_ratio": 44.816547,
-      "ps_ratio": 10.490775,
-      "roe": 1.42257,
-      "roa": 0.25868,
-      "debt_to_equity": 84.286,
-      "current_ratio": 1.023,
-      "profit_margin": 0.27604,
-      "revenue_growth": 0.117,
-      "earnings_growth": 0.141,
-      "recommendation": "buy",
-      "analyst_total": 38,
-      "analyst_target_mean": 327.28,
-      "analyst_target_high": 397.03,
-      "analyst_target_low": 233.55,
-      "52w_high": 337.09,
-      "52w_low": 227.4,
-      "timestamp": "2026-12-25T22:09:21.216774",
-      "chg_1w_pct": 2.59,
-      "chg_1m_pct": -0.45,
-      "local_1w_pct": 2.34,
-      "fx_1w_pct": 0.24,
-      "local_1m_pct": -2.79,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 0.94,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "HO.PA",
-      "name": "THALES",
-      "price_native": 283.1,
-      "prev_close": 283.2,
-      "currency": "EUR",
-      "change_pct": -0.04,
-      "price_eur": 283.1,
-      "prev_eur": 283.2,
-      "sector": "Industrials",
-      "country": "France",
-      "pe_ratio": 38.99449,
-      "beta": 0.103,
-      "eps_ttm": 7.26,
-      "dividend_yield": 1.41,
-      "market_cap": 58190143488,
-      "pb_ratio": 7.2645626,
-      "ps_ratio": 2.5499067,
-      "roe": 0.19353001,
-      "roa": 0.03759,
-      "debt_to_equity": 69.537,
-      "current_ratio": 0.829,
-      "profit_margin": 0.06555,
-      "revenue_growth": 0.067,
-      "earnings_growth": -0.27,
-      "recommendation": "buy",
-      "analyst_total": 19,
-      "analyst_target_mean": 286.32,
-      "analyst_target_high": 330.0,
-      "analyst_target_low": 250.0,
-      "52w_high": 284.0,
-      "52w_low": 211.9,
-      "timestamp": "2026-12-25T22:09:21.555772",
-      "chg_1w_pct": 5.36,
-      "chg_1m_pct": 24.38,
-      "local_1w_pct": 5.36,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 24.38,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": -0.04,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
+      "fx_day_pct": 0.0
     },
     {
       "ticker": "ALV.DE",
@@ -921,7 +116,7 @@
       "analyst_target_low": 375.0,
       "52w_high": 485.0,
       "52w_low": 338.8,
-      "timestamp": "2026-12-25T22:09:21.892422",
+      "timestamp": "2026-12-25T22:54:12.646417",
       "chg_1w_pct": 4.21,
       "chg_1m_pct": 6.42,
       "local_1w_pct": 4.21,
@@ -929,8 +124,133 @@
       "local_1m_pct": 6.42,
       "fx_1m_pct": 0.0,
       "chg_day_pct": 1.58,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "AMD",
+      "name": "Advanced Micro Devices, Inc.",
+      "price_native": 481.1,
+      "prev_close": 487.62,
+      "currency": "USD",
+      "change_pct": -1.34,
+      "price_eur": 449.44,
+      "prev_eur": 455.53,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 102.79915,
+      "beta": 2.573,
+      "eps_ttm": 4.68,
+      "dividend_yield": 0.0,
+      "market_cap": 796252045312,
+      "pb_ratio": 11.536894,
+      "ps_ratio": 17.524696,
+      "roe": 0.1196,
+      "roa": 0.05895,
+      "debt_to_equity": 13.469,
+      "current_ratio": 2.725,
+      "profit_margin": 0.16769,
+      "revenue_growth": 0.447,
+      "earnings_growth": 0.938,
+      "recommendation": "buy",
+      "analyst_total": 49,
+      "analyst_target_mean": 601.0,
+      "analyst_target_high": 1167.75,
+      "analyst_target_low": 467.1,
+      "52w_high": 615.19,
+      "52w_low": 175.84,
+      "timestamp": "2026-12-25T22:54:13.201802",
+      "chg_1w_pct": -5.96,
+      "chg_1m_pct": 21.34,
+      "local_1w_pct": -6.19,
+      "fx_1w_pct": 0.24,
+      "local_1m_pct": 18.49,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": -1.35,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon.com, Inc.",
+      "price_native": 274.21,
+      "prev_close": 273.24,
+      "currency": "USD",
+      "change_pct": 0.35,
+      "price_eur": 256.17,
+      "prev_eur": 255.26,
+      "sector": "Consumer Cyclical",
+      "country": "United States",
+      "pe_ratio": 22.16734,
+      "beta": 1.46,
+      "eps_ttm": 12.37,
+      "dividend_yield": 0.0,
+      "market_cap": 2965070413824,
+      "pb_ratio": 4.8312984,
+      "ps_ratio": 3.7181664,
+      "roe": 0.27416,
+      "roa": 0.06618,
+      "debt_to_equity": 49.681,
+      "current_ratio": 0.989,
+      "profit_margin": 0.16900998,
+      "revenue_growth": 0.121,
+      "earnings_growth": -0.031,
+      "recommendation": "buy",
+      "analyst_total": 61,
+      "analyst_target_mean": 305.67,
+      "analyst_target_high": 378.35,
+      "analyst_target_low": 214.87,
+      "52w_high": 268.3,
+      "52w_low": 183.1,
+      "timestamp": "2026-12-25T22:54:13.563525",
+      "chg_1w_pct": 3.97,
+      "chg_1m_pct": 14.89,
+      "local_1w_pct": 3.72,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 12.18,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 0.34,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "ANET",
+      "name": "Arista Networks, Inc.",
+      "price_native": 234.54,
+      "prev_close": 231.83,
+      "currency": "USD",
+      "change_pct": 1.17,
+      "price_eur": 219.11,
+      "prev_eur": 216.58,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 62.879353,
+      "beta": 1.601,
+      "eps_ttm": 3.73,
+      "dividend_yield": 0.0,
+      "market_cap": 296318369792,
+      "pb_ratio": 18.016592,
+      "ps_ratio": 24.921436,
+      "roe": 0.33519,
+      "roa": 0.15039,
+      "debt_to_equity": null,
+      "current_ratio": 3.293,
+      "profit_margin": 0.39966,
+      "revenue_growth": 0.585,
+      "earnings_growth": 0.821,
+      "recommendation": "buy",
+      "analyst_total": 29,
+      "analyst_target_mean": 233.22,
+      "analyst_target_high": 284.93,
+      "analyst_target_low": 188.46,
+      "52w_high": 220.69,
+      "52w_low": 107.83,
+      "timestamp": "2026-12-25T22:54:13.957079",
+      "chg_1w_pct": 3.94,
+      "chg_1m_pct": 46.47,
+      "local_1w_pct": 3.69,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 43.02,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 1.16,
+      "fx_day_pct": -0.01
     },
     {
       "ticker": "ASML",
@@ -943,9 +263,9 @@
       "prev_eur": 1275.19,
       "sector": "Technology",
       "country": "Netherlands",
-      "pe_ratio": 33.182133,
+      "pe_ratio": 33.084156,
       "beta": 1.367,
-      "eps_ttm": 40.52,
+      "eps_ttm": 40.64,
       "dividend_yield": 0.69,
       "market_cap": 518209568768,
       "pb_ratio": 1154.4879,
@@ -964,7 +284,7 @@
       "analyst_target_low": 773.64,
       "52w_high": 1868.36,
       "52w_low": 991.25,
-      "timestamp": "2026-12-25T22:09:22.219907",
+      "timestamp": "2026-12-25T22:54:14.329276",
       "chg_1w_pct": -6.04,
       "chg_1m_pct": 5.67,
       "local_1w_pct": -6.27,
@@ -972,94 +292,7 @@
       "local_1m_pct": 3.18,
       "fx_1m_pct": 2.41,
       "chg_day_pct": -1.51,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
-    },
-    {
-      "ticker": "SU.PA",
-      "name": "SCHNEIDER ELECTRIC SE",
-      "price_native": 235.85,
-      "prev_close": 235.85,
-      "currency": "EUR",
-      "change_pct": 0.0,
-      "price_eur": 235.85,
-      "prev_eur": 235.85,
-      "sector": "Industrials",
-      "country": "France",
-      "pe_ratio": 28.347357,
-      "beta": 1.207,
-      "eps_ttm": 8.32,
-      "dividend_yield": 1.78,
-      "market_cap": 138573807616,
-      "pb_ratio": 5.4214654,
-      "ps_ratio": 3.2960804,
-      "roe": 0.18620001,
-      "roa": 0.074,
-      "debt_to_equity": 84.124,
-      "current_ratio": 1.091,
-      "profit_margin": 0.11270001,
-      "revenue_growth": 0.098,
-      "earnings_growth": 0.293,
-      "recommendation": "buy",
-      "analyst_total": 23,
-      "analyst_target_mean": 315.18,
-      "analyst_target_high": 370.0,
-      "analyst_target_low": 240.0,
-      "52w_high": 312.3,
-      "52w_low": 215.5,
-      "timestamp": "2026-12-25T22:09:22.779292",
-      "chg_1w_pct": 2.19,
-      "chg_1m_pct": 8.86,
-      "local_1w_pct": 2.19,
-      "fx_1w_pct": 0.0,
-      "local_1m_pct": 8.86,
-      "fx_1m_pct": 0.0,
-      "chg_day_pct": 0.0,
-      "fx_day_pct": 0.0,
-      "weight_pct": null
-    },
-    {
-      "ticker": "SMSN.L",
-      "name": "Samsung Electronics Co., Ltd.",
-      "price_native": 3432.0,
-      "prev_close": 3370.0,
-      "currency": "USD",
-      "change_pct": 1.84,
-      "price_eur": 3206.17,
-      "prev_eur": 3148.25,
-      "sector": "Technology",
-      "country": "South Korea",
-      "pe_ratio": 2.159228,
-      "beta": 1.617,
-      "eps_ttm": 546.26,
-      "dividend_yield": 3.15,
-      "market_cap": 307232735232,
-      "pb_ratio": 0.6748415,
-      "ps_ratio": 0.00051682355,
-      "roe": 0.41577,
-      "roa": 0.26058,
-      "debt_to_equity": 2.799,
-      "current_ratio": 3.098,
-      "profit_margin": 0.35808998,
-      "revenue_growth": 1.269,
-      "earnings_growth": 4.584,
-      "recommendation": "buy",
-      "analyst_total": 5,
-      "analyst_target_mean": 6291.09,
-      "analyst_target_high": 7847.28,
-      "analyst_target_low": 4014.26,
-      "52w_high": 5656.58,
-      "52w_low": 1095.21,
-      "timestamp": "2026-12-25T22:09:23.080641",
-      "chg_1w_pct": 3.38,
-      "chg_1m_pct": 16.69,
-      "local_1w_pct": 3.12,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 13.94,
-      "fx_1m_pct": 2.41,
-      "chg_day_pct": 1.83,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
+      "fx_day_pct": -0.01
     },
     {
       "ticker": "AVGO",
@@ -1093,7 +326,7 @@
       "analyst_target_low": 326.97,
       "52w_high": 462.43,
       "52w_low": 259.71,
-      "timestamp": "2026-12-25T22:09:23.358006",
+      "timestamp": "2026-12-25T22:54:14.719057",
       "chg_1w_pct": 2.13,
       "chg_1m_pct": 35.61,
       "local_1w_pct": 1.87,
@@ -1101,8 +334,334 @@
       "local_1m_pct": 32.41,
       "fx_1m_pct": 2.41,
       "chg_day_pct": -0.33,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "BTC-USD",
+      "name": "Bitcoin USD",
+      "price_native": 49814.5898,
+      "prev_close": 49187.4961,
+      "currency": "USD",
+      "change_pct": 1.27,
+      "price_eur": 46536.79,
+      "prev_eur": 45950.96,
+      "sector": "",
+      "country": "",
+      "pe_ratio": null,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": null,
+      "market_cap": 1002767253504,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 91421.37,
+      "52w_low": 38175.08,
+      "timestamp": "2026-12-25T22:54:15.051521",
+      "chg_1w_pct": 9.26,
+      "chg_1m_pct": -15.51,
+      "local_1w_pct": 9.0,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": -17.5,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 0.99,
+      "fx_day_pct": -0.28
+    },
+    {
+      "ticker": "ENR.DE",
+      "name": "Siemens Energy AG             N",
+      "price_native": 136.84,
+      "prev_close": 132.7,
+      "currency": "EUR",
+      "change_pct": 3.12,
+      "price_eur": 136.84,
+      "prev_eur": 132.7,
+      "sector": "Industrials",
+      "country": "Germany",
+      "pe_ratio": 31.313501,
+      "beta": 1.868,
+      "eps_ttm": 4.37,
+      "dividend_yield": 0.51,
+      "market_cap": 114963857408,
+      "pb_ratio": 10.259409,
+      "ps_ratio": 2.5984643,
+      "roe": 0.36879003,
+      "roa": 0.052199997,
+      "debt_to_equity": 25.393,
+      "current_ratio": 0.894,
+      "profit_margin": 0.08550999,
+      "revenue_growth": 0.23,
+      "earnings_growth": 6.734,
+      "recommendation": "buy",
+      "analyst_total": 28,
+      "analyst_target_mean": 190.06,
+      "analyst_target_high": 260.0,
+      "analyst_target_low": 100.0,
+      "52w_high": 191.66,
+      "52w_low": 110.92,
+      "timestamp": "2026-12-25T22:54:15.383838",
+      "chg_1w_pct": 4.43,
+      "chg_1m_pct": 21.68,
+      "local_1w_pct": 4.43,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 21.68,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": 3.12,
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "GC=F",
+      "name": "Gold Feb 27",
+      "price_native": 3646.7,
+      "prev_close": 3618.6001,
+      "currency": "USD",
+      "change_pct": 0.78,
+      "price_eur": 3406.75,
+      "prev_eur": 3380.5,
+      "sector": "",
+      "country": "",
+      "pe_ratio": null,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": null,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 5218.63,
+      "52w_low": 3199.82,
+      "timestamp": "2026-12-25T22:54:15.753745",
+      "chg_1w_pct": -0.6,
+      "chg_1m_pct": 5.62,
+      "local_1w_pct": -0.85,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 3.14,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 0.77,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet Inc.",
+      "price_native": 289.2,
+      "prev_close": 285.5,
+      "currency": "USD",
+      "change_pct": 1.3,
+      "price_eur": 270.17,
+      "prev_eur": 266.71,
+      "sector": "Communication Services",
+      "country": "United States",
+      "pe_ratio": 15.101829,
+      "beta": 1.197,
+      "eps_ttm": 19.15,
+      "dividend_yield": 0.3,
+      "market_cap": 3555424731136,
+      "pb_ratio": 5.3908963,
+      "ps_ratio": 7.547102,
+      "roe": 0.44286,
+      "roa": 0.12743,
+      "debt_to_equity": 22.187,
+      "current_ratio": 2.786,
+      "profit_margin": 0.50031,
+      "revenue_growth": 0.247,
+      "earnings_growth": -0.262,
+      "recommendation": "buy",
+      "analyst_total": 15,
+      "analyst_target_mean": 363.59,
+      "analyst_target_high": 429.73,
+      "analyst_target_low": 298.94,
+      "52w_high": 377.86,
+      "52w_low": 238.99,
+      "timestamp": "2026-12-25T22:54:16.130070",
+      "chg_1w_pct": 4.06,
+      "chg_1m_pct": 9.29,
+      "local_1w_pct": 3.8,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 6.72,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 1.29,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "HO.PA",
+      "name": "THALES",
+      "price_native": 283.1,
+      "prev_close": 283.2,
+      "currency": "EUR",
+      "change_pct": -0.04,
+      "price_eur": 283.1,
+      "prev_eur": 283.2,
+      "sector": "Industrials",
+      "country": "France",
+      "pe_ratio": 38.99449,
+      "beta": 0.103,
+      "eps_ttm": 7.26,
+      "dividend_yield": 1.41,
+      "market_cap": 58190143488,
+      "pb_ratio": 7.2645626,
+      "ps_ratio": 2.5499067,
+      "roe": 0.19353001,
+      "roa": 0.03759,
+      "debt_to_equity": 69.537,
+      "current_ratio": 0.829,
+      "profit_margin": 0.06555,
+      "revenue_growth": 0.067,
+      "earnings_growth": -0.27,
+      "recommendation": "buy",
+      "analyst_total": 19,
+      "analyst_target_mean": 286.32,
+      "analyst_target_high": 330.0,
+      "analyst_target_low": 250.0,
+      "52w_high": 284.0,
+      "52w_low": 211.9,
+      "timestamp": "2026-12-25T22:54:16.511569",
+      "chg_1w_pct": 5.36,
+      "chg_1m_pct": 24.38,
+      "local_1w_pct": 5.36,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 24.38,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": -0.04,
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "IFX.DE",
+      "name": "INFINEON TECHNOLOGIES AG      N",
+      "price_native": 49.22,
+      "prev_close": 48.675,
+      "currency": "EUR",
+      "change_pct": 1.12,
+      "price_eur": 49.22,
+      "prev_eur": 48.67,
+      "sector": "Technology",
+      "country": "Germany",
+      "pe_ratio": 43.17544,
+      "beta": 1.966,
+      "eps_ttm": 1.14,
+      "dividend_yield": 0.71,
+      "market_cap": 64018259968,
+      "pb_ratio": 3.5620208,
+      "ps_ratio": 3.9147716,
+      "roe": 0.08483,
+      "roa": 0.045619998,
+      "debt_to_equity": 39.435,
+      "current_ratio": 1.619,
+      "profit_margin": 0.09246001,
+      "revenue_growth": 0.193,
+      "earnings_growth": 1.296,
+      "recommendation": "buy",
+      "analyst_total": 25,
+      "analyst_target_mean": 78.28,
+      "analyst_target_high": 124.0,
+      "analyst_target_low": 50.0,
+      "52w_high": 88.83,
+      "52w_low": 35.78,
+      "timestamp": "2026-12-25T22:54:16.919287",
+      "chg_1w_pct": -1.56,
+      "chg_1m_pct": 20.36,
+      "local_1w_pct": -1.56,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 20.36,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": 1.12,
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "INTC",
+      "name": "Intel Corporation",
+      "price_native": 57.07,
+      "prev_close": 58.0,
+      "currency": "USD",
+      "change_pct": -1.6,
+      "price_eur": 53.31,
+      "prev_eur": 54.18,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 31.811417,
+      "beta": 2.437,
+      "eps_ttm": -2.36,
+      "dividend_yield": 0.0,
+      "market_cap": 303327051776,
+      "pb_ratio": 2.6371238,
+      "ps_ratio": 5.064567,
+      "roe": -0.0962,
+      "roa": 0.01783,
+      "debt_to_equity": 38.108,
+      "current_ratio": 2.208,
+      "profit_margin": -0.20089,
+      "revenue_growth": 0.209,
+      "earnings_growth": -0.327,
+      "recommendation": "buy",
+      "analyst_total": 42,
+      "analyst_target_mean": 81.1,
+      "analyst_target_high": 149.47,
+      "analyst_target_low": 46.71,
+      "52w_high": 132.98,
+      "52w_low": 33.46,
+      "timestamp": "2026-12-25T22:54:17.315894",
+      "chg_1w_pct": -2.71,
+      "chg_1m_pct": 7.29,
+      "local_1w_pct": -2.94,
+      "fx_1w_pct": 0.24,
+      "local_1m_pct": 4.77,
+      "fx_1m_pct": 2.4,
+      "chg_day_pct": -1.61,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "MILDEF.ST",
+      "name": "Mildef Group AB",
+      "price_native": 296.9,
+      "prev_close": 295.8,
+      "currency": "SEK",
+      "change_pct": 0.37,
+      "price_eur": 26.28,
+      "prev_eur": 26.18,
+      "sector": "Industrials",
+      "country": "Sweden",
+      "pe_ratio": 41.350975,
+      "beta": 1.065,
+      "eps_ttm": 7.18,
+      "dividend_yield": 0.25,
+      "market_cap": 13982474240,
+      "pb_ratio": 7.729758,
+      "ps_ratio": 4.739661,
+      "roe": 0.20521,
+      "roa": 0.09703,
+      "debt_to_equity": 39.25,
+      "current_ratio": 2.152,
+      "profit_margin": 0.112229995,
+      "revenue_growth": 0.536,
+      "earnings_growth": 1.434,
+      "analyst_total": 4,
+      "analyst_target_mean": 25.4,
+      "analyst_target_high": 26.11,
+      "analyst_target_low": 24.78,
+      "52w_high": 26.67,
+      "52w_low": 9.75,
+      "timestamp": "2026-12-25T22:54:17.805293",
+      "chg_1w_pct": 3.15,
+      "chg_1m_pct": 22.41,
+      "local_1w_pct": 2.98,
+      "fx_1w_pct": 0.16,
+      "local_1m_pct": 23.09,
+      "fx_1m_pct": -0.56,
+      "chg_day_pct": -0.1,
+      "fx_day_pct": -0.47
     },
     {
       "ticker": "MRVL",
@@ -1136,7 +695,7 @@
       "analyst_target_low": 135.46,
       "52w_high": 308.17,
       "52w_low": 66.04,
-      "timestamp": "2026-12-25T22:09:23.638780",
+      "timestamp": "2026-12-25T22:54:18.264443",
       "chg_1w_pct": -8.1,
       "chg_1m_pct": 25.62,
       "local_1w_pct": -8.33,
@@ -1144,11 +703,1357 @@
       "local_1m_pct": 22.67,
       "fx_1m_pct": 2.41,
       "chg_day_pct": -2.42,
-      "fx_day_pct": -0.01,
-      "weight_pct": null
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "price_native": 466.63,
+      "prev_close": 460.21,
+      "currency": "USD",
+      "change_pct": 1.4,
+      "price_eur": 435.93,
+      "prev_eur": 429.93,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 24.354385,
+      "beta": 1.057,
+      "eps_ttm": 19.16,
+      "dividend_yield": 0.84,
+      "market_cap": 3465285206016,
+      "pb_ratio": 7.3657875,
+      "ps_ratio": 10.002411,
+      "roe": 0.34221,
+      "roa": 0.14408,
+      "debt_to_equity": 28.465,
+      "current_ratio": 1.225,
+      "profit_margin": 0.41169998,
+      "revenue_growth": 0.188,
+      "earnings_growth": 0.323,
+      "recommendation": "buy",
+      "analyst_total": 54,
+      "analyst_target_mean": 593.52,
+      "analyst_target_high": 812.75,
+      "analyst_target_low": 411.05,
+      "52w_high": 522.36,
+      "52w_low": 326.22,
+      "timestamp": "2026-12-25T22:54:18.613154",
+      "chg_1w_pct": 3.46,
+      "chg_1m_pct": -2.46,
+      "local_1w_pct": 3.2,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": -4.76,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 1.39,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology, Inc.",
+      "price_native": 760.19,
+      "prev_close": 771.03,
+      "currency": "USD",
+      "change_pct": -1.41,
+      "price_eur": 710.17,
+      "prev_eur": 720.3,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 6.8572073,
+      "beta": 2.46,
+      "eps_ttm": 110.86,
+      "dividend_yield": 0.08,
+      "market_cap": 859512700928,
+      "pb_ratio": 4.6842036,
+      "ps_ratio": 4.692739,
+      "roe": 1.04476,
+      "roa": 0.51945,
+      "debt_to_equity": 2.576,
+      "current_ratio": 4.108,
+      "profit_margin": 0.69306,
+      "revenue_growth": 3.663,
+      "earnings_growth": 7.954,
+      "recommendation": "buy",
+      "analyst_total": 46,
+      "analyst_target_mean": 1202.66,
+      "analyst_target_high": 2802.6,
+      "analyst_target_low": 337.25,
+      "52w_high": 1172.42,
+      "52w_low": 260.17,
+      "timestamp": "2026-12-25T22:54:19.062418",
+      "chg_1w_pct": -5.5,
+      "chg_1m_pct": 29.48,
+      "local_1w_pct": -5.73,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 26.43,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": -1.42,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "NOK",
+      "name": "Nokia Corporation Sponsored",
+      "price_native": 8.28,
+      "prev_close": 8.29,
+      "currency": "USD",
+      "change_pct": -0.12,
+      "price_eur": 7.74,
+      "prev_eur": 7.74,
+      "sector": "Technology",
+      "country": "Finland",
+      "pe_ratio": 48.70588,
+      "beta": 0.77,
+      "eps_ttm": 0.17,
+      "dividend_yield": 1.63,
+      "market_cap": 46855987200,
+      "pb_ratio": 1.963856,
+      "ps_ratio": 2.247505,
+      "roe": 0.03882,
+      "roa": 0.03494,
+      "debt_to_equity": 15.815,
+      "current_ratio": 1.461,
+      "profit_margin": 0.03751,
+      "revenue_growth": 0.097,
+      "earnings_growth": 2.221,
+      "recommendation": "buy",
+      "analyst_total": 12,
+      "analyst_target_mean": 12.99,
+      "analyst_target_high": 19.15,
+      "analyst_target_low": 7.85,
+      "52w_high": 16.3,
+      "52w_low": 5.66,
+      "timestamp": "2026-12-25T22:54:19.455642",
+      "chg_1w_pct": -0.53,
+      "chg_1m_pct": 16.23,
+      "local_1w_pct": -0.84,
+      "fx_1w_pct": 0.31,
+      "local_1m_pct": 13.42,
+      "fx_1m_pct": 2.47,
+      "chg_day_pct": -0.13,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA Corporation",
+      "price_native": 141.83,
+      "prev_close": 140.81,
+      "currency": "USD",
+      "change_pct": 0.72,
+      "price_eur": 132.5,
+      "prev_eur": 131.54,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 15.234157,
+      "beta": 2.318,
+      "eps_ttm": 9.31,
+      "dividend_yield": 0.71,
+      "market_cap": 3403919917056,
+      "pb_ratio": 12.798232,
+      "ps_ratio": 9.408084,
+      "roe": 1.17364,
+      "roa": 0.56036,
+      "debt_to_equity": 14.517,
+      "current_ratio": 4.084,
+      "profit_margin": 0.62535,
+      "revenue_growth": 1.032,
+      "earnings_growth": 1.077,
+      "recommendation": "buy",
+      "analyst_total": 59,
+      "analyst_target_mean": 218.04,
+      "analyst_target_high": 336.31,
+      "analyst_target_low": 126.12,
+      "52w_high": 227.36,
+      "52w_low": 110.47,
+      "timestamp": "2026-12-25T22:54:19.843615",
+      "chg_1w_pct": 0.68,
+      "chg_1m_pct": -2.71,
+      "local_1w_pct": 0.43,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": -5.0,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 0.71,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "ORCL",
+      "name": "Oracle Corporation",
+      "price_native": 120.04,
+      "prev_close": 117.82,
+      "currency": "USD",
+      "change_pct": 1.88,
+      "price_eur": 112.14,
+      "prev_eur": 110.07,
+      "sector": "Technology",
+      "country": "United States",
+      "pe_ratio": 20.484642,
+      "beta": 1.813,
+      "eps_ttm": 5.86,
+      "dividend_yield": 1.67,
+      "market_cap": 376859230208,
+      "pb_ratio": 4.9397144,
+      "ps_ratio": 4.843451,
+      "roe": 0.31636,
+      "roa": 0.062989995,
+      "debt_to_equity": 229.895,
+      "current_ratio": 0.965,
+      "profit_margin": 0.22804001,
+      "revenue_growth": 0.376,
+      "earnings_growth": -0.248,
+      "recommendation": "buy",
+      "analyst_total": 41,
+      "analyst_target_mean": 190.81,
+      "analyst_target_high": 373.68,
+      "analyst_target_low": 93.42,
+      "52w_high": 233.78,
+      "52w_low": 86.2,
+      "timestamp": "2026-12-25T22:54:20.203412",
+      "chg_1w_pct": -0.11,
+      "chg_1m_pct": 18.34,
+      "local_1w_pct": -0.35,
+      "fx_1w_pct": 0.24,
+      "local_1m_pct": 15.56,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 1.87,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "SI=F",
+      "name": "Silver Mar 27",
+      "price_native": 42.424,
+      "prev_close": 41.461,
+      "currency": "USD",
+      "change_pct": 2.32,
+      "price_eur": 39.63,
+      "prev_eur": 38.73,
+      "sector": "",
+      "country": "",
+      "pe_ratio": null,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": null,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 113.32,
+      "52w_low": 37.42,
+      "timestamp": "2026-12-25T22:54:20.559648",
+      "chg_1w_pct": -0.52,
+      "chg_1m_pct": 8.47,
+      "local_1w_pct": -0.75,
+      "fx_1w_pct": 0.24,
+      "local_1m_pct": 5.92,
+      "fx_1m_pct": 2.4,
+      "chg_day_pct": 2.31,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "SIE.DE",
+      "name": "SIEMENS AG                    N",
+      "price_native": 263.55,
+      "prev_close": 259.7,
+      "currency": "EUR",
+      "change_pct": 1.48,
+      "price_eur": 263.55,
+      "prev_eur": 259.7,
+      "sector": "Industrials",
+      "country": "Germany",
+      "pe_ratio": 24.561975,
+      "beta": 1.339,
+      "eps_ttm": 10.73,
+      "dividend_yield": 2.09,
+      "market_cap": 201408790528,
+      "pb_ratio": 2.9280403,
+      "ps_ratio": 2.4157846,
+      "roe": 0.12983,
+      "roa": 0.04087,
+      "debt_to_equity": 61.777,
+      "current_ratio": 1.448,
+      "profit_margin": 0.10181,
+      "revenue_growth": 0.105,
+      "earnings_growth": 0.353,
+      "recommendation": "buy",
+      "analyst_total": 22,
+      "analyst_target_mean": 306.59,
+      "analyst_target_high": 340.0,
+      "analyst_target_low": 240.0,
+      "52w_high": 291.7,
+      "52w_low": 198.0,
+      "timestamp": "2026-12-25T22:54:20.937634",
+      "chg_1w_pct": 3.05,
+      "chg_1m_pct": 7.35,
+      "local_1w_pct": 3.05,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 7.35,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": 1.48,
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "SMSN.L",
+      "name": "Samsung Electronics Co., Ltd.",
+      "price_native": 3432.0,
+      "prev_close": 3370.0,
+      "currency": "USD",
+      "change_pct": 1.84,
+      "price_eur": 3206.17,
+      "prev_eur": 3148.25,
+      "sector": "Technology",
+      "country": "South Korea",
+      "pe_ratio": 2.159228,
+      "beta": 1.617,
+      "eps_ttm": 546.26,
+      "dividend_yield": 3.15,
+      "market_cap": 307232735232,
+      "pb_ratio": 0.6748415,
+      "ps_ratio": 0.00051682355,
+      "roe": 0.41577,
+      "roa": 0.26058,
+      "debt_to_equity": 2.799,
+      "current_ratio": 3.098,
+      "profit_margin": 0.35808998,
+      "revenue_growth": 1.269,
+      "earnings_growth": 4.584,
+      "recommendation": "buy",
+      "analyst_total": 5,
+      "analyst_target_mean": 6291.09,
+      "analyst_target_high": 7847.28,
+      "analyst_target_low": 4014.26,
+      "52w_high": 5656.58,
+      "52w_low": 1095.21,
+      "timestamp": "2026-12-25T22:54:21.334723",
+      "chg_1w_pct": 3.38,
+      "chg_1m_pct": 16.69,
+      "local_1w_pct": 3.12,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 13.94,
+      "fx_1m_pct": 2.41,
+      "chg_day_pct": 1.83,
+      "fx_day_pct": -0.01
+    },
+    {
+      "ticker": "SU.PA",
+      "name": "SCHNEIDER ELECTRIC SE",
+      "price_native": 235.85,
+      "prev_close": 235.85,
+      "currency": "EUR",
+      "change_pct": 0.0,
+      "price_eur": 235.85,
+      "prev_eur": 235.85,
+      "sector": "Industrials",
+      "country": "France",
+      "pe_ratio": 28.347357,
+      "beta": 1.207,
+      "eps_ttm": 8.32,
+      "dividend_yield": 1.78,
+      "market_cap": 138573807616,
+      "pb_ratio": 5.4214654,
+      "ps_ratio": 3.2960804,
+      "roe": 0.18620001,
+      "roa": 0.074,
+      "debt_to_equity": 84.124,
+      "current_ratio": 1.091,
+      "profit_margin": 0.11270001,
+      "revenue_growth": 0.098,
+      "earnings_growth": 0.293,
+      "recommendation": "buy",
+      "analyst_total": 23,
+      "analyst_target_mean": 315.18,
+      "analyst_target_high": 370.0,
+      "analyst_target_low": 240.0,
+      "52w_high": 312.3,
+      "52w_low": 215.5,
+      "timestamp": "2026-12-25T22:54:21.746581",
+      "chg_1w_pct": 2.19,
+      "chg_1m_pct": 8.86,
+      "local_1w_pct": 2.19,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 8.86,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": 0.0,
+      "fx_day_pct": 0.0
+    },
+    {
+      "ticker": "VH2.DE",
+      "name": "Friedrich Vorwerk Group SE    I",
+      "price_native": 85.0,
+      "prev_close": 84.15,
+      "currency": "EUR",
+      "change_pct": 1.01,
+      "price_eur": 85.0,
+      "prev_eur": 84.15,
+      "sector": "Industrials",
+      "country": "Germany",
+      "pe_ratio": 13.364779,
+      "beta": 0.833,
+      "eps_ttm": 6.36,
+      "dividend_yield": 0.82,
+      "market_cap": 1700000000,
+      "pb_ratio": 4.686294,
+      "ps_ratio": 2.222501,
+      "roe": 0.46007,
+      "roa": 0.16520001,
+      "debt_to_equity": 6.978,
+      "current_ratio": 2.179,
+      "profit_margin": 0.16617,
+      "revenue_growth": 0.13,
+      "earnings_growth": 0.655,
+      "analyst_total": 4,
+      "analyst_target_mean": 92.75,
+      "analyst_target_high": 115.0,
+      "analyst_target_low": 72.0,
+      "52w_high": 103.0,
+      "52w_low": 55.1,
+      "timestamp": "2026-12-25T22:54:22.117166",
+      "chg_1w_pct": 0.06,
+      "chg_1m_pct": 11.04,
+      "local_1w_pct": 0.06,
+      "fx_1w_pct": 0.0,
+      "local_1m_pct": 11.04,
+      "fx_1m_pct": 0.0,
+      "chg_day_pct": 1.01,
+      "fx_day_pct": 0.0
     }
   ],
   "etfs": [
+    {
+      "ticker": "EUNK.DE",
+      "name": "iShsIII-C.MSCI Eu.U.E.EUR Acc R",
+      "price_native": 107.38,
+      "prev_close": 106.24,
+      "currency": "EUR",
+      "change_pct": 1.07,
+      "price_eur": 107.38,
+      "prev_eur": 106.24,
+      "sector": "",
+      "country": "",
+      "pe_ratio": 16.85473,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": 0.0,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 108.68,
+      "52w_low": 88.98,
+      "timestamp": "2026-12-25T22:54:22.446119",
+      "chg_1w_pct": 3.23,
+      "chg_1m_pct": 5.05,
+      "local_1w_pct": 3.01,
+      "fx_1w_pct": 0.21,
+      "local_1m_pct": 5.14,
+      "fx_1m_pct": -0.09,
+      "chg_day_pct": 1.07,
+      "fx_day_pct": 0.0,
+      "holdings": [
+        {
+          "ticker": "ASML",
+          "name": "ASML HOLDING",
+          "weight_pct": 3.96
+        },
+        {
+          "ticker": "ROP",
+          "name": "ROCHE PS PAR AG",
+          "weight_pct": 2.5
+        },
+        {
+          "ticker": "SHEL",
+          "name": "SHELL",
+          "weight_pct": 2.1
+        },
+        {
+          "ticker": "NOVN",
+          "name": "NOVARTIS AG",
+          "weight_pct": 2.08
+        },
+        {
+          "ticker": "AZN",
+          "name": "ASTRAZENECA PLC",
+          "weight_pct": 2.02
+        },
+        {
+          "ticker": "HSBA",
+          "name": "HSBC HOLDINGS PLC",
+          "weight_pct": 2.0
+        },
+        {
+          "ticker": "NESN",
+          "name": "NESTLE SA",
+          "weight_pct": 1.94
+        },
+        {
+          "ticker": "SIE",
+          "name": "SIEMENS N AG",
+          "weight_pct": 1.53
+        },
+        {
+          "ticker": "ALV",
+          "name": "ALLIANZ",
+          "weight_pct": 1.47
+        },
+        {
+          "ticker": "SAP",
+          "name": "SAP",
+          "weight_pct": 1.45
+        },
+        {
+          "ticker": "TTE",
+          "name": "TOTALENERGIES",
+          "weight_pct": 1.23
+        },
+        {
+          "ticker": "RR.",
+          "name": "ROLLS-ROYCE HOLDINGS PLC",
+          "weight_pct": 1.19
+        },
+        {
+          "ticker": "SAN",
+          "name": "BANCO SANTANDER",
+          "weight_pct": 1.19
+        },
+        {
+          "ticker": "IBE",
+          "name": "IBERDROLA",
+          "weight_pct": 1.18
+        },
+        {
+          "ticker": "ULVR",
+          "name": "UNILEVER PLC",
+          "weight_pct": 1.06
+        },
+        {
+          "ticker": "SU",
+          "name": "SCHNEIDER ELECTRIC",
+          "weight_pct": 1.03
+        },
+        {
+          "ticker": "UCG",
+          "name": "UNICREDIT",
+          "weight_pct": 1.0
+        },
+        {
+          "ticker": "AIR",
+          "name": "AIRBUS GROUP",
+          "weight_pct": 1.0
+        },
+        {
+          "ticker": "UBSG",
+          "name": "UBS GROUP AG",
+          "weight_pct": 0.99
+        },
+        {
+          "ticker": "BBVA",
+          "name": "BANCO BILBAO VIZCAYA ARGENTARIA",
+          "weight_pct": 0.97
+        },
+        {
+          "ticker": "NOVO B",
+          "name": "NOVO NORDISK CLASS B",
+          "weight_pct": 0.95
+        },
+        {
+          "ticker": "ABBN",
+          "name": "ABB LTD",
+          "weight_pct": 0.94
+        },
+        {
+          "ticker": "AI",
+          "name": "LAIR LIQUIDE SOCIETE ANONYME POUR",
+          "weight_pct": 0.93
+        },
+        {
+          "ticker": "SAF",
+          "name": "SAFRAN SA",
+          "weight_pct": 0.92
+        },
+        {
+          "ticker": "ZURN",
+          "name": "ZURICH INSURANCE GROUP AG",
+          "weight_pct": 0.89
+        },
+        {
+          "ticker": "SAN",
+          "name": "SANOFI SA",
+          "weight_pct": 0.88
+        },
+        {
+          "ticker": "OR",
+          "name": "LOREAL SA",
+          "weight_pct": 0.88
+        },
+        {
+          "ticker": "BATS",
+          "name": "BRITISH AMERICAN TOBACCO",
+          "weight_pct": 0.86
+        },
+        {
+          "ticker": "BP.",
+          "name": "BP PLC",
+          "weight_pct": 0.85
+        },
+        {
+          "ticker": "ENR",
+          "name": "SIEMENS ENERGY N AG",
+          "weight_pct": 0.84
+        }
+      ],
+      "holdings_meta": {
+        "source": "ishares",
+        "as_of": "2026-12-25",
+        "full_list": true
+      },
+      "breakdown": {
+        "sectors": {
+          "Financial Services": 24.08,
+          "Industrials": 18.36,
+          "Healthcare": 14.5,
+          "Consumer Defensive": 9.23,
+          "Technology": 7.98,
+          "Consumer Cyclical": 5.96,
+          "Energy": 5.37,
+          "Basic Materials": 5.24,
+          "Utilities": 5.12,
+          "Communication Services": 3.29,
+          "Real Estate": 0.53,
+          "Cash & other": 0.34
+        },
+        "currencies": {
+          "EUR": 52.07,
+          "GBP": 22.15,
+          "CHF": 15.15,
+          "SEK": 4.76,
+          "DKK": 2.64,
+          "USD": 1.85,
+          "NOK": 1.04,
+          "Cash & other": 0.34
+        },
+        "countries": {
+          "United Kingdom": 22.79,
+          "Switzerland": 15.17,
+          "France": 14.99,
+          "Germany": 13.51,
+          "Netherlands": 8.05,
+          "Spain": 5.95,
+          "Sweden": 5.44,
+          "Italy": 4.98,
+          "ETF other countries": 4.21,
+          "Denmark": 2.63,
+          "Belgium": 1.93,
+          "Cash & other": 0.34
+        }
+      },
+      "fx_estimated": true,
+      "fx_coverage_pct": 99.7
+    },
+    {
+      "ticker": "IS3N.DE",
+      "name": "iShs Core MSCI EM IMI U.ETF   R",
+      "price_native": 44.179,
+      "prev_close": 44.034,
+      "currency": "EUR",
+      "change_pct": 0.33,
+      "price_eur": 44.18,
+      "prev_eur": 44.03,
+      "sector": "",
+      "country": "",
+      "pe_ratio": null,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": 0.0,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 51.01,
+      "52w_low": 37.83,
+      "timestamp": "2026-12-25T22:54:25.640743",
+      "chg_1w_pct": -1.12,
+      "chg_1m_pct": 8.49,
+      "local_1w_pct": -1.3,
+      "fx_1w_pct": 0.18,
+      "local_1m_pct": 6.63,
+      "fx_1m_pct": 1.74,
+      "chg_day_pct": 0.33,
+      "fx_day_pct": 0.0,
+      "holdings": [
+        {
+          "ticker": "2330",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
+          "weight_pct": 13.05
+        },
+        {
+          "ticker": "005930",
+          "name": "SAMSUNG ELECTRONICS LTD",
+          "weight_pct": 5.31
+        },
+        {
+          "ticker": "000660",
+          "name": "SK HYNIX",
+          "weight_pct": 4.12
+        },
+        {
+          "ticker": "700",
+          "name": "TENCENT HOLDINGS",
+          "weight_pct": 2.32
+        },
+        {
+          "ticker": "9988",
+          "name": "ALIBABA GROUP HOLDING",
+          "weight_pct": 1.54
+        },
+        {
+          "ticker": "2454",
+          "name": "MEDIATEK",
+          "weight_pct": 1.27
+        },
+        {
+          "ticker": "939",
+          "name": "CHINA CONSTRUCTION BANK CORP H",
+          "weight_pct": 0.92
+        },
+        {
+          "ticker": "HDFCBANK",
+          "name": "HDFC BANK",
+          "weight_pct": 0.87
+        },
+        {
+          "ticker": "005935",
+          "name": "SAMSUNG ELECTRONICS NON VOTING PRE",
+          "weight_pct": 0.77
+        },
+        {
+          "ticker": "ICICIBANK",
+          "name": "ICICI BANK",
+          "weight_pct": 0.76
+        },
+        {
+          "ticker": "2317",
+          "name": "HON HAI PRECISION INDUSTRY LTD",
+          "weight_pct": 0.69
+        },
+        {
+          "ticker": "RELIANCE",
+          "name": "RELIANCE INDUSTRIES",
+          "weight_pct": 0.61
+        },
+        {
+          "ticker": "1398",
+          "name": "INDUSTRIAL AND COMMERCIAL BANK OF",
+          "weight_pct": 0.55
+        },
+        {
+          "ticker": "2308",
+          "name": "DELTA ELECTRONICS",
+          "weight_pct": 0.5
+        },
+        {
+          "ticker": "BHARTIARTL",
+          "name": "BHARTI AIRTEL LTD",
+          "weight_pct": 0.48
+        },
+        {
+          "ticker": "1810",
+          "name": "XIAOMI",
+          "weight_pct": 0.46
+        },
+        {
+          "ticker": "3988",
+          "name": "BANK OF CHINA LTD H",
+          "weight_pct": 0.44
+        },
+        {
+          "ticker": "3711",
+          "name": "ASE TECHNOLOGY HOLDING",
+          "weight_pct": 0.43
+        },
+        {
+          "ticker": "4BRZ",
+          "name": "ISHARES MSCI BRAZIL UCITS ET USDHA",
+          "weight_pct": 0.41
+        },
+        {
+          "ticker": "402340",
+          "name": "SK SQUARE",
+          "weight_pct": 0.41
+        },
+        {
+          "ticker": "3690",
+          "name": "MEITUAN",
+          "weight_pct": 0.38
+        },
+        {
+          "ticker": "PDD",
+          "name": "PDD HOLDINGS ADS",
+          "weight_pct": 0.35
+        },
+        {
+          "ticker": "NU",
+          "name": "NU HOLDINGS CLASS A",
+          "weight_pct": 0.35
+        },
+        {
+          "ticker": "1120",
+          "name": "AL RAJHI BANK",
+          "weight_pct": 0.35
+        },
+        {
+          "ticker": "2318",
+          "name": "PING AN INSURANCE (GROUP) CO OF CH",
+          "weight_pct": 0.34
+        },
+        {
+          "ticker": "9999",
+          "name": "NETEASE",
+          "weight_pct": 0.33
+        },
+        {
+          "ticker": "009150",
+          "name": "SAMSUNG ELECTRO MECHANICS",
+          "weight_pct": 0.32
+        },
+        {
+          "ticker": "ANG",
+          "name": "ANGLOGOLD ASHANTI PLC",
+          "weight_pct": 0.32
+        },
+        {
+          "ticker": "2222",
+          "name": "SAUDI ARABIAN OIL",
+          "weight_pct": 0.32
+        },
+        {
+          "ticker": "105560",
+          "name": "KB FINANCIAL GROUP",
+          "weight_pct": 0.3
+        }
+      ],
+      "holdings_meta": {
+        "source": "ishares",
+        "as_of": "2026-12-25",
+        "full_list": true
+      },
+      "breakdown": {
+        "sectors": {
+          "Technology": 35.97,
+          "Financial Services": 21.01,
+          "Consumer Cyclical": 8.64,
+          "Industrials": 7.52,
+          "Communication Services": 5.91,
+          "Basic Materials": 5.87,
+          "Healthcare": 4.17,
+          "Energy": 3.46,
+          "Consumer Defensive": 3.15,
+          "Utilities": 2.11,
+          "Real Estate": 1.63,
+          "Cash & other": 0.56
+        },
+        "currencies": {
+          "TWD": 25.48,
+          "KRW": 18.27,
+          "HKD": 15.63,
+          "INR": 15.03,
+          "ZAR": 3.28,
+          "BRL": 2.91,
+          "CNY": 2.85,
+          "SAR": 2.38,
+          "USD": 2.2,
+          "MXN": 1.8,
+          "AED": 1.58,
+          "PLN": 1.29,
+          "THB": 1.22,
+          "MYR": 1.13,
+          "KWD": 0.66,
+          "EUR": 0.64,
+          "QAR": 0.62,
+          "Cash & other": 0.56,
+          "IDR": 0.52,
+          "CLP": 0.51,
+          "TRY": 0.45,
+          "HUF": 0.32,
+          "PHP": 0.29,
+          "COP": 0.21,
+          "CZK": 0.11,
+          "EGP": 0.07
+        },
+        "countries": {
+          "Taiwan": 25.31,
+          "China": 19.43,
+          "South Korea": 18.04,
+          "India": 15.2,
+          "ETF other countries": 7.77,
+          "Brazil": 3.4,
+          "South Africa": 3.26,
+          "Saudi Arabia": 2.38,
+          "Mexico": 1.79,
+          "Ver. Arabische Emirate": 1.6,
+          "Poland": 1.28,
+          "Cash & other": 0.55
+        }
+      },
+      "fx_estimated": true,
+      "fx_coverage_pct": 67.8
+    },
+    {
+      "ticker": "QDVE.DE",
+      "name": "iShsV-S&P 500 Inf.Te.Sec.U.ETFR",
+      "price_native": 42.465,
+      "prev_close": 42.065,
+      "currency": "EUR",
+      "change_pct": 0.95,
+      "price_eur": 42.47,
+      "prev_eur": 42.06,
+      "sector": "",
+      "country": "",
+      "pe_ratio": null,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": 0.0,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 49.51,
+      "52w_low": 31.88,
+      "timestamp": "2026-12-25T22:54:31.274208",
+      "chg_1w_pct": 1.74,
+      "chg_1m_pct": 11.03,
+      "local_1w_pct": 1.49,
+      "fx_1w_pct": 0.25,
+      "local_1m_pct": 8.42,
+      "fx_1m_pct": 2.4,
+      "chg_day_pct": 0.95,
+      "fx_day_pct": 0.0,
+      "holdings": [
+        {
+          "ticker": "AAPL",
+          "name": "APPLE",
+          "weight_pct": 22.22
+        },
+        {
+          "ticker": "MSFT",
+          "name": "MICROSOFT",
+          "weight_pct": 15.33
+        },
+        {
+          "ticker": "NVDA",
+          "name": "NVIDIA CORP",
+          "weight_pct": 15.12
+        },
+        {
+          "ticker": "AVGO",
+          "name": "BROADCOM INC",
+          "weight_pct": 8.41
+        },
+        {
+          "ticker": "MU",
+          "name": "MICRON TECHNOLOGY INC",
+          "weight_pct": 3.8
+        },
+        {
+          "ticker": "AMD",
+          "name": "ADVANCED MICRO DEVICES",
+          "weight_pct": 3.49
+        },
+        {
+          "ticker": "CSCO",
+          "name": "CISCO SYSTEMS INC",
+          "weight_pct": 2.32
+        },
+        {
+          "ticker": "PLTR",
+          "name": "PALANTIR TECHNOLOGIES CLASS A",
+          "weight_pct": 2.12
+        },
+        {
+          "ticker": "PANW",
+          "name": "PALO ALTO NETWORKS",
+          "weight_pct": 1.81
+        },
+        {
+          "ticker": "INTC",
+          "name": "INTEL CORPORATION",
+          "weight_pct": 1.26
+        },
+        {
+          "ticker": "TXN",
+          "name": "TEXAS INSTRUMENT",
+          "weight_pct": 1.19
+        },
+        {
+          "ticker": "IBM",
+          "name": "INTERNATIONAL BUSINESS MACHINES CO",
+          "weight_pct": 1.19
+        },
+        {
+          "ticker": "CRWD",
+          "name": "CROWDSTRIKE HOLDINGS CLASS A",
+          "weight_pct": 1.17
+        },
+        {
+          "ticker": "ANET",
+          "name": "ARISTA NETWORKS",
+          "weight_pct": 1.09
+        },
+        {
+          "ticker": "ORCL",
+          "name": "ORACLE",
+          "weight_pct": 1.05
+        },
+        {
+          "ticker": "AMAT",
+          "name": "APPLIED MATERIAL",
+          "weight_pct": 1.04
+        },
+        {
+          "ticker": "LRCX",
+          "name": "LAM RESEARCH",
+          "weight_pct": 0.99
+        },
+        {
+          "ticker": "APH",
+          "name": "AMPHENOL CORP CLASS A",
+          "weight_pct": 0.86
+        },
+        {
+          "ticker": "KLAC",
+          "name": "KLA",
+          "weight_pct": 0.8
+        },
+        {
+          "ticker": "QCOM",
+          "name": "QUALCOMM",
+          "weight_pct": 0.78
+        },
+        {
+          "ticker": "ADI",
+          "name": "ANALOG DEVICES",
+          "weight_pct": 0.77
+        },
+        {
+          "ticker": "MRVL",
+          "name": "MARVELL TECHNOLOGY",
+          "weight_pct": 0.62
+        },
+        {
+          "ticker": "STX",
+          "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
+          "weight_pct": 0.61
+        },
+        {
+          "ticker": "WDC",
+          "name": "WESTERN DIGITAL",
+          "weight_pct": 0.6
+        },
+        {
+          "ticker": "ACN",
+          "name": "ACCENTURE PLC CLASS A",
+          "weight_pct": 0.59
+        },
+        {
+          "ticker": "CRM",
+          "name": "SALESFORCE",
+          "weight_pct": 0.57
+        },
+        {
+          "ticker": "FTNT",
+          "name": "FORTINET INC",
+          "weight_pct": 0.56
+        },
+        {
+          "ticker": "DELL",
+          "name": "DELL TECHNOLOGIES INC CLASS C",
+          "weight_pct": 0.48
+        },
+        {
+          "ticker": "SNDK",
+          "name": "SANDISK CORP",
+          "weight_pct": 0.44
+        },
+        {
+          "ticker": "MSI",
+          "name": "MOTOROLA SOLUTIONS",
+          "weight_pct": 0.41
+        }
+      ],
+      "holdings_meta": {
+        "source": "ishares",
+        "as_of": "2026-12-25",
+        "full_list": true
+      },
+      "breakdown": {
+        "sectors": {
+          "Technology": 99.78,
+          "Cash & other": 0.22
+        },
+        "currencies": {
+          "USD": 99.78,
+          "Cash & other": 0.22
+        }
+      },
+      "fx_estimated": true,
+      "fx_coverage_pct": 99.8
+    },
+    {
+      "ticker": "SEMI.AS",
+      "name": "iShares MSCI Global Semiconduct",
+      "price_native": 15.738,
+      "prev_close": 15.498,
+      "currency": "USD",
+      "change_pct": 1.55,
+      "price_eur": 14.7,
+      "prev_eur": 14.48,
+      "sector": "",
+      "country": "",
+      "pe_ratio": 19.653368,
+      "beta": null,
+      "eps_ttm": null,
+      "dividend_yield": 0.0,
+      "market_cap": null,
+      "pb_ratio": null,
+      "ps_ratio": null,
+      "roe": null,
+      "roa": null,
+      "debt_to_equity": null,
+      "current_ratio": null,
+      "profit_margin": null,
+      "revenue_growth": null,
+      "earnings_growth": null,
+      "analyst_total": 0,
+      "52w_high": 22.97,
+      "52w_low": 10.36,
+      "timestamp": "2026-12-25T22:54:33.020109",
+      "chg_1w_pct": -2.87,
+      "chg_1m_pct": 19.97,
+      "local_1w_pct": -3.08,
+      "fx_1w_pct": 0.21,
+      "local_1m_pct": 17.84,
+      "fx_1m_pct": 1.81,
+      "chg_day_pct": 1.54,
+      "fx_day_pct": -0.01,
+      "holdings": [
+        {
+          "ticker": "AVGO",
+          "name": "BROADCOM INC",
+          "weight_pct": 8.54
+        },
+        {
+          "ticker": "MU",
+          "name": "MICRON TECHNOLOGY INC",
+          "weight_pct": 8.18
+        },
+        {
+          "ticker": "2330",
+          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
+          "weight_pct": 7.4
+        },
+        {
+          "ticker": "NVDA",
+          "name": "NVIDIA CORP",
+          "weight_pct": 7.13
+        },
+        {
+          "ticker": "AMD",
+          "name": "ADVANCED MICRO DEVICES",
+          "weight_pct": 6.88
+        },
+        {
+          "ticker": "000660",
+          "name": "SK HYNIX",
+          "weight_pct": 4.68
+        },
+        {
+          "ticker": "ASML",
+          "name": "ASML HOLDING",
+          "weight_pct": 4.48
+        },
+        {
+          "ticker": "TXN",
+          "name": "TEXAS INSTRUMENT",
+          "weight_pct": 4.2
+        },
+        {
+          "ticker": "INTC",
+          "name": "INTEL CORPORATION",
+          "weight_pct": 4.13
+        },
+        {
+          "ticker": "AMAT",
+          "name": "APPLIED MATERIAL",
+          "weight_pct": 3.7
+        },
+        {
+          "ticker": "LRCX",
+          "name": "LAM RESEARCH",
+          "weight_pct": 3.51
+        },
+        {
+          "ticker": "KLAC",
+          "name": "KLA",
+          "weight_pct": 2.83
+        },
+        {
+          "ticker": "QCOM",
+          "name": "QUALCOMM",
+          "weight_pct": 2.76
+        },
+        {
+          "ticker": "ADI",
+          "name": "ANALOG DEVICES",
+          "weight_pct": 2.73
+        },
+        {
+          "ticker": "2454",
+          "name": "MEDIATEK",
+          "weight_pct": 2.41
+        },
+        {
+          "ticker": "MRVL",
+          "name": "MARVELL TECHNOLOGY",
+          "weight_pct": 2.15
+        },
+        {
+          "ticker": "6857",
+          "name": "ADVANTEST",
+          "weight_pct": 1.93
+        },
+        {
+          "ticker": "8035",
+          "name": "TOKYO ELECTRON",
+          "weight_pct": 1.76
+        },
+        {
+          "ticker": "IFX",
+          "name": "INFINEON TECHNOLOGIES AG",
+          "weight_pct": 1.08
+        },
+        {
+          "ticker": "NXPI",
+          "name": "NXP SEMICONDUCTORS NV",
+          "weight_pct": 1.07
+        },
+        {
+          "ticker": "MPWR",
+          "name": "MONOLITHIC POWER SYSTEMS",
+          "weight_pct": 1.05
+        },
+        {
+          "ticker": "285A",
+          "name": "KIOXIA HOLDINGS",
+          "weight_pct": 1.0
+        },
+        {
+          "ticker": "3711",
+          "name": "ASE TECHNOLOGY HOLDING",
+          "weight_pct": 0.8
+        },
+        {
+          "ticker": "MCHP",
+          "name": "MICROCHIP TECHNOLOGY INC",
+          "weight_pct": 0.57
+        },
+        {
+          "ticker": "TER",
+          "name": "TERADYNE INC",
+          "weight_pct": 0.54
+        },
+        {
+          "ticker": "ASM",
+          "name": "ASM INTERNATIONAL NV",
+          "weight_pct": 0.49
+        },
+        {
+          "ticker": "ALAB",
+          "name": "ASTERA LABS",
+          "weight_pct": 0.45
+        },
+        {
+          "ticker": "STMPA",
+          "name": "STMICROELECTRONICS",
+          "weight_pct": 0.45
+        },
+        {
+          "ticker": "2303",
+          "name": "UNITED MICRO ELECTRONICS CORP",
+          "weight_pct": 0.44
+        },
+        {
+          "ticker": "6723",
+          "name": "RENESAS ELECTRONICS CORP",
+          "weight_pct": 0.43
+        }
+      ],
+      "holdings_meta": {
+        "source": "ishares",
+        "as_of": "2026-12-25",
+        "full_list": true
+      },
+      "breakdown": {
+        "sectors": {
+          "Technology": 99.67,
+          "Cash & other": 0.33
+        },
+        "currencies": {
+          "USD": 65.38,
+          "TWD": 14.32,
+          "EUR": 6.86,
+          "JPY": 6.48,
+          "KRW": 5.16,
+          "CNY": 0.65,
+          "ILS": 0.42,
+          "Cash & other": 0.33,
+          "HKD": 0.19,
+          "NOK": 0.06,
+          "INR": 0.05,
+          "MYR": 0.05,
+          "CHF": 0.03,
+          "SGD": 0.02
+        },
+        "countries": {
+          "United States": 65.39,
+          "Taiwan": 14.32,
+          "Japan": 6.47,
+          "South Korea": 5.17,
+          "Netherlands": 5.14,
+          "Germany": 1.19,
+          "China": 0.78,
+          "France": 0.5,
+          "Israel": 0.42,
+          "Cash & other": 0.32,
+          "ETF other countries": 0.24,
+          "Norway": 0.06
+        }
+      },
+      "fx_estimated": true,
+      "fx_coverage_pct": 84.5
+    },
     {
       "ticker": "SPYY.DE",
       "name": "SGASE1-STS.S.MSCI A.C.W U.E.  R",
@@ -1177,7 +2082,7 @@
       "analyst_total": 0,
       "52w_high": 296.25,
       "52w_low": 238.85,
-      "timestamp": "2026-12-25T22:09:24.157150",
+      "timestamp": "2026-12-25T22:54:34.662774",
       "chg_1w_pct": 2.33,
       "chg_1m_pct": 7.44,
       "local_1w_pct": 2.07,
@@ -1446,970 +2351,21 @@
         }
       },
       "fx_estimated": true,
-      "fx_coverage_pct": 93.8,
-      "weight_pct": 37.6
-    },
-    {
-      "ticker": "EUNK.DE",
-      "name": "iShsIII-C.MSCI Eu.U.E.EUR Acc R",
-      "price_native": 107.38,
-      "prev_close": 106.24,
-      "currency": "EUR",
-      "change_pct": 1.07,
-      "price_eur": 107.38,
-      "prev_eur": 106.24,
-      "sector": "",
-      "country": "",
-      "pe_ratio": 16.85473,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": 0.0,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 108.68,
-      "52w_low": 88.98,
-      "timestamp": "2026-12-25T22:09:26.923025",
-      "chg_1w_pct": 3.23,
-      "chg_1m_pct": 5.05,
-      "local_1w_pct": 3.01,
-      "fx_1w_pct": 0.21,
-      "local_1m_pct": 5.14,
-      "fx_1m_pct": -0.09,
-      "chg_day_pct": 1.07,
-      "fx_day_pct": 0.0,
-      "holdings": [
-        {
-          "ticker": "ASML",
-          "name": "ASML HOLDING",
-          "weight_pct": 3.96
-        },
-        {
-          "ticker": "ROP",
-          "name": "ROCHE PS PAR AG",
-          "weight_pct": 2.5
-        },
-        {
-          "ticker": "SHEL",
-          "name": "SHELL",
-          "weight_pct": 2.1
-        },
-        {
-          "ticker": "NOVN",
-          "name": "NOVARTIS AG",
-          "weight_pct": 2.08
-        },
-        {
-          "ticker": "AZN",
-          "name": "ASTRAZENECA PLC",
-          "weight_pct": 2.02
-        },
-        {
-          "ticker": "HSBA",
-          "name": "HSBC HOLDINGS PLC",
-          "weight_pct": 2.0
-        },
-        {
-          "ticker": "NESN",
-          "name": "NESTLE SA",
-          "weight_pct": 1.94
-        },
-        {
-          "ticker": "SIE",
-          "name": "SIEMENS N AG",
-          "weight_pct": 1.53
-        },
-        {
-          "ticker": "ALV",
-          "name": "ALLIANZ",
-          "weight_pct": 1.47
-        },
-        {
-          "ticker": "SAP",
-          "name": "SAP",
-          "weight_pct": 1.45
-        },
-        {
-          "ticker": "TTE",
-          "name": "TOTALENERGIES",
-          "weight_pct": 1.23
-        },
-        {
-          "ticker": "RR.",
-          "name": "ROLLS-ROYCE HOLDINGS PLC",
-          "weight_pct": 1.19
-        },
-        {
-          "ticker": "SAN",
-          "name": "BANCO SANTANDER",
-          "weight_pct": 1.19
-        },
-        {
-          "ticker": "IBE",
-          "name": "IBERDROLA",
-          "weight_pct": 1.18
-        },
-        {
-          "ticker": "ULVR",
-          "name": "UNILEVER PLC",
-          "weight_pct": 1.06
-        },
-        {
-          "ticker": "SU",
-          "name": "SCHNEIDER ELECTRIC",
-          "weight_pct": 1.03
-        },
-        {
-          "ticker": "UCG",
-          "name": "UNICREDIT",
-          "weight_pct": 1.0
-        },
-        {
-          "ticker": "AIR",
-          "name": "AIRBUS GROUP",
-          "weight_pct": 1.0
-        },
-        {
-          "ticker": "UBSG",
-          "name": "UBS GROUP AG",
-          "weight_pct": 0.99
-        },
-        {
-          "ticker": "BBVA",
-          "name": "BANCO BILBAO VIZCAYA ARGENTARIA",
-          "weight_pct": 0.97
-        },
-        {
-          "ticker": "NOVO B",
-          "name": "NOVO NORDISK CLASS B",
-          "weight_pct": 0.95
-        },
-        {
-          "ticker": "ABBN",
-          "name": "ABB LTD",
-          "weight_pct": 0.94
-        },
-        {
-          "ticker": "AI",
-          "name": "LAIR LIQUIDE SOCIETE ANONYME POUR",
-          "weight_pct": 0.93
-        },
-        {
-          "ticker": "SAF",
-          "name": "SAFRAN SA",
-          "weight_pct": 0.92
-        },
-        {
-          "ticker": "ZURN",
-          "name": "ZURICH INSURANCE GROUP AG",
-          "weight_pct": 0.89
-        },
-        {
-          "ticker": "SAN",
-          "name": "SANOFI SA",
-          "weight_pct": 0.88
-        },
-        {
-          "ticker": "OR",
-          "name": "LOREAL SA",
-          "weight_pct": 0.88
-        },
-        {
-          "ticker": "BATS",
-          "name": "BRITISH AMERICAN TOBACCO",
-          "weight_pct": 0.86
-        },
-        {
-          "ticker": "BP.",
-          "name": "BP PLC",
-          "weight_pct": 0.85
-        },
-        {
-          "ticker": "ENR",
-          "name": "SIEMENS ENERGY N AG",
-          "weight_pct": 0.84
-        }
-      ],
-      "holdings_meta": {
-        "source": "ishares",
-        "as_of": "2026-12-25",
-        "full_list": true
-      },
-      "breakdown": {
-        "sectors": {
-          "Financial Services": 24.08,
-          "Industrials": 18.36,
-          "Healthcare": 14.5,
-          "Consumer Defensive": 9.23,
-          "Technology": 7.98,
-          "Consumer Cyclical": 5.96,
-          "Energy": 5.37,
-          "Basic Materials": 5.24,
-          "Utilities": 5.12,
-          "Communication Services": 3.29,
-          "Real Estate": 0.53,
-          "Cash & other": 0.34
-        },
-        "currencies": {
-          "EUR": 52.07,
-          "GBP": 22.15,
-          "CHF": 15.15,
-          "SEK": 4.76,
-          "DKK": 2.64,
-          "USD": 1.85,
-          "NOK": 1.04,
-          "Cash & other": 0.34
-        },
-        "countries": {
-          "United Kingdom": 22.79,
-          "Switzerland": 15.17,
-          "France": 14.99,
-          "Germany": 13.51,
-          "Netherlands": 8.05,
-          "Spain": 5.95,
-          "Sweden": 5.44,
-          "Italy": 4.98,
-          "ETF other countries": 4.21,
-          "Denmark": 2.63,
-          "Belgium": 1.93,
-          "Cash & other": 0.34
-        }
-      },
-      "fx_estimated": true,
-      "fx_coverage_pct": 99.7,
-      "weight_pct": 11.9
-    },
-    {
-      "ticker": "SEMI.AS",
-      "name": "iShares MSCI Global Semiconduct",
-      "price_native": 15.738,
-      "prev_close": 15.498,
-      "currency": "USD",
-      "change_pct": 1.55,
-      "price_eur": 14.7,
-      "prev_eur": 14.48,
-      "sector": "",
-      "country": "",
-      "pe_ratio": 19.653368,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": 0.0,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 22.97,
-      "52w_low": 10.36,
-      "timestamp": "2026-12-25T22:09:29.681869",
-      "chg_1w_pct": -2.87,
-      "chg_1m_pct": 19.97,
-      "local_1w_pct": -3.08,
-      "fx_1w_pct": 0.21,
-      "local_1m_pct": 17.84,
-      "fx_1m_pct": 1.81,
-      "chg_day_pct": 1.54,
-      "fx_day_pct": -0.01,
-      "holdings": [
-        {
-          "ticker": "AVGO",
-          "name": "BROADCOM INC",
-          "weight_pct": 8.54
-        },
-        {
-          "ticker": "MU",
-          "name": "MICRON TECHNOLOGY INC",
-          "weight_pct": 8.18
-        },
-        {
-          "ticker": "2330",
-          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-          "weight_pct": 7.4
-        },
-        {
-          "ticker": "NVDA",
-          "name": "NVIDIA CORP",
-          "weight_pct": 7.13
-        },
-        {
-          "ticker": "AMD",
-          "name": "ADVANCED MICRO DEVICES",
-          "weight_pct": 6.88
-        },
-        {
-          "ticker": "000660",
-          "name": "SK HYNIX",
-          "weight_pct": 4.68
-        },
-        {
-          "ticker": "ASML",
-          "name": "ASML HOLDING",
-          "weight_pct": 4.48
-        },
-        {
-          "ticker": "TXN",
-          "name": "TEXAS INSTRUMENT",
-          "weight_pct": 4.2
-        },
-        {
-          "ticker": "INTC",
-          "name": "INTEL CORPORATION",
-          "weight_pct": 4.13
-        },
-        {
-          "ticker": "AMAT",
-          "name": "APPLIED MATERIAL",
-          "weight_pct": 3.7
-        },
-        {
-          "ticker": "LRCX",
-          "name": "LAM RESEARCH",
-          "weight_pct": 3.51
-        },
-        {
-          "ticker": "KLAC",
-          "name": "KLA",
-          "weight_pct": 2.83
-        },
-        {
-          "ticker": "QCOM",
-          "name": "QUALCOMM",
-          "weight_pct": 2.76
-        },
-        {
-          "ticker": "ADI",
-          "name": "ANALOG DEVICES",
-          "weight_pct": 2.73
-        },
-        {
-          "ticker": "2454",
-          "name": "MEDIATEK",
-          "weight_pct": 2.41
-        },
-        {
-          "ticker": "MRVL",
-          "name": "MARVELL TECHNOLOGY",
-          "weight_pct": 2.15
-        },
-        {
-          "ticker": "6857",
-          "name": "ADVANTEST",
-          "weight_pct": 1.93
-        },
-        {
-          "ticker": "8035",
-          "name": "TOKYO ELECTRON",
-          "weight_pct": 1.76
-        },
-        {
-          "ticker": "IFX",
-          "name": "INFINEON TECHNOLOGIES AG",
-          "weight_pct": 1.08
-        },
-        {
-          "ticker": "NXPI",
-          "name": "NXP SEMICONDUCTORS NV",
-          "weight_pct": 1.07
-        },
-        {
-          "ticker": "MPWR",
-          "name": "MONOLITHIC POWER SYSTEMS",
-          "weight_pct": 1.05
-        },
-        {
-          "ticker": "285A",
-          "name": "KIOXIA HOLDINGS",
-          "weight_pct": 1.0
-        },
-        {
-          "ticker": "3711",
-          "name": "ASE TECHNOLOGY HOLDING",
-          "weight_pct": 0.8
-        },
-        {
-          "ticker": "MCHP",
-          "name": "MICROCHIP TECHNOLOGY INC",
-          "weight_pct": 0.57
-        },
-        {
-          "ticker": "TER",
-          "name": "TERADYNE INC",
-          "weight_pct": 0.54
-        },
-        {
-          "ticker": "ASM",
-          "name": "ASM INTERNATIONAL NV",
-          "weight_pct": 0.49
-        },
-        {
-          "ticker": "ALAB",
-          "name": "ASTERA LABS",
-          "weight_pct": 0.45
-        },
-        {
-          "ticker": "STMPA",
-          "name": "STMICROELECTRONICS",
-          "weight_pct": 0.45
-        },
-        {
-          "ticker": "2303",
-          "name": "UNITED MICRO ELECTRONICS CORP",
-          "weight_pct": 0.44
-        },
-        {
-          "ticker": "6723",
-          "name": "RENESAS ELECTRONICS CORP",
-          "weight_pct": 0.43
-        }
-      ],
-      "holdings_meta": {
-        "source": "ishares",
-        "as_of": "2026-12-25",
-        "full_list": true
-      },
-      "breakdown": {
-        "sectors": {
-          "Technology": 99.67,
-          "Cash & other": 0.33
-        },
-        "currencies": {
-          "USD": 65.38,
-          "TWD": 14.32,
-          "EUR": 6.86,
-          "JPY": 6.48,
-          "KRW": 5.16,
-          "CNY": 0.65,
-          "ILS": 0.42,
-          "Cash & other": 0.33,
-          "HKD": 0.19,
-          "NOK": 0.06,
-          "INR": 0.05,
-          "MYR": 0.05,
-          "CHF": 0.03,
-          "SGD": 0.02
-        },
-        "countries": {
-          "United States": 65.39,
-          "Taiwan": 14.32,
-          "Japan": 6.47,
-          "South Korea": 5.17,
-          "Netherlands": 5.14,
-          "Germany": 1.19,
-          "China": 0.78,
-          "France": 0.5,
-          "Israel": 0.42,
-          "Cash & other": 0.32,
-          "ETF other countries": 0.24,
-          "Norway": 0.06
-        }
-      },
-      "fx_estimated": true,
-      "fx_coverage_pct": 84.5,
-      "weight_pct": 8.5
-    },
-    {
-      "ticker": "QDVE.DE",
-      "name": "iShsV-S&P 500 Inf.Te.Sec.U.ETFR",
-      "price_native": 42.465,
-      "prev_close": 42.065,
-      "currency": "EUR",
-      "change_pct": 0.95,
-      "price_eur": 42.47,
-      "prev_eur": 42.06,
-      "sector": "",
-      "country": "",
-      "pe_ratio": null,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": 0.0,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 49.51,
-      "52w_low": 31.88,
-      "timestamp": "2026-12-25T22:09:31.236617",
-      "chg_1w_pct": 1.74,
-      "chg_1m_pct": 11.03,
-      "local_1w_pct": 1.49,
-      "fx_1w_pct": 0.25,
-      "local_1m_pct": 8.42,
-      "fx_1m_pct": 2.4,
-      "chg_day_pct": 0.95,
-      "fx_day_pct": 0.0,
-      "holdings": [
-        {
-          "ticker": "AAPL",
-          "name": "APPLE",
-          "weight_pct": 22.22
-        },
-        {
-          "ticker": "MSFT",
-          "name": "MICROSOFT",
-          "weight_pct": 15.33
-        },
-        {
-          "ticker": "NVDA",
-          "name": "NVIDIA CORP",
-          "weight_pct": 15.12
-        },
-        {
-          "ticker": "AVGO",
-          "name": "BROADCOM INC",
-          "weight_pct": 8.41
-        },
-        {
-          "ticker": "MU",
-          "name": "MICRON TECHNOLOGY INC",
-          "weight_pct": 3.8
-        },
-        {
-          "ticker": "AMD",
-          "name": "ADVANCED MICRO DEVICES",
-          "weight_pct": 3.49
-        },
-        {
-          "ticker": "CSCO",
-          "name": "CISCO SYSTEMS INC",
-          "weight_pct": 2.32
-        },
-        {
-          "ticker": "PLTR",
-          "name": "PALANTIR TECHNOLOGIES CLASS A",
-          "weight_pct": 2.12
-        },
-        {
-          "ticker": "PANW",
-          "name": "PALO ALTO NETWORKS",
-          "weight_pct": 1.81
-        },
-        {
-          "ticker": "INTC",
-          "name": "INTEL CORPORATION",
-          "weight_pct": 1.26
-        },
-        {
-          "ticker": "TXN",
-          "name": "TEXAS INSTRUMENT",
-          "weight_pct": 1.19
-        },
-        {
-          "ticker": "IBM",
-          "name": "INTERNATIONAL BUSINESS MACHINES CO",
-          "weight_pct": 1.19
-        },
-        {
-          "ticker": "CRWD",
-          "name": "CROWDSTRIKE HOLDINGS CLASS A",
-          "weight_pct": 1.17
-        },
-        {
-          "ticker": "ANET",
-          "name": "ARISTA NETWORKS",
-          "weight_pct": 1.09
-        },
-        {
-          "ticker": "ORCL",
-          "name": "ORACLE",
-          "weight_pct": 1.05
-        },
-        {
-          "ticker": "AMAT",
-          "name": "APPLIED MATERIAL",
-          "weight_pct": 1.04
-        },
-        {
-          "ticker": "LRCX",
-          "name": "LAM RESEARCH",
-          "weight_pct": 0.99
-        },
-        {
-          "ticker": "APH",
-          "name": "AMPHENOL CORP CLASS A",
-          "weight_pct": 0.86
-        },
-        {
-          "ticker": "KLAC",
-          "name": "KLA",
-          "weight_pct": 0.8
-        },
-        {
-          "ticker": "QCOM",
-          "name": "QUALCOMM",
-          "weight_pct": 0.78
-        },
-        {
-          "ticker": "ADI",
-          "name": "ANALOG DEVICES",
-          "weight_pct": 0.77
-        },
-        {
-          "ticker": "MRVL",
-          "name": "MARVELL TECHNOLOGY",
-          "weight_pct": 0.62
-        },
-        {
-          "ticker": "STX",
-          "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
-          "weight_pct": 0.61
-        },
-        {
-          "ticker": "WDC",
-          "name": "WESTERN DIGITAL",
-          "weight_pct": 0.6
-        },
-        {
-          "ticker": "ACN",
-          "name": "ACCENTURE PLC CLASS A",
-          "weight_pct": 0.59
-        },
-        {
-          "ticker": "CRM",
-          "name": "SALESFORCE",
-          "weight_pct": 0.57
-        },
-        {
-          "ticker": "FTNT",
-          "name": "FORTINET INC",
-          "weight_pct": 0.56
-        },
-        {
-          "ticker": "DELL",
-          "name": "DELL TECHNOLOGIES INC CLASS C",
-          "weight_pct": 0.48
-        },
-        {
-          "ticker": "SNDK",
-          "name": "SANDISK CORP",
-          "weight_pct": 0.44
-        },
-        {
-          "ticker": "MSI",
-          "name": "MOTOROLA SOLUTIONS",
-          "weight_pct": 0.41
-        }
-      ],
-      "holdings_meta": {
-        "source": "ishares",
-        "as_of": "2026-12-25",
-        "full_list": true
-      },
-      "breakdown": {
-        "sectors": {
-          "Technology": 99.78,
-          "Cash & other": 0.22
-        },
-        "currencies": {
-          "USD": 99.78,
-          "Cash & other": 0.22
-        }
-      },
-      "fx_estimated": true,
-      "fx_coverage_pct": 99.8,
-      "weight_pct": 6.6
-    },
-    {
-      "ticker": "IS3N.DE",
-      "name": "iShs Core MSCI EM IMI U.ETF   R",
-      "price_native": 44.179,
-      "prev_close": 44.034,
-      "currency": "EUR",
-      "change_pct": 0.33,
-      "price_eur": 44.18,
-      "prev_eur": 44.03,
-      "sector": "",
-      "country": "",
-      "pe_ratio": null,
-      "beta": null,
-      "eps_ttm": null,
-      "dividend_yield": 0.0,
-      "market_cap": null,
-      "pb_ratio": null,
-      "ps_ratio": null,
-      "roe": null,
-      "roa": null,
-      "debt_to_equity": null,
-      "current_ratio": null,
-      "profit_margin": null,
-      "revenue_growth": null,
-      "earnings_growth": null,
-      "analyst_total": 0,
-      "52w_high": 51.01,
-      "52w_low": 37.83,
-      "timestamp": "2026-12-25T22:09:32.686655",
-      "chg_1w_pct": -1.12,
-      "chg_1m_pct": 8.49,
-      "local_1w_pct": -1.3,
-      "fx_1w_pct": 0.18,
-      "local_1m_pct": 6.63,
-      "fx_1m_pct": 1.74,
-      "chg_day_pct": 0.33,
-      "fx_day_pct": 0.0,
-      "holdings": [
-        {
-          "ticker": "2330",
-          "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-          "weight_pct": 13.05
-        },
-        {
-          "ticker": "005930",
-          "name": "SAMSUNG ELECTRONICS LTD",
-          "weight_pct": 5.31
-        },
-        {
-          "ticker": "000660",
-          "name": "SK HYNIX",
-          "weight_pct": 4.12
-        },
-        {
-          "ticker": "700",
-          "name": "TENCENT HOLDINGS",
-          "weight_pct": 2.32
-        },
-        {
-          "ticker": "9988",
-          "name": "ALIBABA GROUP HOLDING",
-          "weight_pct": 1.54
-        },
-        {
-          "ticker": "2454",
-          "name": "MEDIATEK",
-          "weight_pct": 1.27
-        },
-        {
-          "ticker": "939",
-          "name": "CHINA CONSTRUCTION BANK CORP H",
-          "weight_pct": 0.92
-        },
-        {
-          "ticker": "HDFCBANK",
-          "name": "HDFC BANK",
-          "weight_pct": 0.87
-        },
-        {
-          "ticker": "005935",
-          "name": "SAMSUNG ELECTRONICS NON VOTING PRE",
-          "weight_pct": 0.77
-        },
-        {
-          "ticker": "ICICIBANK",
-          "name": "ICICI BANK",
-          "weight_pct": 0.76
-        },
-        {
-          "ticker": "2317",
-          "name": "HON HAI PRECISION INDUSTRY LTD",
-          "weight_pct": 0.69
-        },
-        {
-          "ticker": "RELIANCE",
-          "name": "RELIANCE INDUSTRIES",
-          "weight_pct": 0.61
-        },
-        {
-          "ticker": "1398",
-          "name": "INDUSTRIAL AND COMMERCIAL BANK OF",
-          "weight_pct": 0.55
-        },
-        {
-          "ticker": "2308",
-          "name": "DELTA ELECTRONICS",
-          "weight_pct": 0.5
-        },
-        {
-          "ticker": "BHARTIARTL",
-          "name": "BHARTI AIRTEL LTD",
-          "weight_pct": 0.48
-        },
-        {
-          "ticker": "1810",
-          "name": "XIAOMI",
-          "weight_pct": 0.46
-        },
-        {
-          "ticker": "3988",
-          "name": "BANK OF CHINA LTD H",
-          "weight_pct": 0.44
-        },
-        {
-          "ticker": "3711",
-          "name": "ASE TECHNOLOGY HOLDING",
-          "weight_pct": 0.43
-        },
-        {
-          "ticker": "4BRZ",
-          "name": "ISHARES MSCI BRAZIL UCITS ET USDHA",
-          "weight_pct": 0.41
-        },
-        {
-          "ticker": "402340",
-          "name": "SK SQUARE",
-          "weight_pct": 0.41
-        },
-        {
-          "ticker": "3690",
-          "name": "MEITUAN",
-          "weight_pct": 0.38
-        },
-        {
-          "ticker": "PDD",
-          "name": "PDD HOLDINGS ADS",
-          "weight_pct": 0.35
-        },
-        {
-          "ticker": "NU",
-          "name": "NU HOLDINGS CLASS A",
-          "weight_pct": 0.35
-        },
-        {
-          "ticker": "1120",
-          "name": "AL RAJHI BANK",
-          "weight_pct": 0.35
-        },
-        {
-          "ticker": "2318",
-          "name": "PING AN INSURANCE (GROUP) CO OF CH",
-          "weight_pct": 0.34
-        },
-        {
-          "ticker": "9999",
-          "name": "NETEASE",
-          "weight_pct": 0.33
-        },
-        {
-          "ticker": "009150",
-          "name": "SAMSUNG ELECTRO MECHANICS",
-          "weight_pct": 0.32
-        },
-        {
-          "ticker": "ANG",
-          "name": "ANGLOGOLD ASHANTI PLC",
-          "weight_pct": 0.32
-        },
-        {
-          "ticker": "2222",
-          "name": "SAUDI ARABIAN OIL",
-          "weight_pct": 0.32
-        },
-        {
-          "ticker": "105560",
-          "name": "KB FINANCIAL GROUP",
-          "weight_pct": 0.3
-        }
-      ],
-      "holdings_meta": {
-        "source": "ishares",
-        "as_of": "2026-12-25",
-        "full_list": true
-      },
-      "breakdown": {
-        "sectors": {
-          "Technology": 35.97,
-          "Financial Services": 21.01,
-          "Consumer Cyclical": 8.64,
-          "Industrials": 7.52,
-          "Communication Services": 5.91,
-          "Basic Materials": 5.87,
-          "Healthcare": 4.17,
-          "Energy": 3.46,
-          "Consumer Defensive": 3.15,
-          "Utilities": 2.11,
-          "Real Estate": 1.63,
-          "Cash & other": 0.56
-        },
-        "currencies": {
-          "TWD": 25.48,
-          "KRW": 18.27,
-          "HKD": 15.63,
-          "INR": 15.03,
-          "ZAR": 3.28,
-          "BRL": 2.91,
-          "CNY": 2.85,
-          "SAR": 2.38,
-          "USD": 2.2,
-          "MXN": 1.8,
-          "AED": 1.58,
-          "PLN": 1.29,
-          "THB": 1.22,
-          "MYR": 1.13,
-          "KWD": 0.66,
-          "EUR": 0.64,
-          "QAR": 0.62,
-          "Cash & other": 0.56,
-          "IDR": 0.52,
-          "CLP": 0.51,
-          "TRY": 0.45,
-          "HUF": 0.32,
-          "PHP": 0.29,
-          "COP": 0.21,
-          "CZK": 0.11,
-          "EGP": 0.07
-        },
-        "countries": {
-          "Taiwan": 25.31,
-          "China": 19.43,
-          "South Korea": 18.04,
-          "India": 15.2,
-          "ETF other countries": 7.77,
-          "Brazil": 3.4,
-          "South Africa": 3.26,
-          "Saudi Arabia": 2.38,
-          "Mexico": 1.79,
-          "Ver. Arabische Emirate": 1.6,
-          "Poland": 1.28,
-          "Cash & other": 0.55
-        }
-      },
-      "fx_estimated": true,
-      "fx_coverage_pct": 67.8,
-      "weight_pct": null
+      "fx_coverage_pct": 93.8
     }
   ],
-  "timestamp": "2026-12-25T22:09:15.127468",
+  "timestamp": "2026-12-25T22:54:11.076537",
   "etf_overlap": [
     {
-      "a": "SPYY.DE",
-      "b": "EUNK.DE",
-      "pct": 13.0,
-      "as_of": "2026-12-25"
-    },
-    {
-      "a": "SPYY.DE",
-      "b": "SEMI.AS",
-      "pct": 12.5,
-      "as_of": "2026-12-25"
-    },
-    {
-      "a": "SPYY.DE",
-      "b": "QDVE.DE",
-      "pct": 22.4,
-      "as_of": "2026-12-25"
-    },
-    {
-      "a": "SPYY.DE",
+      "a": "EUNK.DE",
       "b": "IS3N.DE",
-      "pct": 10.0,
+      "pct": 0.2,
+      "as_of": "2026-12-25"
+    },
+    {
+      "a": "EUNK.DE",
+      "b": "QDVE.DE",
+      "pct": 0,
       "as_of": "2026-12-25"
     },
     {
@@ -2420,726 +2376,47 @@
     },
     {
       "a": "EUNK.DE",
+      "b": "SPYY.DE",
+      "pct": 13.0,
+      "as_of": "2026-12-25"
+    },
+    {
+      "a": "IS3N.DE",
       "b": "QDVE.DE",
       "pct": 0,
       "as_of": "2026-12-25"
     },
     {
-      "a": "EUNK.DE",
-      "b": "IS3N.DE",
-      "pct": 0.2,
-      "as_of": "2026-12-25"
-    },
-    {
-      "a": "SEMI.AS",
-      "b": "QDVE.DE",
-      "pct": 31.6,
-      "as_of": "2026-12-25"
-    },
-    {
-      "a": "SEMI.AS",
-      "b": "IS3N.DE",
+      "a": "IS3N.DE",
+      "b": "SEMI.AS",
       "pct": 15.9,
       "as_of": "2026-12-25"
     },
     {
+      "a": "IS3N.DE",
+      "b": "SPYY.DE",
+      "pct": 10.0,
+      "as_of": "2026-12-25"
+    },
+    {
       "a": "QDVE.DE",
-      "b": "IS3N.DE",
-      "pct": 0,
+      "b": "SEMI.AS",
+      "pct": 31.6,
+      "as_of": "2026-12-25"
+    },
+    {
+      "a": "QDVE.DE",
+      "b": "SPYY.DE",
+      "pct": 22.4,
+      "as_of": "2026-12-25"
+    },
+    {
+      "a": "SEMI.AS",
+      "b": "SPYY.DE",
+      "pct": 12.5,
       "as_of": "2026-12-25"
     }
   ],
-  "portfolio": {
-    "day_pct": 1.2,
-    "w1_pct": 2.31,
-    "m1_pct": 11.84,
-    "w1_split": {
-      "local_pct": 2.09,
-      "fx_pct": 0.21
-    },
-    "m1_split": {
-      "local_pct": 10.15,
-      "fx_pct": 1.54
-    },
-    "benchmark": {
-      "ticker": "SPYY.DE",
-      "day_pct": 0.75,
-      "w1_pct": 2.33,
-      "m1_pct": 7.44,
-      "weight_pct": 37.6
-    }
-  },
-  "exposure": {
-    "companies": [
-      {
-        "name": "Alphabet (Google) Class C",
-        "direct_pct": 8.9,
-        "via_etf_pct": 1.2,
-        "total_pct": 10.0,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "Siemens Energy",
-        "direct_pct": 8.5,
-        "via_etf_pct": 0.1,
-        "total_pct": 8.6,
-        "etfs": [
-          "EUNK.DE"
-        ]
-      },
-      {
-        "name": "Microsoft",
-        "direct_pct": 6.1,
-        "via_etf_pct": 2.3,
-        "total_pct": 8.4,
-        "etfs": [
-          "SPYY.DE",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Arista Networks",
-        "direct_pct": 8.2,
-        "via_etf_pct": 0.1,
-        "total_pct": 8.3,
-        "etfs": [
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Infineon Technologies AG",
-        "direct_pct": 3.6,
-        "via_etf_pct": 0.1,
-        "total_pct": 3.7,
-        "etfs": [
-          "SEMI.AS"
-        ]
-      },
-      {
-        "name": "Apple Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 3.4,
-        "total_pct": 3.4,
-        "etfs": [
-          "SPYY.DE",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "NVIDIA Corporation",
-        "direct_pct": 0.0,
-        "via_etf_pct": 2.9,
-        "total_pct": 2.9,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Broadcom Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 2.0,
-        "total_pct": 2.0,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Micron Technology Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 1.3,
-        "total_pct": 1.3,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Taiwan Semiconductor Manufacturing Co. L",
-        "direct_pct": 0.0,
-        "via_etf_pct": 1.2,
-        "total_pct": 1.2,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS"
-        ]
-      },
-      {
-        "name": "Advanced Micro Devices Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 1.1,
-        "total_pct": 1.1,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "ASML Holding NV",
-        "direct_pct": 0.0,
-        "via_etf_pct": 1.1,
-        "total_pct": 1.1,
-        "etfs": [
-          "SPYY.DE",
-          "EUNK.DE",
-          "SEMI.AS"
-        ]
-      },
-      {
-        "name": "Amazon.com Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 1.0,
-        "total_pct": 1.0,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "Meta Platforms Inc Class A",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.6,
-        "total_pct": 0.6,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "SK hynix Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.6,
-        "total_pct": 0.6,
-        "etfs": [
-          "SPYY.DE",
-          "SEMI.AS"
-        ]
-      },
-      {
-        "name": "TEXAS INSTRUMENT",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "INTEL CORPORATION",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Tesla Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "Eli Lilly and Company",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "APPLIED MATERIAL",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "LAM RESEARCH",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.4,
-        "total_pct": 0.4,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Cisco Systems Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "JPMorgan Chase & Co.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "Berkshire Hathaway Inc. Class B",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "Palantir Technologies Inc. Class A",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "ROCHE PS PAR AG",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "EUNK.DE"
-        ]
-      },
-      {
-        "name": "Visa Inc. Class A",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE"
-        ]
-      },
-      {
-        "name": "KLA",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "QUALCOMM",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SEMI.AS",
-          "QDVE.DE"
-        ]
-      },
-      {
-        "name": "Palo Alto Networks Inc.",
-        "direct_pct": 0.0,
-        "via_etf_pct": 0.3,
-        "total_pct": 0.3,
-        "etfs": [
-          "SPYY.DE",
-          "QDVE.DE"
-        ]
-      }
-    ],
-    "other_companies_pct": 8.1,
-    "etf_rest_pct": 32.5,
-    "sectors": [
-      {
-        "name": "Technology",
-        "pct": 45.1
-      },
-      {
-        "name": "Industrials",
-        "pct": 14.7
-      },
-      {
-        "name": "Communication Services",
-        "pct": 12.2
-      },
-      {
-        "name": "Financial Services",
-        "pct": 9.1
-      },
-      {
-        "name": "Healthcare",
-        "pct": 5.3
-      },
-      {
-        "name": "Consumer Cyclical",
-        "pct": 4.2
-      },
-      {
-        "name": "Consumer Defensive",
-        "pct": 3.0
-      },
-      {
-        "name": "Energy",
-        "pct": 2.2
-      },
-      {
-        "name": "Basic Materials",
-        "pct": 1.9
-      },
-      {
-        "name": "Utilities",
-        "pct": 1.6
-      },
-      {
-        "name": "Real Estate",
-        "pct": 0.7
-      },
-      {
-        "name": "ETF cash & other",
-        "pct": 0.1
-      }
-    ],
-    "currencies": [
-      {
-        "name": "USD",
-        "pct": 60.4
-      },
-      {
-        "name": "EUR",
-        "pct": 21.6
-      },
-      {
-        "name": "GBP",
-        "pct": 3.8
-      },
-      {
-        "name": "CHF",
-        "pct": 2.6
-      },
-      {
-        "name": "JPY",
-        "pct": 2.4
-      },
-      {
-        "name": "TWD",
-        "pct": 2.3
-      },
-      {
-        "name": "KRW",
-        "pct": 1.2
-      },
-      {
-        "name": "CAD",
-        "pct": 1.1
-      },
-      {
-        "name": "HKD",
-        "pct": 0.8
-      },
-      {
-        "name": "SEK",
-        "pct": 0.8
-      },
-      {
-        "name": "INR",
-        "pct": 0.6
-      },
-      {
-        "name": "AUD",
-        "pct": 0.5
-      },
-      {
-        "name": "DKK",
-        "pct": 0.5
-      },
-      {
-        "name": "CNY",
-        "pct": 0.2
-      },
-      {
-        "name": "NOK",
-        "pct": 0.2
-      },
-      {
-        "name": "BRL",
-        "pct": 0.1
-      },
-      {
-        "name": "ZAR",
-        "pct": 0.1
-      },
-      {
-        "name": "SGD",
-        "pct": 0.1
-      },
-      {
-        "name": "SAR",
-        "pct": 0.1
-      },
-      {
-        "name": "ILS",
-        "pct": 0.1
-      },
-      {
-        "name": "ETF cash & other",
-        "pct": 0.1
-      },
-      {
-        "name": "AED",
-        "pct": 0.1
-      },
-      {
-        "name": "MXN",
-        "pct": 0.1
-      },
-      {
-        "name": "PLN",
-        "pct": 0.1
-      },
-      {
-        "name": "THB",
-        "pct": 0.1
-      }
-    ],
-    "countries": [
-      {
-        "name": "United States",
-        "pct": 59.9
-      },
-      {
-        "name": "Germany",
-        "pct": 14.6
-      },
-      {
-        "name": "United Kingdom",
-        "pct": 3.9
-      },
-      {
-        "name": "France",
-        "pct": 2.6
-      },
-      {
-        "name": "Switzerland",
-        "pct": 2.6
-      },
-      {
-        "name": "Japan",
-        "pct": 2.4
-      },
-      {
-        "name": "Taiwan",
-        "pct": 2.3
-      },
-      {
-        "name": "Netherlands",
-        "pct": 1.8
-      },
-      {
-        "name": "South Korea",
-        "pct": 1.2
-      },
-      {
-        "name": "Canada",
-        "pct": 1.1
-      },
-      {
-        "name": "Spain",
-        "pct": 1.0
-      },
-      {
-        "name": "Sweden",
-        "pct": 0.9
-      },
-      {
-        "name": "China",
-        "pct": 0.9
-      },
-      {
-        "name": "Italy",
-        "pct": 0.8
-      },
-      {
-        "name": "India",
-        "pct": 0.6
-      },
-      {
-        "name": "ETF other countries",
-        "pct": 0.5
-      },
-      {
-        "name": "Australia",
-        "pct": 0.5
-      },
-      {
-        "name": "Denmark",
-        "pct": 0.5
-      },
-      {
-        "name": "Belgium",
-        "pct": 0.3
-      },
-      {
-        "name": "Brazil",
-        "pct": 0.2
-      },
-      {
-        "name": "Hong Kong",
-        "pct": 0.1
-      },
-      {
-        "name": "Israel",
-        "pct": 0.1
-      },
-      {
-        "name": "South Africa",
-        "pct": 0.1
-      },
-      {
-        "name": "Singapore",
-        "pct": 0.1
-      },
-      {
-        "name": "Saudi Arabia",
-        "pct": 0.1
-      },
-      {
-        "name": "Finland",
-        "pct": 0.1
-      },
-      {
-        "name": "ETF cash & other",
-        "pct": 0.1
-      },
-      {
-        "name": "United Arab Emirates",
-        "pct": 0.1
-      },
-      {
-        "name": "Mexico",
-        "pct": 0.1
-      },
-      {
-        "name": "Norway",
-        "pct": 0.1
-      },
-      {
-        "name": "Poland",
-        "pct": 0.1
-      },
-      {
-        "name": "Thailand",
-        "pct": 0.1
-      }
-    ],
-    "regions": [
-      {
-        "name": "North America",
-        "pct": 61.1
-      },
-      {
-        "name": "Europe",
-        "pct": 29.3
-      },
-      {
-        "name": "Asia-Pacific",
-        "pct": 8.2
-      },
-      {
-        "name": "ETF other countries",
-        "pct": 0.5
-      },
-      {
-        "name": "Middle East & Africa",
-        "pct": 0.5
-      },
-      {
-        "name": "Latin America",
-        "pct": 0.3
-      },
-      {
-        "name": "ETF cash & other",
-        "pct": 0.1
-      }
-    ],
-    "markets": [
-      {
-        "name": "Developed",
-        "pct": 93.6,
-        "regions": [
-          {
-            "name": "North America",
-            "pct": 61.1
-          },
-          {
-            "name": "Europe",
-            "pct": 29.2
-          },
-          {
-            "name": "Asia-Pacific",
-            "pct": 3.2
-          },
-          {
-            "name": "Middle East & Africa",
-            "pct": 0.1
-          }
-        ]
-      },
-      {
-        "name": "Emerging",
-        "pct": 5.8,
-        "regions": [
-          {
-            "name": "Asia-Pacific",
-            "pct": 5.0
-          },
-          {
-            "name": "Middle East & Africa",
-            "pct": 0.3
-          },
-          {
-            "name": "Latin America",
-            "pct": 0.3
-          },
-          {
-            "name": "Europe",
-            "pct": 0.1
-          }
-        ]
-      },
-      {
-        "name": "ETF other countries",
-        "pct": 0.5,
-        "regions": []
-      },
-      {
-        "name": "ETF cash & other",
-        "pct": 0.1,
-        "regions": []
-      }
-    ],
-    "etfs_without_breakdown": [],
-    "countries_by_fixed_rule": [
-      "QDVE.DE"
-    ]
-  },
   "fx_rates": {
     "SEK": 0.08851,
     "USD": 0.93419999
