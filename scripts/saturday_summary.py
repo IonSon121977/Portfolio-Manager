@@ -25,6 +25,7 @@ from shared import (
     log
 )
 from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
+from pmlib.earnings_alerts import estimate_currency        # noqa: E402
 from pmlib.public_data import restore_values                    # noqa: E402
 from pmlib.weekly_changes import (                              # noqa: E402
     build_state, pick_previous, compare, what_changed_html,
@@ -104,6 +105,7 @@ def fetch_calendars(cfg: dict) -> tuple:
     from_4w = date.today().isoformat()
     to_4w   = (date.today() + timedelta(weeks=4)).isoformat()
     etfs    = etf_tickers_from_config(cfg)
+    fund    = {r.get("ticker"): r for r in load_json(FUND_F, {}).get("holdings", [])}
 
     earnings_4w  = []
     dividends_4w = []
@@ -122,7 +124,9 @@ def fetch_calendars(cfg: dict) -> tuple:
         if kind == "stock":
             log.info("    " + ticker)
             for e in get_earnings_calendar(ticker, from_date=from_4w, to_date=to_4w):
-                earnings_4w.append(dict(e, ticker=ticker, name=name))
+                code, note = estimate_currency(fund.get(ticker) or {})
+                earnings_4w.append(dict(e, ticker=ticker, name=name, currency=code,
+                                        currency_note=note))
             for d in get_dividends(ticker, from_date=from_4w, to_date=to_4w):
                 dividends_4w.append(dict(d, ticker=ticker, name=name))
         else:

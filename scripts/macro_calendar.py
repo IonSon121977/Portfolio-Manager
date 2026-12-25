@@ -24,6 +24,7 @@ Runs as part of the fundamentals workflow (every 2h on weekdays).
 import os
 import sys
 import json
+import urllib.error
 import urllib.request
 import urllib.parse
 from pathlib import Path
@@ -38,7 +39,7 @@ MACRO_F = DATA_DIR / "macro_calendar.json"
 
 # ── HARDCODED: ECB ────────────────────────────────────────────────────────────
 # Source: https://www.ecb.europa.eu/press/govcdec/mopo/
-# Decision 13:15 CET, Press Conference 13:45 CET (same day)
+# Decision 14:15 CET, press conference 14:45 CET (same day; ecb.europa.eu, checked Dec 2026)
 ECB_DATES = [
     "2025-01-30","2025-03-06","2025-04-17","2025-06-05",
     "2025-07-24","2025-09-11","2025-10-30","2025-12-18",
@@ -62,6 +63,8 @@ FOMC_DATES = [
     "2027-01-27","2027-03-17","2027-04-28","2027-06-09",
     "2027-07-28","2027-09-15","2027-10-27","2027-11-17",
 ]
+# Strategy-only meeting without a rate decision (Fed's revised 2027 schedule, 12 Nov 2026)
+FOMC_NO_DECISION = {"2027-10-27"}
 
 
 # ── FRED: US CPI + NFP ────────────────────────────────────────────────────────
@@ -86,7 +89,9 @@ def _fetch_fred_dates(release_id: int, api_key: str,
            + urllib.parse.urlencode({
                "release_id":   release_id,
                "realtime_start": from_date,
-               "realtime_end":   to_date,
+               # the API's own default; to_date (a day in the future) gave no dates at all in
+               # Dec 2026 although the key works. The window is applied below.
+               "realtime_end":   "9999-12-31",
                "include_release_dates_with_no_data": "true",
                "sort_order":   "asc",
                "file_type":    "json",
@@ -106,7 +111,11 @@ def _fetch_fred_dates(release_id: int, api_key: str,
         log.info(f"  FRED release {release_id}: {len(dates)} dates in window")
         return dates
     except Exception as e:
-        log.warning(f"  FRED release {release_id} failed: {e}")
+        detail = ""
+        if isinstance(e, urllib.error.HTTPError):          # FRED says what is wrong in the body
+            detail = " - " + e.read(300).decode("utf-8", "replace")
+        log.warning(("  FRED release " + str(release_id) + " failed: " + str(e) + detail)
+                    .replace(api_key, "***"))              # never log the key
         return []
 
 
@@ -154,11 +163,13 @@ def _build_hardcoded(from_date: str, to_date: str) -> list:
             })
 
     for d in ECB_DATES:
-        _add(d, "EUR", "ECB Interest Rate Decision", "13:15 CET", "ECB")
-        _add(d, "EUR", "ECB Press Conference",       "13:45 CET", "ECB")
+        _add(d, "EUR", "ECB Interest Rate Decision", "14:15 CET", "ECB")
+        _add(d, "EUR", "ECB Press Conference",       "14:45 CET", "ECB")
     for d in FOMC_DATES:
-        _add(d, "USD", "Fed Interest Rate Decision (FOMC)", "20:00 CET",
-             "Federal Reserve")
+        if d in FOMC_NO_DECISION:
+            _add(d, "USD", "FOMC strategy meeting (no rate decision)", "—", "Federal Reserve")
+        else:
+            _add(d, "USD", "Fed Interest Rate Decision (FOMC)", "20:00 CET", "Federal Reserve")
     return events
 
 
@@ -203,7 +214,12 @@ def main():
     log.info(f"  Saved {len(unique)} events -> {MACRO_F}")
 
     # The ECB / FOMC lists above are typed in by hand: warn before they run out.
-    update_health("macro", macro_date_issues(ECB_DATES, FOMC_DATES, today), load_config())
+    issues = macro_date_issues(ECB_DATES, FOMC_DATES, today)
+    if os.environ.get("FRED_API_KEY") and not fred_events:
+        issues.append({"key": "macro-fred-empty", "scope": "macro",
+                       "message": "FRED returned no US CPI / payrolls / Eurozone HICP date for the next "
+                                  "4 weeks (each is monthly) - see the Fundamentals log"})
+    update_health("macro", issues, load_config())
     log.info("=== Done ===")
 
 

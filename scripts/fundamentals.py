@@ -5,6 +5,7 @@ Runs every 2 hours during market hours via GitHub Actions.
 Saves to docs/data/fundamentals.json
 """
 
+import math
 import sys
 from pathlib import Path
 from datetime import datetime
@@ -18,7 +19,7 @@ from shared import (
 import yfinance as yf
 
 from pmlib.assets import asset_kind, etf_tickers_from_config   # noqa: E402
-from pmlib.prices import normalise_currency                    # noqa: E402
+from pmlib.prices import fetch_quote, map_recommendation, to_eur, _get_fx_rate   # noqa: E402
 from pmlib.public_data import public_fundamentals              # noqa: E402
 from pmlib.performance import get_long_changes                  # noqa: E402
 from pmlib.scores import calc_score                             # noqa: E402
@@ -26,12 +27,13 @@ from pmlib.earnings_alerts import next_earnings_from_info        # noqa: E402
 from pmlib.health import fundamentals_issues, update_health      # noqa: E402
 
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
-SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD", "SNDK"}
+SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD"}
 
 
 def safe(val, decimals=2):
     try:
-        return round(float(val), decimals) if val is not None else None
+        f = float(val) if val is not None else None
+        return round(f, decimals) if f is not None and math.isfinite(f) else None
     except Exception:
         return None
 
@@ -42,7 +44,6 @@ def safe_int(val):
         if val is None:
             return None
         f = float(val)
-        import math
         if math.isnan(f) or math.isinf(f):
             return None
         return int(f)
@@ -58,9 +59,8 @@ def fetch_earnings_surprise(t) -> list:
             return []
         results = []
         for idx, row in df.tail(4).iterrows():
-            est = row.get("epsEstimate")
-            act = row.get("epsActual")
-            if est is None or act is None:
+            est, act = safe(row.get("epsEstimate"), 6), safe(row.get("epsActual"), 6)
+            if est is None or act is None:      # not reported / no figure: neither beat nor miss
                 continue
             surprise_pct = ((act - est) / abs(est) * 100) if est != 0 else 0
             # "period" is stored in the DataFrame index, not as a column
@@ -200,52 +200,15 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
     try:
         t  = yf.Ticker(ticker)
 
-        # fast_info raises 'PriceHistory has no attribute _dividends' for some
-        # Euronext tickers (yfinance regression). Fall back to t.history().
-        price    = 0.0
-        prev     = 0.0
-        currency = "EUR"
-        try:
-            fi       = t.fast_info
-            price    = float(fi.last_price    or fi.previous_close or 0)
-            prev     = float(fi.previous_close or fi.last_price    or 0)
-            currency = normalise_currency(fi.currency)
-        except Exception as fi_err:
-            log.warning("  fast_info failed for " + ticker + " (" + str(fi_err) + ") — using history()")
-            try:
-                hist = t.history(period="5d")
-                if hist is not None and not hist.empty:
-                    price = float(hist["Close"].iloc[-1])
-                    prev  = float(hist["Close"].iloc[-2]) if len(hist) >= 2 else price
-                # derive currency from ticker suffix
-                if ticker.endswith(".DE") or ticker.endswith(".PA") or \
-                   ticker.endswith(".AS") or ticker.endswith(".MI") or \
-                   ticker.endswith(".BR") or ticker.endswith(".MC"):
-                    currency = "EUR"
-                elif ticker.endswith(".L"):
-                    currency = "GBP"
-                elif ticker.endswith(".ST"):
-                    currency = "SEK"
-                elif ticker.endswith(".HE"):
-                    currency = "EUR"
-                elif ticker.endswith(".OL"):
-                    currency = "NOK"
-                elif ticker.endswith(".CO"):
-                    currency = "DKK"
-                else:
-                    currency = "USD"
-            except Exception as hist_err:
-                log.warning("  history() also failed for " + ticker + ": " + str(hist_err))
-
-        if currency == "GBP" and price > 500:
-            currency = "GBX"
+        price, prev, currency = fetch_quote(t, ticker)
+        if not price:
+            raise ValueError("no price data from Yahoo")
 
         out["price_native"] = safe(price, 4)
         out["prev_close"]   = safe(prev,  4)
         out["currency"]     = currency
         out["change_pct"]   = safe(((price - prev) / prev * 100) if prev else 0)
 
-        from shared import to_eur, _get_fx_rate
         price_eur      = to_eur(price, currency)
         out["price_eur"]   = safe(price_eur)
         out["value_eur"]   = safe(price_eur * shares)
@@ -303,14 +266,9 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
             out["sector"]  = info.get("sector", "")
             out["country"] = info.get("country", "")
 
-            rec_key = info.get("recommendationKey", "")
-            if rec_key:
-                rec_map = {
-                    "strong_buy": "buy", "buy": "buy",
-                    "hold": "hold", "underperform": "sell",
-                    "sell": "sell", "strong_sell": "sell"
-                }
-                out["recommendation"] = rec_map.get(rec_key.lower(), "hold")
+            rec = map_recommendation(info.get("recommendationKey"))
+            if rec:
+                out["recommendation"] = rec
 
             out["analyst_total"] = info.get("numberOfAnalystOpinions", 0) or 0
 
@@ -397,21 +355,8 @@ def main():
         "count":     len(results),
     }
 
-    # Sanitize output — replace NaN/Infinity with None before saving
-    import math
-    def _sanitize(obj):
-        if isinstance(obj, float):
-            if math.isnan(obj) or math.isinf(obj):
-                return None
-            return obj
-        if isinstance(obj, dict):
-            return {k: _sanitize(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [_sanitize(v) for v in obj]
-        return obj
-
     # public repo: no share counts / EUR position values in the saved file
-    save_json(FUNDAMENTALS_F, public_fundamentals(_sanitize(output)))
+    save_json(FUNDAMENTALS_F, public_fundamentals(output))
     update_health("fundamentals", fundamentals_issues(output), cfg)
     log.info("Saved " + str(len(results)) + " holdings -> " + str(FUNDAMENTALS_F))
     log.info("Fundamentals saved for " + str(len(results)) + " tickers")

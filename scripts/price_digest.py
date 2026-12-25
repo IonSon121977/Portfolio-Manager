@@ -23,6 +23,7 @@ from shared import (
 )
 from pmlib.etf_holdings import get_etf_holdings_with_meta   # noqa: E402
 from pmlib.health import snapshot_issues, update_health     # noqa: E402
+from pmlib.prices import fx_issues, fx_rates_used        # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
 from pmlib.public_data import public_snapshot               # noqa: E402
 from pmlib.earnings_alerts import check_earnings_alerts    # noqa: E402
@@ -102,6 +103,7 @@ def build_snapshot(cfg: dict) -> dict:
 def check_movements(snapshot: dict, cfg: dict) -> int:
     """Check price movements only — no rating checks."""
     threshold      = cfg["alerts"].get("movement_threshold_pct", 3.0)
+    limit          = "{:g}%".format(threshold)
     last_prices    = cfg.get("last_prices", {})
     morning_prices = cfg.get("morning_prices", {})
 
@@ -131,7 +133,7 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
                 just_crossed = just_crossed_up or just_crossed_down
                 msg = (
                     ticker + " " + direction +
-                    (" [CROSSED 3%]" if just_crossed else "") +
+                    (" [CROSSED " + limit + "]" if just_crossed else "") +
                     " | vs morning: " + "{:+.1f}".format(move_from_morning) + "%" +
                     " | vs last check: " + "{:+.1f}".format(move_from_last) + "%" +
                     " (morning EUR " + "{:.2f}".format(morning) +
@@ -182,7 +184,7 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
         col    = "#1a7a3a" if m["direction"] == "UP" else "#c0392b"
         bd     = "border-bottom:1px solid #21293a;background:#87CEFB;color:#0a0a0a"
         v_morn = "{:+.2f}".format(m["move_from_morning"]) + "%"
-        v_last = "🔔 crossed 3%" if m["just_crossed"] else "{:+.2f}".format(m["move_from_last"]) + "%"
+        v_last = "🔔 crossed " + limit if m["just_crossed"] else "{:+.2f}".format(m["move_from_last"]) + "%"
         html += (
             "<tr>"
             "<td style='padding:9px 12px;" + bd + ";color:#06402B;font-weight:700'>" + m["ticker"] + "</td>"
@@ -218,7 +220,8 @@ def check_52w_alerts(snapshot: dict, cfg: dict):
 
     # Reset if it's a new day
     if alerted.get("date") != today:
-        alerted = {"date": today, "tickers": []}
+        alerted = {"date": today, "tickers": [], "prices": alerted.get("prices") or {}}
+    last_alert = alerted.setdefault("prices", {})     # ticker -> price of its last 52W alert
 
     alerts = []
 
@@ -238,6 +241,12 @@ def check_52w_alerts(snapshot: dict, cfg: dict):
             log.info("  52W: " + ticker + " already alerted today, skipping")
             continue
 
+        # Same price as in the last alert: nothing traded since (holiday, weekend, a run that
+        # started after midnight), so it is the same event
+        if last_alert.get(ticker) == price:
+            log.info("  52W: " + ticker + " price unchanged since its last alert, skipping")
+            continue
+
         hit_high = price >= high_52w * 0.995  # within 0.5% of 52w high
         hit_low  = price <= low_52w  * 1.005  # within 0.5% of 52w low
 
@@ -254,14 +263,11 @@ def check_52w_alerts(snapshot: dict, cfg: dict):
                 "color":    color,
                 "hit_high": hit_high,
             })
-            alerted["tickers"].append(ticker)
             log.info("  52W ALERT: " + ticker + " " + label +
                      " EUR " + "{:.2f}".format(price))
 
-    # Always save the updated alerted list (even if no new alerts, preserves existing)
-    save_json(ALERTED_52W_F, alerted)
-
     if not alerts:
+        save_json(ALERTED_52W_F, alerted)
         return
 
     now  = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
@@ -306,7 +312,14 @@ def check_52w_alerts(snapshot: dict, cfg: dict):
     if lows:
         parts.append(", ".join(lows) + " near 52W LOW")
 
-    send_email("[52W] " + " | ".join(parts), html, cfg)
+    sent = send_email("[52W] " + " | ".join(parts), html, cfg)
+    if sent is False and cfg["alerts"].get("email_enabled"):
+        log.warning("  52W e-mail not sent - will try again next run")
+        return
+    for a in alerts:
+        alerted["tickers"].append(a["ticker"])
+        last_alert[a["ticker"]] = a["price"]
+    save_json(ALERTED_52W_F, alerted)
     for a in alerts:
         append_alert(
             "52w_" + ("high" if a["hit_high"] else "low"),
@@ -327,9 +340,10 @@ def main():
     public   = public_snapshot(snapshot, cfg)        # no shares / EUR amounts: public repo
     log.info("Portfolio change: day " + str(public["portfolio"]["day_pct"]) + "%  1W " +
              str(public["portfolio"]["w1_pct"]) + "%  1M " + str(public["portfolio"]["m1_pct"]) + "%")
+    public["fx_rates"] = fx_rates_used()             # fallback when Yahoo has no rate next time
     save_json(SNAPSHOT_F, public)
     log.info("Snapshot saved -> " + str(SNAPSHOT_F))
-    update_health("snapshot", snapshot_issues(snapshot) +
+    update_health("snapshot", snapshot_issues(snapshot) + fx_issues() +
                   holdings_issues(cfg, bool(os.environ.get("GITHUB_ACTIONS"))), cfg)
 
     if mode == "full":
