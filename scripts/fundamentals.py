@@ -27,6 +27,7 @@ from pmlib.earnings_alerts import next_earnings_from_info        # noqa: E402
 from pmlib.health import fundamentals_issues, update_health      # noqa: E402
 
 FUNDAMENTALS_F = DATA_DIR / "fundamentals.json"
+MIN_MARGIN_YEARS = 3       # full years needed for the average margin
 SKIP_TICKERS   = {"BTC-USD", "GC=F", "SI=F", "ETH-USD"}
 
 
@@ -119,6 +120,30 @@ def fetch_revenue_earnings_trend(t) -> list:
     except Exception as e:
         log.warning("  revenue_earnings_trend failed: " + str(e))
         return []
+
+
+def fetch_margin_history(t) -> dict:
+    """
+    Net margin over the last 3-5 full years: sum of the profits / sum of the revenues. One record
+    year (or one bad year) says little about a cyclical company; the score uses this average.
+    {} when Yahoo has fewer than 3 years with both figures.
+    """
+    try:
+        df = t.income_stmt
+        if df is None or df.empty or "Net Income" not in df.index:
+            return {}
+        years = []
+        for col in df.columns:
+            rev, net = quarter_revenue(df, col)[0], safe_int(df.loc["Net Income", col])
+            if rev and rev > 0 and net is not None:
+                years.append((str(col)[:4], rev, net))
+        if len(years) < MIN_MARGIN_YEARS:
+            return {}
+        return {"margin_pct": round(sum(n for _, _, n in years) / sum(r for _, r, _ in years) * 100, 2),
+                "years": len(years), "from": min(y for y, _, _ in years), "to": max(y for y, _, _ in years)}
+    except Exception as e:
+        log.warning("  margin history failed: " + str(e))
+        return {}
 
 
 def fetch_insider_transactions(t) -> list:
@@ -309,6 +334,7 @@ def fetch_fundamentals(holding: dict, kind: str = "stock") -> dict:
             out["earnings_surprise"]      = fetch_earnings_surprise(t)
             out["revenue_earnings_trend"] = fetch_revenue_earnings_trend(t)
             out["insider_transactions"]   = fetch_insider_transactions(t)
+            out["margin_history"]         = fetch_margin_history(t)
         else:
             out["earnings_surprise"]      = []
             out["revenue_earnings_trend"] = []
@@ -341,9 +367,11 @@ def main():
         if kind == "stock" and "error" not in data and not data.get("skip"):
             data.update(get_long_changes(data))         # 6M / 12M change in EUR (momentum)
             data["score"] = calc_score(data)            # ETFs get no score
-            log.info("  score " + str(data["score"]["total"]) + "  (Q " +
+            log.info("  score " + str(data["score"]["group"] or "none") + " " + str(data["score"]["total"]) + "  (Q " +
                      str(data["score"]["quality"]) + " / V " + str(data["score"]["value"]) +
-                     " / M " + str(data["score"]["momentum"]) + ")")
+                     " / M " + str(data["score"]["momentum"]) + ")  average margin: " +
+                     (str(data["margin_history"]["years"]) + " years" if data.get("margin_history")
+                      else "not available, last 12 months used"))
         results.append(data)
         if "error" not in data and not data.get("skip"):
             total_eur += data.get("value_eur") or 0

@@ -27,6 +27,7 @@ from pmlib.prices import fx_issues, fx_rates_used        # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
 from pmlib.public_data import public_snapshot               # noqa: E402
 from pmlib.earnings_alerts import check_earnings_alerts    # noqa: E402
+from pmlib.etf_overlap import overlap_pairs                # noqa: E402
 from pmlib.fx_effect import etf_fx_split                     # noqa: E402
 
 ALERTED_52W_F  = DATA_DIR / "52w_alerted_today.json"
@@ -68,7 +69,7 @@ def build_snapshot(cfg: dict) -> dict:
         data = get_stock_data(holding)
         data["shares"]    = holding.get("shares", 0)
         data["value_eur"] = _value_eur(data, data["shares"])
-        data.update(get_period_changes(data))      # 1W / 1M change in EUR
+        data.update(get_period_changes(data))      # day / 1W / 1M change in EUR
         snapshot["stocks"].append(data)
         if "error" not in data:
             snapshot["total_eur"] += data["value_eur"]
@@ -77,6 +78,7 @@ def build_snapshot(cfg: dict) -> dict:
             log.warning("    FAIL " + data["error"])
 
     log.info("--- ETFs ---")
+    full_lists = {}                               # every holding, for the ETF overlap; not saved
     for holding in cfg["portfolio"]["etfs"]:
         if not holding.get("ticker"):
             continue
@@ -86,6 +88,7 @@ def build_snapshot(cfg: dict) -> dict:
         data.update(get_period_changes(data))      # 1W / 1M change in EUR
         # Fetch top holdings for the ETF holdings tab
         data["holdings"], data["holdings_meta"] = get_etf_holdings_with_meta(data["ticker"])
+        full_lists[data["ticker"]] = data["holdings_meta"].pop("all_holdings", None)
         data["breakdown"] = data["holdings_meta"].pop("breakdown", None)   # sector / currency split
         data.update(etf_fx_split(data))   # currency effect estimated from the holdings' currencies
         snapshot["etfs"].append(data)
@@ -96,16 +99,21 @@ def build_snapshot(cfg: dict) -> dict:
         else:
             log.warning("    FAIL " + data["error"])
 
+    snapshot["etf_overlap"] = overlap_pairs(full_lists, list(full_lists),
+                                            load_json(SNAPSHOT_F, {}).get("etf_overlap"))
     snapshot["total_eur"] = round(snapshot["total_eur"], 2)
     return snapshot
 
 
 def check_movements(snapshot: dict, cfg: dict) -> int:
-    """Check price movements only — no rating checks."""
-    threshold      = cfg["alerts"].get("movement_threshold_pct", 3.0)
-    limit          = "{:g}%".format(threshold)
-    last_prices    = cfg.get("last_prices", {})
-    morning_prices = cfg.get("morning_prices", {})
+    """
+    Alert when a price is +- threshold % away from the PREVIOUS CLOSE (in EUR, incl. currency), so it
+    does not matter when GitHub starts the runs. Again only after another 1 % since the last check.
+    """
+    threshold   = cfg["alerts"].get("movement_threshold_pct", 3.0)
+    limit       = "{:g}%".format(threshold)
+    last_prices = cfg.get("last_prices", {})
+    last_closes = cfg.get("last_closes", {})      # previous close used at the last check: a new one = new day
 
     movement_alerts = []
 
@@ -114,19 +122,24 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
             continue
         ticker    = item["ticker"]
         price_now = item["price_eur"]
-        prev_call = last_prices.get(ticker)
-        morning   = morning_prices.get(ticker)
+        day_pct   = item.get("chg_day_pct")
+        if day_pct is None:                       # no exchange rate for the day before
+            day_pct = item.get("change_pct")
 
-        if morning and morning > 0 and prev_call and prev_call > 0:
-            move_from_morning = ((price_now - morning)   / morning)   * 100
-            move_from_last    = ((price_now - prev_call) / prev_call) * 100
-            prev_from_morning = ((prev_call - morning)   / morning)   * 100
+        if day_pct is not None and day_pct > -100:
+            close     = price_now / (1 + day_pct / 100)
+            new_day   = last_closes.get(ticker) != item.get("prev_close")
+            prev_call = last_prices.get(ticker) or close
+            move_from_close = day_pct
+            move_from_last  = ((price_now - prev_call) / prev_call) * 100
+            # yesterday's distance from yesterday's close says nothing about today
+            prev_from_close = 0.0 if new_day else ((prev_call - close) / close) * 100
 
-            just_crossed_up   = prev_from_morning <  threshold and move_from_morning >=  threshold
-            just_crossed_down = prev_from_morning > -threshold and move_from_morning <= -threshold
+            just_crossed_up   = prev_from_close <  threshold and move_from_close >=  threshold
+            just_crossed_down = prev_from_close > -threshold and move_from_close <= -threshold
 
-            up_alert   = move_from_morning >=  threshold and (move_from_last >= 1.0  or just_crossed_up)
-            down_alert = move_from_morning <= -threshold and (move_from_last <= -1.0 or just_crossed_down)
+            up_alert   = move_from_close >=  threshold and (move_from_last >= 1.0  or just_crossed_up)
+            down_alert = move_from_close <= -threshold and (move_from_last <= -1.0 or just_crossed_down)
 
             if up_alert or down_alert:
                 direction    = "UP" if up_alert else "DOWN"
@@ -134,9 +147,9 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
                 msg = (
                     ticker + " " + direction +
                     (" [CROSSED " + limit + "]" if just_crossed else "") +
-                    " | vs morning: " + "{:+.1f}".format(move_from_morning) + "%" +
+                    " | vs previous close: " + "{:+.1f}".format(move_from_close) + "%" +
                     " | vs last check: " + "{:+.1f}".format(move_from_last) + "%" +
-                    " (morning EUR " + "{:.2f}".format(morning) +
+                    " (previous close EUR " + "{:.2f}".format(close) +
                     ", last EUR " + "{:.2f}".format(prev_call) +
                     ", now EUR " + "{:.2f}".format(price_now) + ")"
                 )
@@ -146,17 +159,20 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
                     "ticker":            ticker,
                     "name":              item.get("name", ticker),
                     "price_now":         price_now,
-                    "price_morning":     morning,
+                    "price_close":       close,
                     "price_prev":        prev_call,
-                    "move_from_morning": move_from_morning,
+                    "move_from_close": move_from_close,
                     "move_from_last":    move_from_last,
                     "direction":         direction,
                     "just_crossed":      just_crossed,
                 })
 
         last_prices[ticker] = price_now
+        last_closes[ticker] = item.get("prev_close")
 
     cfg["last_prices"] = last_prices
+    cfg["last_closes"] = last_closes
+    cfg.pop("morning_prices", None)               # baseline until Dec 2026, no longer used
     save_config(cfg)
 
     if not movement_alerts:
@@ -173,7 +189,7 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
         "background:#87CEFB;border-radius:8px;overflow:hidden;margin-bottom:24px'>"
         "<thead><tr>"
     )
-    for h_txt in ["Ticker", "Name", "Morning", "Last Check", "Now", "vs Morning", "vs Last"]:
+    for h_txt in ["Ticker", "Name", "Prev. Close", "Last Check", "Now", "vs Close", "vs Last"]:
         html += (
             "<th style='padding:8px 12px;text-align:left;background:#87CEFB;"
             "color:#0a0a0a;font-size:10px;text-transform:uppercase;letter-spacing:1px'>"
@@ -183,16 +199,16 @@ def check_movements(snapshot: dict, cfg: dict) -> int:
     for m in movement_alerts:
         col    = "#1a7a3a" if m["direction"] == "UP" else "#c0392b"
         bd     = "border-bottom:1px solid #21293a;background:#87CEFB;color:#0a0a0a"
-        v_morn = "{:+.2f}".format(m["move_from_morning"]) + "%"
+        v_close = "{:+.2f}".format(m["move_from_close"]) + "%"
         v_last = "🔔 crossed " + limit if m["just_crossed"] else "{:+.2f}".format(m["move_from_last"]) + "%"
         html += (
             "<tr>"
             "<td style='padding:9px 12px;" + bd + ";color:#06402B;font-weight:700'>" + m["ticker"] + "</td>"
             "<td style='padding:9px 12px;" + bd + ";color:#06402B'>" + m["name"][:22] + "</td>"
-            "<td style='padding:9px 12px;" + bd + "'>EUR " + "{:.2f}".format(m["price_morning"]) + "</td>"
+            "<td style='padding:9px 12px;" + bd + "'>EUR " + "{:.2f}".format(m["price_close"]) + "</td>"
             "<td style='padding:9px 12px;" + bd + "'>EUR " + "{:.2f}".format(m["price_prev"]) + "</td>"
             "<td style='padding:9px 12px;" + bd + ";font-weight:600'>EUR " + "{:.2f}".format(m["price_now"]) + "</td>"
-            "<td style='padding:9px 12px;" + bd + ";color:" + col + ";font-weight:700'>" + v_morn + "</td>"
+            "<td style='padding:9px 12px;" + bd + ";color:" + col + ";font-weight:700'>" + v_close + "</td>"
             "<td style='padding:9px 12px;" + bd + ";color:" + col + ";font-weight:700'>" + v_last + "</td>"
             "</tr>"
         )
@@ -347,14 +363,7 @@ def main():
                   holdings_issues(cfg, bool(os.environ.get("GITHUB_ACTIONS"))), cfg)
 
     if mode == "full":
-        cfg["morning_prices"] = {
-            item["ticker"]: item["price_eur"]
-            for item in snapshot["stocks"] + snapshot["etfs"]
-            if "error" not in item and item.get("price_eur")
-        }
-        cfg["last_prices"] = dict(cfg["morning_prices"])
-        save_config(cfg)
-        log.info("morning_prices saved for " + str(len(cfg["morning_prices"])) + " tickers")
+        # last_prices is left alone: a move at the open before a late digest must still alert
 
         log.info("--- Fetching news for morning digest ---")
         news_days_back = cfg.get("finnhub", {}).get("news_days_back", 1)
