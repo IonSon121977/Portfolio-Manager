@@ -15,7 +15,7 @@ GitHub Actions (scheduled workflows)
 GitHub Pages (static dashboard)
     ↓ serves docs/index.html + docs/data/*.json
 Browser
-    ↓ renders dashboard from JSON files (client-side password screen)
+    ↓ renders dashboard from JSON files (private part: encrypted, opened with your password)
 ```
 
 **No server. No database. No paid APIs (an optional free FRED key adds macro dates). 100% free to host.**
@@ -67,6 +67,7 @@ scripts/
     health.py               #   silent-failure detection -> health.json + one e-mail per problem
     holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
     public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
+    private_file.py         #   encrypts the private part of the dashboard
     exposure.py             #   exposure in %: companies (direct + via ETF top-30), sector, currency
     etf_breakdown.py        #   sector / currency (/ country) split of a whole ETF (all holdings)
     etf_overlap.py          #   overlap of two ETFs from their full holdings lists
@@ -87,11 +88,12 @@ docs/
   index.html                # Single-page dashboard (vanilla JS)
   email_preview.html        # Static preview of the e-mail layout
   data/
-    snapshot.json           # Latest prices, % weights, portfolio % change, exposure, ETF top-30 holdings (no shares / EUR amounts)
+    snapshot.json           # Latest prices, ETF overlap, ETF top-30 holdings (no shares / EUR amounts)
     intelligence.json       # Analyst ratings (also used to alert only once), consensus, 6-month history, news
     fundamentals.json       # Fundamentals per stock (no shares / EUR amounts)
     market_sentiment.json   # Composite score + market indicators
     market_sentiment_history.json # One composite score per day (last 400 days)
+    private.json            # Encrypted: weights, portfolio change, exposure (needs the DASHBOARD_PASSWORD secret)
     macro_calendar.json     # ECB/FOMC/CPI/NFP/HICP — rolling 4-week window
     weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars + "what changed"
     weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
@@ -111,10 +113,13 @@ requirements.txt            # Python dependencies for all workflows
 
 ## 📈 Dashboard Tabs
 
+> **Public and private part.** The page is public. Everybody sees prices, changes, scores and news of everything tracked, alphabetically, with no hint of what is owned. Weights, exposure and the portfolio's change are **encrypted** (`docs/data/private.json`) and appear after you type your password (see [Security](#-security)).
+
 ### 🏠 Dashboard
 - Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public). All three include currency moves; "today" = since the previous close (hover a day cell for price / currency). E-mails still show the day change in the trading currency
-- **Portfolio vs world index:** the same three figures next to SPYY (MSCI ACWI) and the difference in points. It uses today's holdings for the whole period, because purchases and sales are not known; SPYY itself is part of the portfolio
-- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %
+- **Portfolio vs world index:** the same three figures next to SPYY (MSCI ACWI) and the difference in points. It uses today's holdings for the whole period, because purchases and sales are not known
+- Chart "Today, everything tracked": day change of every stock and ETF, biggest gain to biggest loss; every row also has its 52-week range and a bar for the 1-month change
+- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (private; % of the portfolio, "—" for watchlist entries), analyst mean target, upside %
 - **Currency effect:** hover a 1W / 1M cell to see it split into the price change in the trading currency and the currency effect ((1 + change in EUR) = (1 + price) × (1 + currency)). For ETFs the currency effect is **estimated** from the currencies of their holdings (iShares / SSGA currency split, currencies ≥ 0.5 % of the fund priced against EUR, cash and smaller currencies count as 0; the tooltip shows the % of the fund covered). Under the portfolio's 1W / 1M change the same split for the whole portfolio
 - Reload button + last-updated timestamp
 - **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
@@ -148,7 +153,7 @@ requirements.txt            # Python dependencies for all workflows
   | DAX vs 50-day average | Yahoo `^GDAXI` | 15 % | same |
   | EUR/USD vs 50-day average | Yahoo `EURUSD=X` | 10 % | same (euro stronger = higher) |
 
-  The stock part is 70 % US / 30 % Europe, close to the portfolio's exposure. The 50-day average needs 50 daily closes, otherwise that indicator has no trend. An indicator without data is left out and the other weights are rescaled; at least 5 of the 7 are needed, otherwise "Not available". One value per day is kept (`market_sentiment_history.json`) and shown as a 30-day line. Bands and weights are the project's own choices, not a published model. Changed Dec 2026: VSTOXX removed (no Yahoo symbol), Euro Stoxx 50 dropped (overlaps with the DAX), EUR/USD one-day change replaced by its 50-day trend.
+  The stock part is 70 % US / 30 % Europe. The 50-day average needs 50 daily closes, otherwise that indicator has no trend. An indicator without data is left out and the other weights are rescaled; at least 5 of the 7 are needed, otherwise "Not available". One value per day is kept (`market_sentiment_history.json`) and shown as a 30-day line. Bands and weights are the project's own choices, not a published model. Changed Dec 2026: VSTOXX removed (no Yahoo symbol), Euro Stoxx 50 dropped (overlaps with the DAX), EUR/USD one-day change replaced by its 50-day trend.
 - **Analyst Targets & 52W Range**: all holdings sorted by upside %, visual 52W bar, consensus grade
 - **Short Interest**: short % of float + days-to-cover ranked table with squeeze risk indicator
 - **Earnings Surprise History**: last 4 quarters beat/miss per holding, streak badge (✓✓✓✗), portfolio beat rate
@@ -166,6 +171,7 @@ requirements.txt            # Python dependencies for all workflows
   - News: up to 6 articles from yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
 
 ### 🧭 Exposure
+Private (after the password), except the ETF overlap. Bars show the split by sector, currency, country, region and market.
 - Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-30 list) and the **total**, with the ETFs that hold it
 - The same company is matched across ETFs and direct positions by ISIN, otherwise by a normalised name (e.g. Alphabet class A + C = one row)
 - "Via ETFs" is a minimum: only each ETF's top 30 holdings are used (`ETF_TOP_N` in `pmlib/etf_common.py`; the iShares / SSGA files list every holding, Yahoo's fallback at most 10); the rest of each ETF is shown as one line
@@ -279,8 +285,10 @@ npm run dev
 ## 🔐 Security
 
 - All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
-- The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
-- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts and no EUR amounts** — only prices, % changes and % weights. Weights and the exposure view have **one decimal**: with two, whole share counts and the portfolio value could be worked out from the public prices. This makes it much harder, not impossible: the portfolio's % change is public too, and older commits keep the old two-decimal weights.
+- **The private part is really encrypted** (AES-256-GCM, key from your password with PBKDF2-SHA256, 600,000 rounds, new salt every run). The password is only in the `DASHBOARD_PASSWORD` secret and in your head: in no file, no log. The browser keeps it until you close the tab or click "Lock again".
+- Anyone can download `private.json` and try passwords, so use a long one (at least 14 characters are required; several random words are good) that you use nowhere else. To change it, change the secret and run Price Digest; **older versions of the file in the git history still open with the old password**.
+- Without the secret, or with a shorter password, nothing private is published and the health banner says so.
+- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts, no EUR amounts and nothing that shows what is owned**: no weights, tickers sorted alphabetically (also in `portfolio_config.json`), no portfolio change in the log. A test runs the digest with two different sets of holdings and compares every public file and the log. Older commits still contain weights, share counts and EUR values.
 - **Share counts live only in the `HOLDINGS` secret** (`{"TICKER": shares, …}`; tickers not listed = watchlist). Workflows read it while they run; when the config is saved, share counts are left out. If the secret is missing or not valid JSON, the share counts are still read from `portfolio_config.json` (nothing breaks) and the data-health banner warns that they are public.
 - The e-mails (private) still show shares and EUR values. Older commits in the git history still contain the share counts and EUR values that were stored before.
 - The e-mail addresses come only from the `EMAIL_FROM` / `EMAIL_TO` secrets. When a workflow saves `portfolio_config.json`, the e-mail fields are written empty; older commits in the git history still contain the addresses that were stored before.
@@ -351,7 +359,7 @@ npm run dev
 | Hosting | GitHub Pages (free) |
 | CI/CD | GitHub Actions (free tier) |
 | Language | Python 3.11 + vanilla HTML/JS/CSS for the dashboard; Next.js/TypeScript for `webapp/` |
-| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `curl_cffi` (tests: `pytest`) |
+| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `curl_cffi`, `cryptography` (tests: `pytest`) |
 
 ---
 
@@ -362,6 +370,7 @@ npm run dev
 | `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP sender address — not stored in the repo |
 | `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP app password |
 | `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | Recipient email address — not stored in the repo |
+| `DASHBOARD_PASSWORD` | ✅ for the private part | Price Digest, Movement & Intelligence | Password for the private part of the dashboard, at least 14 characters |
 | `HOLDINGS` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | Share counts as JSON, e.g. `{"MSFT": 5, "SPYY.DE": 30}` — never stored in the repo |
 | `FRED_API_KEY` | Optional | Fundamentals Update (`macro_calendar.py`) | FRED key — for CPI/NFP/HICP release dates; without it only ECB + FOMC are shown |
 
