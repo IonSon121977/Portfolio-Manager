@@ -101,7 +101,8 @@ def render(holdings):
     if not node:
         pytest.skip("node not installed")
     fn = re.search(r"function renderRevTrend\(\) \{.*?\n\}\n", HTML, re.S).group(0)
-    js = ("const el = {innerHTML: ''}; const document = {getElementById: () => el};"
+    esc = re.search(r"^const esc = .*$", HTML, re.M).group(0)
+    js = (esc + "const el = {innerHTML: ''}; const document = {getElementById: () => el};"
           f"const fundamentals = {{holdings: {json.dumps(holdings)}}};"
           + fn + "renderRevTrend(); console.log(el.innerHTML);")
     return subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout

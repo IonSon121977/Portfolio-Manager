@@ -51,11 +51,13 @@ def test_failed_check_does_not_accuse(monkeypatch):
 def test_get_stock_data_flags_a_dead_ticker(monkeypatch):
     from pmlib import prices
 
-    class FI:
-        last_price, previous_close, currency = 1085.61, 1085.61, "EUR"
+    class T:                                 # no history at all, only a leftover quote
+        history_metadata = {}
 
-    class T:
-        def __init__(self, s): self.fast_info, self.info = FI(), {}
+        def __init__(self, s):
+            self.info = {"regularMarketPrice": 1085.61, "previousClose": 1085.61, "currency": "EUR"}
+
+        def history(self, **k): return None
 
     monkeypatch.setattr(prices.yf, "Ticker", T)
     monkeypatch.setattr(freshness, "last_bar_date", lambda t: None)

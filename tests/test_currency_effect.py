@@ -4,14 +4,14 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 import price_digest
 from conftest import ROOT
 from pmlib import fx_effect, performance
-from pmlib.performance import compute_changes
+from pmlib.performance import compute_changes, months_back
 from pmlib.public_data import portfolio_fx_split, public_snapshot
 
 TODAY = date(2026, 12, 15)
@@ -98,6 +98,7 @@ def test_currency_move_uses_the_latest_and_the_reference_close(monkeypatch):
 
 
 def test_snapshot_etf_rows_get_the_estimate(monkeypatch):
+    now = date.today()          # build_snapshot uses the real date; fixed dates here expired after 10 days
     monkeypatch.setattr(price_digest, "get_stock_data", lambda h, _="": {
         "ticker": h["ticker"], "name": h["name"], "price_eur": 10.0, "price_native": 10.0,
         "currency": "EUR", "change_pct": 0.0})
@@ -107,7 +108,7 @@ def test_snapshot_etf_rows_get_the_estimate(monkeypatch):
     monkeypatch.setattr(price_digest, "get_etf_holdings_with_meta",
                         lambda t: ([], {"source": "ssga", "as_of": "x", "full_list": True, "breakdown": BD}))
     monkeypatch.setattr(fx_effect, "_fx_history",
-                        lambda c: {c: {REF_1M: 1.0, REF_1W: 1.0, TODAY: 1.02}})
+                        lambda c: {c: {months_back(now): 1.0, now - timedelta(days=7): 1.0, now: 1.02}})
     cfg = {"portfolio": {"stocks": [], "etfs": [{"ticker": "SPYY.DE", "name": "ACWI", "shares": 1}]}}
     row = price_digest.build_snapshot(cfg)["etfs"][0]
     assert row["fx_estimated"] and row["fx_1w_pct"] == 1.3                 # 65 % non-EUR x +2 %

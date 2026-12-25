@@ -205,21 +205,21 @@ def test_both_digest_modes_run_the_earnings_check(mode, monkeypatch, tmp_path):
 
 def test_fundamentals_stores_the_date_for_stocks_only(monkeypatch):
     import fundamentals
-    import shared
-
-    class Fast:
-        last_price, previous_close, currency = 100.0, 99.0, "USD"
+    import pandas as pd
 
     class Ticker:
+        history_metadata = {"currency": "USD"}
+
+        def history(self, **k): return pd.DataFrame({"Close": [99.0, 100.0]})
+
         def __init__(self, sym):
-            self.fast_info = Fast()
             self.info = {"shortName": sym, "exchangeTimezoneName": "America/New_York",
                          "earningsTimestampStart": ts(2027, 1, 28, 16, 5, "America/New_York")}
             self.earnings_history = self.quarterly_financials = self.insider_transactions = None
 
     monkeypatch.setattr(fundamentals.yf, "Ticker", Ticker)
-    monkeypatch.setattr(shared, "to_eur", lambda v, c: v)            # no FX download
-    monkeypatch.setattr(shared, "_get_fx_rate", lambda c: 1.0)
+    monkeypatch.setattr(fundamentals, "to_eur", lambda v, c: v)            # no FX download
+    monkeypatch.setattr(fundamentals, "_get_fx_rate", lambda c: 1.0)
     stock = fundamentals.fetch_fundamentals({"ticker": "MSFT"}, "stock")
     assert stock["next_earnings"] == {"date": "2027-01-28", "estimated": False}
     assert "next_earnings" not in fundamentals.fetch_fundamentals({"ticker": "ETF.DE"}, "etf")

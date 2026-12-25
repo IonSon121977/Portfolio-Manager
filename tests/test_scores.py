@@ -182,7 +182,11 @@ def test_fundamentals_records_which_pe_yahoo_gave(monkeypatch):
     import fundamentals
 
     class Info:
-        fast_info = type("F", (), {"last_price": 10.0, "previous_close": 10.0, "currency": "EUR"})()
+        history_metadata = {"currency": "EUR"}
+
+        def history(self, **k):
+            import pandas as pd
+            return pd.DataFrame({"Close": [10.0, 10.0]})
 
         def __init__(self, info):
             self.info = info
