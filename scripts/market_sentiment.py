@@ -6,9 +6,9 @@ Indicators (Dec 2026, owner's choice; weights fixed, add up to 100 %):
   VIX                          15 %  US fear gauge (level)
   VIX vs 3-month VIX (^VIX3M)  10 %  short-term stress (VIX above its 3-month version = stress)
   US high-yield credit spread  15 %  stress in the bond market (FRED series BAMLH0A0HYM2)
-  S&P 500 vs 50-day average    25 %  US stocks (~60 % of the portfolio is North America)
-  SOX vs 50-day average        10 %  semiconductors (Technology ~44 % of the portfolio)
-  DAX vs 50-day average        15 %  European / German stocks (Germany ~14 %)
+  S&P 500 vs 50-day average    25 %  US stocks
+  SOX vs 50-day average        10 %  semiconductors
+  DAX vs 50-day average        15 %  European / German stocks
   EUR/USD vs 50-day average    10 %  currency trend (euro stronger = higher score)
 An indicator without data is left out and the other weights are rescaled; fewer than
 MIN_INDICATORS usable -> "Not available". Bands and weights are the project's own choices,

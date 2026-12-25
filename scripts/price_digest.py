@@ -25,7 +25,8 @@ from pmlib.etf_holdings import get_etf_holdings_with_meta   # noqa: E402
 from pmlib.health import snapshot_issues, update_health     # noqa: E402
 from pmlib.prices import fx_issues, fx_rates_used        # noqa: E402
 from pmlib.holdings import holdings_issues                  # noqa: E402
-from pmlib.public_data import public_snapshot               # noqa: E402
+from pmlib.private_file import publish as publish_private   # noqa: E402
+from pmlib.public_data import portfolio_view, split_private  # noqa: E402
 from pmlib.earnings_alerts import check_earnings_alerts    # noqa: E402
 from pmlib.etf_overlap import overlap_pairs                # noqa: E402
 from pmlib.fx_effect import etf_fx_split                     # noqa: E402
@@ -353,13 +354,14 @@ def main():
         str(len(cfg["portfolio"]["etfs"])) + " ETFs"
     )
     snapshot = build_snapshot(cfg)
-    public   = public_snapshot(snapshot, cfg)        # no shares / EUR amounts: public repo
-    log.info("Portfolio change: day " + str(public["portfolio"]["day_pct"]) + "%  1W " +
-             str(public["portfolio"]["w1_pct"]) + "%  1M " + str(public["portfolio"]["m1_pct"]) + "%")
+    # public repo: nothing readable may show what is owned; that part is written encrypted
+    public, private = split_private(portfolio_view(snapshot, cfg))
+    private_issues  = publish_private(private)
     public["fx_rates"] = fx_rates_used()             # fallback when Yahoo has no rate next time
     save_json(SNAPSHOT_F, public)
     log.info("Snapshot saved -> " + str(SNAPSHOT_F))
     update_health("snapshot", snapshot_issues(snapshot) + fx_issues() +
+                  (private_issues if os.environ.get("GITHUB_ACTIONS") else []) +
                   holdings_issues(cfg, bool(os.environ.get("GITHUB_ACTIONS"))), cfg)
 
     if mode == "full":
