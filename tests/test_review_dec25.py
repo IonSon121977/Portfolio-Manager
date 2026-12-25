@@ -376,8 +376,8 @@ def test_movement_alert_names_the_configured_threshold(monkeypatch):
     monkeypatch.setattr(price_digest, "append_alert", lambda *a: log.append(a[2]))
     monkeypatch.setattr(price_digest, "send_email", lambda s, h, c: mail.append(h))
     monkeypatch.setattr(price_digest, "save_config", lambda c: None)
-    cfg = {"alerts": {"movement_threshold_pct": 4.5}, "last_prices": {"A": 100.0}, "morning_prices": {"A": 100.0}}
-    price_digest.check_movements({"stocks": [{"ticker": "A", "price_eur": 105.0}], "etfs": []}, cfg)
+    cfg = {"alerts": {"movement_threshold_pct": 4.5}, "last_prices": {"A": 100.0}}
+    price_digest.check_movements({"stocks": [{"ticker": "A", "price_eur": 105.0, "change_pct": 5.0}], "etfs": []}, cfg)
     assert "[CROSSED 4.5%]" in log[0] and "crossed 4.5%" in mail[0]
 
 
@@ -461,7 +461,7 @@ def test_dashboard_escapes_headlines_names_and_links():
       snap = {{stocks:[{{ticker:'A', name:{e}, sector:{e}, price_eur:1, stale:true, stale_reason:{e}}}, {{ticker:'B', error:{e}}}],
                etfs:[{{ticker:'E', name:{e}, holdings:[{{ticker:{e}, name:{e}, weight_pct:1}}], holdings_meta:{{source:'ssga'}}}}]}};
       alerts = [{{type:'x', message:{e}}}]; health = {{scopes:{{a:[{{message:{e}}}]}}}};
-      fundamentals = {{holdings:[{{ticker:'A', name:{e}, sector:{e}, price_eur:1, score:{{total:5}},
+      fundamentals = {{holdings:[{{ticker:'A', name:{e}, sector:{e}, price_eur:1, score:{{total:5, group:'Low'}},
         insider_transactions:[{{date:'x', insider:{e}, title:{e}, transaction:{e}}}]}}]}};
       renderIntel(); renderDashboard(); renderEtf(); renderAlerts(); renderHealth(); renderScores(); renderInsiders(); renderTargets();
       console.log(Object.values(els).map(x => x.innerHTML).join('\\n'));""")
@@ -485,7 +485,7 @@ def test_dashboard_money_and_week_labels():
 
 def test_score_table_filter_zero_and_missing_values_last():
     out = js("""
-      const row = (t, chg, pe) => ({ticker:t, name:t, price_eur:1, change_pct:chg, pe_ratio:pe, score:{total:50}});
+      const row = (t, chg, pe) => ({ticker:t, name:t, price_eur:1, change_pct:chg, pe_ratio:pe, score:{total:50, group:'Middle'}});
       fundamentals = {holdings:[row('UP',1,30), row('DOWN',-1,10), row('NOPE',2,null)]};
       document.getElementById('sc-min-chg').value = '0'; scSortField = 'pe'; scSortDir = 'asc'; renderScores();
       console.log(scFiltered.map(x => x.h.ticker).join());

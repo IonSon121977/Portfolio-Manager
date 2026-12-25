@@ -100,7 +100,6 @@ def test_stale_quotes_never_trigger_movement_alerts(monkeypatch):
     monkeypatch.setattr(price_digest, "send_email", lambda *a: sent.append(a))
     monkeypatch.setattr(price_digest, "append_alert", lambda *a: sent.append(a))
     monkeypatch.setattr(price_digest, "save_config", lambda c: None)
-    cfg = {"alerts": {"movement_threshold_pct": 3.0}, "last_prices": {"GC=F": 100.0},
-           "morning_prices": {"GC=F": 100.0}}
-    snap = {"stocks": [{"ticker": "GC=F", "price_eur": 120.0, "stale": True, "name": "Gold"}], "etfs": []}
+    cfg = {"alerts": {"movement_threshold_pct": 3.0}, "last_prices": {"GC=F": 100.0}}
+    snap = {"stocks": [{"ticker": "GC=F", "price_eur": 120.0, "change_pct": 20.0, "stale": True, "name": "Gold"}], "etfs": []}
     assert price_digest.check_movements(snap, cfg) == 0 and sent == []
