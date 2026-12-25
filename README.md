@@ -1,382 +1,285 @@
-# 📊 Portfolio Intelligence Monitor
+# stamp-scanner
 
-A fully automated personal portfolio monitoring system running on GitHub Actions with zero monthly cost. Tracks stocks, ETFs, crypto and commodities across European and US exchanges, sends email alerts, and provides a live dashboard.
+Searches **ebay.at** (and for WWF sets also **delcampe.net**) and e-mails direct links to new listings. No match, no e-mail.
+Every run is shown on the dashboard (GitHub Pages). **One GitHub workflow per job**, each with its
+own e-mail, log and "Run workflow" button.
+- **Romania runs every day** at 09:05 Vienna time, **Panini stickers** at 09:40 (GitHub often starts them later).
+- **All other jobs run only on request:** Actions > the job > Run workflow. They look at everything new since their last run.
+- Start at most two at a time: one runs, one waits. GitHub cancels a waiting run when a third one is started.
+- To run one every day again, remove the `# ` in front of `schedule:` and the lines under it in `.github/workflows/scan_<job>.yml`.
 
-**Dashboard:** https://ionson121977.github.io/Portfolio-Manager/
-
----
-
-## 🏗 Architecture
-
-```
-GitHub Actions (scheduled workflows)
-    ↓ fetch data via yfinance, iShares / SSGA files, news RSS feeds, FRED API
-    ↓ commit JSON to docs/data/
-GitHub Pages (static dashboard)
-    ↓ serves docs/index.html + docs/data/*.json
-Browser
-    ↓ renders dashboard from JSON files (client-side password screen)
-```
-
-**No server. No database. No paid APIs (an optional free FRED key adds macro dates). 100% free to host.**
-
----
-
-## ⚡ Workflows
-
-Cron schedules are in UTC; the times below are CET (winter time).
-
-| Workflow | Schedule (CET) | What it does |
-|---|---|---|
-| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning price baseline, morning digest e-mail with news, earnings alerts (next 2 days) |
-| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the morning baseline, 52W high/low alerts, earnings alerts (next 2 days), broker ratings, analyst consensus, news per ticker |
-| **Fundamentals Update** (`fundamentals.yml`) | 07:16, 09:05, 11:04, 14:04, 16:04, 18:04 Mon–Fri | Fundamentals per stock (incl. the next earnings date), then `market_sentiment.py` and `macro_calendar.py` |
-| **Saturday Summary** (`saturday_summary.yml`) | 10:02 Saturday | Weekly summary e-mail (week change, top movers, next-week calendar), 4-week earnings + dividend calendar for the dashboard |
-| **Deploy Pages** (`deploy.yml`) | On push to `docs/`, or triggered by the workflows above | Publishes the dashboard to GitHub Pages |
-| **Tests** (`tests.yml`) | On push to `scripts/`, `tests/`, `requirements.txt`; on pull requests | Runs the pytest suite (see [Development & tests](#-development--tests)) |
-
-All workflows can also be started by hand (`workflow_dispatch`). GitHub may start scheduled runs some minutes late.
-
----
-
-## 📁 Repository Structure
-
-```
-.github/workflows/
-  price_digest.yml          # Morning digest + snapshot + ETF holdings + earnings alerts
-  movement_check.yml        # Intraday movement + 52W alerts + intelligence (ratings + news)
-  fundamentals.yml          # Fundamentals + market sentiment + macro calendar
-  saturday_summary.yml      # Weekly summary e-mail + weekly_report.json
-  deploy.yml                # GitHub Pages deployment
-  tests.yml                 # pytest on every push / pull request
-
-scripts/
-  shared.py                 # Thin facade: `from shared import ...` keeps working
-  pmlib/                    # The real library - one small module per concern (see pmlib/README.md)
-    core.py                 #   logging, paths, config + JSON helpers
-    assets.py               #   stock / etf / crypto / commodity / index detection
-    prices.py, freshness.py #   quotes + FX to EUR; detection of stale / dead quotes
-    ratings.py              #   Yahoo broker upgrades/downgrades + monthly consensus
-    ratings_history.py      #   pure merge / de-duplicate / alert logic for rating history
-    etf_*.py                #   ETF holdings: iShares Excel, SSGA xlsx, yfinance, cache, source choice
-    news.py, events.py      #   multi-source headlines; earnings, dividends, splits
-    earnings_alerts.py      #   "report within 2 days" e-mail, once per report
-    notify.py, html_*.py    #   e-mail sending, alert log, HTML e-mail templates
-    health.py               #   silent-failure detection -> health.json + one e-mail per problem
-    holdings.py             #   share counts from the HOLDINGS secret; never written back to the repo
-    public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
-    exposure.py             #   exposure in %: companies (direct + via ETF top-30), sector, currency
-    etf_breakdown.py        #   sector / currency (/ country) split of a whole ETF (all holdings)
-    etf_geo.py              #   country names, region, MSCI market; iShares country allocation
-    performance.py          #   1-week / 1-month change in EUR (daily closes + that day's FX rate)
-    weekly_changes.py       #   "What changed this week": weekly state, comparison, e-mail section
-    consensus_alerts.py     #   consensus grade-change detection + alert e-mail
-  price_digest.py           # Snapshot + morning digest (DIGEST_MODE=full) or movement check (DIGEST_MODE=movement)
-  intelligence.py           # Analyst ratings + consensus (+ consensus change alerts) + news
-  fundamentals.py           # P/E, P/B, ROE, margins, growth, earnings surprise,
-                            # revenue trends, insider transactions, analyst targets, short interest
-  market_sentiment.py       # Composite sentiment: VIX, VIX term, HY spread, S&P 500, SOX, DAX, EUR/USD
-  macro_calendar.py         # ECB/FOMC dates (hardcoded) + US CPI/NFP/Eurozone HICP via FRED
-  saturday_summary.py       # Weekly summary e-mail + next-week and 4-week calendars
-  refresh_etf_holdings.py   # Optional: refresh the ETF holdings cache from your own PC
-
-docs/
-  index.html                # Single-page dashboard (vanilla JS)
-  email_preview.html        # Static preview of the e-mail layout
-  data/
-    snapshot.json           # Latest prices, % weights, portfolio % change, exposure, ETF top-30 holdings (no shares / EUR amounts)
-    intelligence.json       # Analyst ratings, consensus, 6-month history, news
-    ratings_history.json    # Stored broker ratings (used for de-duplication and alerts)
-    fundamentals.json       # Fundamentals per stock (no shares / EUR amounts)
-    market_sentiment.json   # Composite score + market indicators
-    market_sentiment_history.json # One composite score per day (last 400 days)
-    macro_calendar.json     # ECB/FOMC/CPI/NFP/HICP — rolling 4-week window
-    weekly_report.json      # Next-week calendar + 4-week earnings and dividend calendars + "what changed"
-    weekly_state.json       # Last Saturday's grades / targets / known dates (for "what changed")
-    alerts.json             # Alert log (last 500 entries)
-    52w_alerted_today.json  # 52W alert de-duplication (resets daily)
-    earnings_alerted.json   # Earnings alerts already sent: ticker -> report date
-    health.json             # Current data-health issues (shown as dashboard banner)
-    etf_holdings_cache.json # Last successful iShares / SSGA download: top holdings + sector / currency / country split (fallback)
-
-webapp/                     # Separate Next.js app (see below) - not built or deployed by any workflow
-tests/                      # pytest suite + a real iShares workbook as fixture
-portfolio_config.json       # Tickers, names, ISINs, alert settings, last/morning prices (share counts: HOLDINGS secret)
-requirements.txt            # Python dependencies for all workflows
-```
-
----
-
-## 📈 Dashboard Tabs
-
-### 🏠 Dashboard
-- Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public)
-- Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %
-- **Currency effect:** hover a 1W / 1M cell to see it split into the price change in the trading currency and the currency effect ((1 + change in EUR) = (1 + price) × (1 + currency)). For ETFs the currency effect is **estimated** from the currencies of their holdings (iShares / SSGA currency split, currencies ≥ 0.5 % of the fund priced against EUR, cash and smaller currencies count as 0; the tooltip shows the % of the fund covered). Under the portfolio's 1W / 1M change the same split for the whole portfolio
-- Reload button + last-updated timestamp
-- **⚠ marker** next to a ticker whose price is stale or unverifiable (hover for the reason)
-- **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
-
-### 📊 Stock Scores (QVM)
-- Quality-Value-Momentum score (0–100) for **single stocks** (ETFs are not scored), calculated by the Fundamentals job in `scripts/pmlib/scores.py` and stored in `fundamentals.json`; the dashboard only displays it
-- Quality 40 %: ROE, profit margin, gross margin, revenue growth, debt/equity, current ratio (quick ratio shown, not scored)
-- Value 35 %: P/B, P/E (loss = 0 points; Yahoo's forward P/E is used when it has no trailing one, and is labelled "P/E Ratio (forward)" in the breakdown), FCF yield, P/S
-- Momentum 25 %: 12-month and 6-month price change in EUR, position in the 52-week range (analyst upside shown, not scored)
-- Yahoo's debt/equity is a percentage and is converted (28.5 → 0.285); its dividend yield is a percentage too
-- Missing values are left out (not counted as 0); implausible values (FCF yield beyond ±50 %, P/S < 0.05, P/B outside 0.05–200, P/E between 0 and 1) are left out and flagged ⚠; a pillar needs half of its weight in usable values, the total needs 2 of 3 pillars (weights rescaled)
-- Banks / insurers ("Financial Services"): debt/equity, current ratio and gross margin are "n/a"
-- ⚠ also when Yahoo quotes a stock in a different currency than the company reports in (e.g. SMSN.L: USD vs KRW) — Yahoo's ratios are often distorted there
-- Bands and weights are the project's own choices, not a published model
-- Sortable table, click-through score breakdown with each metric's points / status, export to CSV/JSON/XML/HTML/PDF
-
-### 🌍 Market Intelligence
-- **Composite Sentiment Score** (0–100, 50 = neutral), fixed weights adding up to 100 %:
-
-  | Indicator | Source | Weight | Score bands (project's own choice) |
-  |---|---|---|---|
-  | VIX level | Yahoo `^VIX` | 15 % | <12: 90 · <15: 75 · <20: 60 · <25: 50 · <30: 35 · <40: 20 · else 10 |
-  | VIX ÷ 3-month VIX | Yahoo `^VIX`, `^VIX3M` | 10 % | <0.85: 70 · <0.95: 60 · <1.00: 50 · <1.10: 35 · else 20 |
-  | US high-yield credit spread | FRED `BAMLH0A0HYM2` (API with `FRED_API_KEY`, else the public CSV; older than 10 days = missing) | 15 % | <3 %: 70 · <4: 60 · <5: 50 · <6: 40 · <8: 25 · else 15 |
-  | S&P 500 vs 50-day average | Yahoo `^GSPC` | 25 % | >+5 %: 80 · >+2: 65 · >0: 55 · >−2: 45 · >−5: 35 · else 20 |
-  | Semiconductors (SOX) vs 50-day average | Yahoo `^SOX` | 10 % | same as S&P 500 |
-  | DAX vs 50-day average | Yahoo `^GDAXI` | 15 % | same |
-  | EUR/USD vs 50-day average | Yahoo `EURUSD=X` | 10 % | same (euro stronger = higher) |
-
-  The stock part is 70 % US / 30 % Europe, close to the portfolio's exposure. The 50-day average needs 50 daily closes, otherwise that indicator has no trend. An indicator without data is left out and the other weights are rescaled; at least 5 of the 7 are needed, otherwise "Not available". One value per day is kept (`market_sentiment_history.json`) and shown as a 30-day line. Bands and weights are the project's own choices, not a published model. Changed Dec 2026: VSTOXX removed (no Yahoo symbol), Euro Stoxx 50 dropped (overlaps with the DAX), EUR/USD one-day change replaced by its 50-day trend.
-- **Analyst Targets & 52W Range**: all holdings sorted by upside %, visual 52W bar, consensus grade
-- **Short Interest**: short % of float + days-to-cover ranked table with squeeze risk indicator
-- **Earnings Surprise History**: last 4 quarters beat/miss per holding, streak badge (✓✓✓✗), portfolio beat rate
-- **Revenue vs Net Income trend**: 4-quarter bar chart per holding. Since Dec 2026 Yahoo gives no "Total Revenue" (yfinance issue #3095); revenue is then **gross profit + cost of revenue** (the same figure by definition; the bar's tooltip says so). "Operating Revenue" is not used (it is not total revenue for every industry, e.g. insurers); a stock without exact figures shows "Revenue not available from Yahoo", net income is still shown
-- **Insider Transactions**: last 10 transactions per holding
-
-### 🧠 Intelligence
-- **Recent Rating Changes table**: newest broker upgrades/downgrades stored across US holdings (yfinance `upgrades_downgrades`)
-  - Only single stocks are queried; ETFs, crypto and futures have no analyst coverage on Yahoo and are skipped
-  - Yahoo's feed can stop updating - the health check tells you when that happens
-- **Per-holding cards** showing:
-  - Consensus badge: Buy/Hold/Sell counts, total analyst count, trend arrow (improving/deteriorating/stable, this month vs. last month) — works for all exchanges via `t.recommendations`
-  - 6-month consensus trend sparkline (stacked Buy/Hold/Sell bars, hoverable)
-  - 30-day broker change timeline: colour-coded dots (🟢 upgrade / 🔴 downgrade / ⚪ reiteration), hover for firm + grade detail
-  - News: up to 6 articles from yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (US only), deduplicated by title, sorted by date
-
-### 🧭 Exposure
-- Where the money really sits, in % of the portfolio: each company's **direct** share, its share **via ETFs** (ETF weight × the company's weight in the ETF's top-30 list) and the **total**, with the ETFs that hold it
-- The same company is matched across ETFs and direct positions by ISIN, otherwise by a normalised name (e.g. Alphabet class A + C = one row)
-- "Via ETFs" is a minimum: only each ETF's top 30 holdings are used (`ETF_TOP_N` in `pmlib/etf_common.py`; the iShares / SSGA files list every holding, Yahoo's fallback at most 10); the rest of each ETF is shown as one line
-- By sector and by currency: direct positions plus the ETFs looked through in full (every holding's sector and trading currency, from the iShares and SSGA files; sector names mapped to Yahoo's); cash / FX hedges / futures inside ETFs are one line "ETF cash & other"
-- By country: direct positions (Yahoo, headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (top countries from the "Portfolioallokation" tab, issuer's seat; the rest is "ETF other countries"); QDVE publishes no countries and is counted as United States by a fixed rule (`FIXED_COUNTRY` in `etf_geo.py`, noted on the dashboard)
-- By region (continent) and by market (MSCI Developed / Emerging, with regions under each), grouped from the countries; MSCI list as of the June 2026 review (Greece moves to Developed in May 2027 — one line in `etf_geo.py`)
-
-### 🗂 ETF Holdings
-- Top 30 holdings per ETF with proportional weight % bar
-- A **source line** under each ETF shows where the list came from and its date (e.g. `Source: iShares, as of 2026-12-03`); it turns amber for a partial list (yfinance top 10) or cached data older than 7 days
-- **EUNK, IS3N, QDVE, SEMI** (iShares): downloaded from the same BlackRock `get-fund-document` endpoint the *Herunterladen* button on the German product page uses. It returns an Excel-2003 XML workbook; the `Positionen` sheet is parsed (German headers and number formats, cash/derivative rows dropped)
-- **SPYY** (SPDR): SSGA daily xlsx (columns: ISIN, Security Name, Percent of Fund)
-- Fallback chain: provider download → **cached last full list** (`etf_holdings_cache.json`) → yfinance `funds_data.top_holdings` (10 holdings)
-
-### 🔔 Alerts
-- Filterable log of all alerts: movement, rating change, consensus change, 52W high/low, earnings proximity, digest
-- Last 500 entries with timestamp, ticker, type, message
-
-### 📅 Weekly Report
-- **Sentiment banner**: composite score + emoji, VIX level (colour-coded), one line of facts (indicators used, VIX, Euro Stoxx 50 / DAX vs 50-day average, indicators not available)
-- **What changed this week** (same as in the Saturday e-mail): consensus grade changes, analyst mean target changes of ±5% or more, new earnings / ex-dividend dates in the next 4 weeks, top 5 movers by 1-week change, open data problems. The first Saturday only saves the starting point (`weekly_state.json`)
-- **Analyst Targets table**: all holdings sorted by analyst upside, with 52W range bar and consensus grade
-- **Earnings Calls**: next 4 weeks — date, ticker, company, quarter, EPS estimate, revenue estimate
-- **Ex-Dividend Calendar**: rolling 4-week forward view — ex-date, ticker, company, amount, currency, pay date; grouped by week
-- **Stock Splits**: next week
-- **Macro Event Calendar**: ECB decision + press conference, FOMC, US CPI, US NFP, Eurozone HICP — next 4 weeks, filterable by All / High Impact / EUR / USD / GBP
-
-### ⚙ Configure
-- Add/remove stocks and ETFs via form UI (ticker, name, ISIN — share counts are set in the `HOLDINGS` secret)
-- Set password, alert thresholds
-- Download updated `portfolio_config.json`
-
----
-
-## 📧 Email Alerts
-
-All emails are sent via SMTP (any provider — Gmail, Outlook etc.).
-
-| Alert | Trigger |
-|---|---|
-| Morning Digest | Mon–Fri 06:03 CET — snapshot + top movers + news headlines |
-| Movement Alert | A ticker moves ±3% (`movement_threshold_pct` in `portfolio_config.json`) from the morning baseline — checked 6× per day |
-| Rating Change | New broker upgrade/downgrade (not seen before, dated within the last 2 days; plain reiterations are ignored) - US stocks, yfinance |
-| Consensus Change | A stock's analyst consensus grade flips (Buy / Hold / Sell) since the previous run — all stocks incl. watchlist, all exchanges; one e-mail per run listing every change |
-| 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker |
-| Earnings Alert | A stock reports earnings today or in the next 2 days - checked in the morning digest and in the 6 movement runs, **one e-mail per report** (`earnings_alerted.json`); if the date moves, one more e-mail "date moved from …". The date comes from Yahoo's company info saved by the Fundamentals job (no extra Yahoo call), EPS / revenue estimates from the Saturday list; a stock without a usable date there is asked directly. Estimates show the stock's currency, or "currency not certain" when it trades and reports in different ones (e.g. ASML in USD / EUR) |
-| Weekly Summary | Saturday 10:02 CET — "What changed this week", 1W / 1M change per stock and ETF, movers, rating changes, news, next-week calendar |
-| Data Health Warning | A data problem persists for 2 runs in a row (see below) - sent once per problem |
-
----
-
-## 🩺 Data health
-
-Sources like Yahoo can go stale without any error - the broker-rating feed once stopped updating for weeks and nothing said so. After every run `pmlib/health.py` checks:
-
-| Check | Raised when |
-|---|---|
-| Stale / dead price | A `+0.00%` quote has no recent price history (wrong ticker, delisted). Logged as `STALE`, never as `OK`; never triggers movement or 52W alerts |
-| Failed price | A ticker returns no price at all |
-| ETF holdings fallback | An iShares or SSGA ETF fell back to yfinance's partial list (no split), or its cached copy is older than 14 days |
-| Broker-rating feed stale | The newest broker rating across all holdings is older than 10 days |
-| Revenue missing | No stock has quarterly revenue (Yahoo changed its income statement; checked by the Fundamentals workflow) |
-| Central-bank dates run out | Fewer than 2 future ECB or FOMC dates are left in `macro_calendar.py` (checked by the Fundamentals workflow) |
-
-Issues are written to `docs/data/health.json` and shown as a banner on the dashboard. You get **one e-mail per problem**, and only if it is seen in **two consecutive runs**, so a single Yahoo hiccup stays quiet. When a problem disappears it is forgotten, so it alerts again if it returns.
-
----
-
-## ⚠ Known limitations
-
-- **Yahoo's broker-rating feed can go stale** (it stopped updating in November 2026). The code cannot fix that; the health banner reports it. The feed is still queried in case Yahoo fixes it. Meanwhile, **consensus change alerts** (monthly Buy/Hold/Sell counts, which kept updating) tell you when analyst opinion on a stock shifts — without the individual firm. Free per-firm alternatives checked in Dec 2026: Finnhub (upgrade/downgrade is premium-only), FMP free plan (limited fixed symbol list, few of these tickers), so none was added.
-- **iShares blocks some URLs from GitHub's servers.** The old `…/latest-holdings.csv` links answer `400 Unknown site: uk` there; the Excel download endpoint above works. If a download ever fails, the cached copy is used. To refresh the cache from your own PC: `python scripts/refresh_etf_holdings.py`, then commit `docs/data/etf_holdings_cache.json`.
-- Holdings weights come from the provider's own file and can differ noticeably from yfinance's top-10 numbers (different date and method).
-- **ECB and FOMC dates are hardcoded** in `macro_calendar.py` and currently run until December 2027 (ECB) and November 2027 (FOMC). The data-health check warns when fewer than 2 future dates are left; then add the next year's dates from the ECB and Federal Reserve calendars. A test checks that every ECB date is a Thursday and every FOMC date a Wednesday.
-- **Google News RSS can rate-limit** (`HTTP 429`) when many tickers are fetched in a row. The request is retried once after a short wait; if it is still refused, that ticker gets fewer articles.
-- **Summer / winter time:** cron schedules are in UTC and are set for CET. Move every cron line 1 hour earlier in late March (CEST) and back in late October.
-
----
-
-## 🧪 Development & tests
-
-```bash
-pip install -r requirements.txt pytest
-python -m pytest tests -q
-```
-
-- Tests use fake data (no network) plus a trimmed copy of a real iShares workbook that keeps the raw `&` which once broke the parser.
-- `tests/conftest.py` enforces this: any Yahoo request (yfinance) during a test fails that test and names the URL, and no test may write `docs/data/health.json`.
-- They cover ETF parsing and fallbacks, rating merge/alert logic, 1W / 1M change (weekends, holidays, currency effect, London pence), "what changed this week", consensus change alerts, e-mail addresses never written to the config, the ECB/FOMC date lists and their expiry warning, the HOLDINGS secret and that no share counts / EUR amounts reach public files or logs, the exposure calculation, stale-price detection, asset-kind detection, health alerting, end-to-end runs of `intelligence.py` and `price_digest.py`, and the `shared.py` facade.
-- **Adding code:** put it in its own `scripts/pmlib/<module>.py` and import it where needed - do not grow `shared.py`. A test fails if any module exceeds 400 lines.
-
----
-
-## 🌐 webapp (Next.js)
-
-`webapp/` is a separate Next.js 15 app ("Portfolio Monitor"): a stock list with an investment score, filters, sorting, a detail page per symbol and PDF export (jsPDF). Its API route `/api/stocks` reads `docs/data/fundamentals.json` and `docs/data/snapshot.json` from `raw.githubusercontent.com`. Since these files no longer contain share counts or EUR values, its shares / value fields show 0.
-
-No workflow in this repository builds or deploys it. To run it locally:
-
-```bash
-cd webapp
-npm install
-npm run dev
-```
-
----
-
-## 🔐 Security
-
-- All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
-- The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
-- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts and no EUR amounts** — only prices, % changes and % weights.
-- **Share counts live only in the `HOLDINGS` secret** (`{"TICKER": shares, …}`; tickers not listed = watchlist). Workflows read it while they run; when the config is saved, share counts are left out. If the secret is missing or not valid JSON, the share counts are still read from `portfolio_config.json` (nothing breaks) and the data-health banner warns that they are public.
-- The e-mails (private) still show shares and EUR values. Older commits in the git history still contain the share counts and EUR values that were stored before.
-- The e-mail addresses come only from the `EMAIL_FROM` / `EMAIL_TO` secrets. When a workflow saves `portfolio_config.json`, the e-mail fields are written empty; older commits in the git history still contain the addresses that were stored before.
-
----
-
-## 💹 Tracked tickers
-
-`portfolio_config.json` lists 27 stocks/other assets and 5 ETFs. A ticker listed in the `HOLDINGS` secret with shares > 0 is a holding; every other ticker is a **watchlist** entry — it is priced, scored and monitored like a holding but adds nothing to the portfolio value.
-
-### Stocks, crypto and commodities (40)
-
-| Ticker | Name | Exchange |
-|---|---|---|
-| MSFT | Microsoft | NASDAQ |
-| GOOG | Alphabet (Google) Class C | NASDAQ |
-| NVDA | NVIDIA | NASDAQ |
-| AMZN | Amazon | NASDAQ |
-| AAPL | Apple | NASDAQ |
-| AMD | Advanced Micro Devices | NASDAQ |
-| INTC | Intel | NASDAQ |
-| MU | Micron Technology | NASDAQ |
-| AVGO | Broadcom | NASDAQ |
-| MRVL | Marvell Technology | NASDAQ |
-| ASML | ASML Holding | NASDAQ |
-| SNDK | SanDisk | NASDAQ |
-| ANET | Arista Networks | NYSE |
-| ORCL | Oracle | NYSE |
-| LLY | Eli Lilly | NYSE |
-| CAT | Caterpillar | NYSE |
-| NOK | Nokia | NYSE |
-| ENR.DE | Siemens Energy | XETRA |
-| SIE.DE | Siemens | XETRA |
-| IFX.DE | Infineon Technologies | XETRA |
-| ALV.DE | Allianz | XETRA |
-| VH2.DE | Friedrich Vorwerk Group | XETRA |
-| GBF.DE | Bilfinger | XETRA |
-| SMHN.DE | SÜSS MicroTec | XETRA |
-| AIR.PA | Airbus | Euronext Paris |
-| HO.PA | Thales | Euronext Paris |
-| TTE.PA | TotalEnergies | Euronext Paris |
-| STMPA.PA | STMicroelectronics | Euronext Paris |
-| SU.PA | Schneider Electric | Euronext Paris |
-| BESI.AS | BE Semiconductor (BESI) | Euronext Amsterdam |
-| ASM.AS | ASM International (ASMI) | Euronext Amsterdam |
-| BA.L | BAE Systems | LSE |
-| BP.L | BP | LSE |
-| HSBA.L | HSBC Holdings | LSE |
-| SMSN.L | Samsung Electronics GDR | LSE (USD) |
-| IBE.MC | Iberdrola | BME Madrid |
-| MILDEF.ST | MilDef Group | Nasdaq Stockholm |
-| BTC-USD | Bitcoin | Crypto |
-| GC=F | Gold (futures) | COMEX |
-| SI=F | Silver (futures) | COMEX |
-
-> BTC-USD, GC=F and SI=F get prices and news only — no fundamentals, ratings, consensus, earnings or dividends.
-> ETFs get price, 52W range and (where Yahoo has it) P/E in `fundamentals.py`, but no earnings, dividends or analyst ratings.
-> SNDK is skipped in `fundamentals.py`.
-
-### ETFs (6)
-
-| Ticker | Name | Exchange | Holdings Source |
+| job | ebay.at category | what | limit |
 |---|---|---|---|
-| SPYY.DE | SPDR MSCI ACWI UCITS ETF | XETRA | SSGA xlsx |
-| EUNK.DE | iShares Core MSCI Europe UCITS ETF | XETRA | iShares Excel |
-| QDVE.DE | iShares S&P 500 IT Sector UCITS ETF | XETRA | iShares Excel |
-| IS3N.DE | iShares Core MSCI EM IMI UCITS ETF | XETRA | iShares Excel |
-| SEMI.AS | iShares MSCI Global Semiconductors UCITS ETF | Euronext Amsterdam | iShares Excel |
+| `romania` | 47169 Briefmarken aus Rumänien | sets on the Romania want list, at or under their max price | - |
+| `motifs` | 139790 Fußball motifs, 162069 Olympic Games motifs | mint sets ≤ 5 €, no mass-issue countries | 50 cheapest per theme |
+| `wanted` | each country's own category (`config/countries.json`), one search per country with wanted rows | rows marked wanted in the country lists | - |
+| `newer` | category of each country with `after_year` | football and Olympic mint sets issued after that year, minus the ones you own | ≤ 5 € |
+| `olympic` | 260 (all stamps) | Olympic sets of Europe you do not have (`data/olympic/europe.csv`) | max price per set; without a price ≤ 5 € |
+| `football` | 260 (all stamps) | football sets worldwide you do not have (`data/football/world.csv`) | max price per set, never over 6 € |
+| `wwf` | 260 (all stamps) | WWF sets worldwide you do not have (`data/wwf/wwf.csv`) | 25 % of the list price, at least 1 €; without a price ≤ 5 € |
+| `wwf_delcampe` | not eBay: delcampe.net, W.W.F. > Unused stamps | the 3 cheapest offers for each set of the same list | the same |
+| `olympic_delcampe` | not eBay: delcampe.net, Olympic Games | the 3 cheapest complete offers for each set of `data/olympic/europe.csv`; by years, one seller or everything | as `olympic` |
+| `stickers` | ebay.at 9831 Sammelbilder & Sammelsticker, **ebay.it** 141755 Album sportivi e figurine | Panini stickers you miss: Euro 84, Mexico 86, Italia 90 (`data/stickers/panini.csv`) | see below |
 
----
+Every search asks eBay only for mint listings: the words `(postfrisch, MNH, mint, ungebraucht)`
+in one search (eBay reads words in brackets, separated by commas, as "any of"); Romania also
+`Falz`. eBay ignores symbols, so a title with only `**` and none of these words is not found.
 
-## 🛠 Tech Stack
+The jobs only **read** your lists; they never write to them. Each job remembers what it
+e-mailed, so a listing found by two jobs is in both e-mails, once each.
 
-| Component | Technology |
+Built like Portfolio-Manager: Python scripts run by GitHub Actions, state as JSON in the repo,
+e-mail via SMTP, credentials in GitHub Secrets. Uses only the official **eBay Browse API**
+(scraping eBay pages is forbidden by eBay's User Agreement). Free: public repo, free eBay
+developer account. The one exception is Delcampe's WWF category, see below.
+
+## How a listing matches (job "romania")
+
+1. Searches the Romania stamps category of ebay.at for the mint words, newest first. Only
+   listings created since the last successful run are checked (1 hour overlap); listings already
+   e-mailed are skipped. The first run checks up to 2,000 listings per search.
+2. The title must have a mint word (`**`, `*`, postfrisch, MNH, ungebraucht, Falz, ...) and no
+   used / cover word (gestempelt, used, `o`, FDC, Brief, ...). The country is not checked in the
+   title: the category decides it.
+3. A Michel reference in the title (after `Mi`, `Mi.Nr.`, `MiNr`, `Michel`, `Michel-Nr.`, or
+   `Block` / `Bl.`) must be **exactly** the set's range: complete set, no single stamps, no bigger
+   lots. Spellings: `303-307`, `303/307`, `303-07`, `303 bis 307`, lists `303-307, 320-328`.
+4. Variant letter (X/Y, A/B, x) must be the same; `Kleinbogen` and `Zf` / Zierfeld must be in the
+   title exactly when the entry has them; Block entries match only Block references.
+5. Price in EUR (current bid for auctions) at or under the entry's max price. Shipping is ignored.
+
+The e-mail shows title, price, auction / buy-it-now, end time, the link, and **why** it matched
+(list entry, **the Michel price from your list**, max price, the text found in the title).
+
+**Not found:** listings without a Michel number in the title, numbers without a Michel marker
+(could be a year or price), titles without a mint word.
+
+## How a listing matches (job "motifs")
+
+Words are in `config/scanner.json` → `theme_rules` (a trailing `*` means "word starts with").
+1. Mint: `**`, `*`, postfrisch, MNH, ungebraucht, mint; excluded: Falz / MH / MLH / "mounted mint"
+   and the used words.
+2. A set: Satz, kompl., Serie, Set, Block / Bl., "4v" / "4 Werte" (2 or more), or a Michel
+   range / Block number. Single stamps are not sets.
+3. Not a lot: Sammlung, Lot, Konvolut, Posten, Restposten, Partie, Album, Steckkarte. Not a sheet
+   (Kleinbogen, Sheet of 5, ...), unless the title also says Block or souvenir sheet; the `wanted` and
+   `newer` jobs leave out sheets too.
+4. No excluded country in the title (North Korea, Laos, Djibouti, ... see config;
+   a general list of mass-issue countries, not an official one). Titles naming no country are kept.
+5. Theme: the category decides (Football / Olympics); found in both -> Olympics.
+6. Price in EUR (current bid for auctions) ≤ 5 €. Cheapest first, then the limit.
+
+## Country want lists (`data/catalogue/<country>.csv`)
+
+Your own lists, one per European country (file names: `config/countries.json`, e.g.
+`belgien.csv`, `bosnien.csv`). Typed in by you, or from photos of your Michel pages.
+**The scanner only reads them**; the daily run never changes or commits these files.
+
+| column | meaning |
 |---|---|
-| Prices, fundamentals, ratings, earnings, dividends | yfinance (free, no key) |
-| News | yfinance, Yahoo RSS, Google News RSS, Bing News RSS, Seeking Alpha (free, no key) |
-| ETF holdings — iShares products | BlackRock `get-fund-document` Excel endpoint (free, no key) |
-| ETF holdings — SPDR products | SSGA daily xlsx (free, no key) |
-| Macro event dates (CPI, NFP, HICP) | FRED API (free key — fred.stlouisfed.org) |
-| Email delivery | SMTP (any provider) |
-| Hosting | GitHub Pages (free) |
-| CI/CD | GitHub Actions (free tier) |
-| Language | Python 3.11 + vanilla HTML/JS/CSS for the dashboard; Next.js/TypeScript for `webapp/` |
-| Python dependencies | `yfinance`, `requests`, `lxml`, `openpyxl`, `curl_cffi` (tests: `pytest`) |
+| `michel` | `2234-2241`, `1738A-1749A`, `Block 54` |
+| `year` | year of issue (shown in the e-mail; may be empty) |
+| `title` | Football / Olympic Games / ... (shown in the e-mail) |
+| `price` | not used by the scanner |
+| `michel_price` | catalogue value (** column); for sets in EUR the nominal value |
+| `max_price` | your max price |
+| `wanted` | `yes` = search for this set (job `wanted`) |
 
----
+Edit the CSV on GitHub (`;`-separated, `4,50` or `4.50`). A wanted row without `max_price` uses
+the Romania rule; a wanted row with neither price is shown as an error on the dashboard.
 
-## ⚙ GitHub Secrets Required
+Each country is searched in **its own ebay.at category** (`category_id` in `config/countries.json`,
+the number in the category link, e.g. `ebay.at/b/Briefmarken-aus-Belgien/4744/...`), and a
+listing is checked only against the list of the country whose search found it. Known: Romania
+47169, Belgium 4744. **Bosnia** has no own category: it is searched in Europe (4742) with the
+word "Bosnien" (`"search": "Bosnien"`). A country with wanted rows but no `category_id` is shown
+as an error on the dashboard and not searched: add its category link first.
+A new row (or a changed max price) is searched once, by its number, in all listings already online;
+after that only in listings **new since the last run**. A row without a Michel number is ignored.
 
-| Secret | Required | Used by | Description |
+## Newer sets (job `newer`, `data/owned/<country>.csv`)
+
+For years your want list does not cover. In `config/countries.json` give the country
+`"after_year": 2015` (= the list is complete up to and including 2015) and its `category_id`.
+Every football or Olympic mint set (≤ 5 €, no lots, no singles) with a later year in the title is e-mailed, except the
+sets in your owned list. The first year in the title counts.
+- **You own a set from the e-mail?** Add its Michel number to `data/owned/<country>.csv`
+  (`michel;year;title`, only `michel` is needed: `4600-4603`, `Block 250`). It is not sent again,
+  whoever sells it. The scanner only reads this file.
+- No Michel number in the title: cannot be compared, listed under "please check".
+- The title must have a football or Olympics word (`config/scanner.json` → `theme_rules` → `themes`).
+- No year in the title: missed, unless you also give `"after_michel": 4500` (the last Michel number
+  of that year) and the title has a higher number.
+- eBay is searched once per year (`2016 (postfrisch, ...)`). A new country (or changed year) is first
+  searched in all listings online (newest 2,000 per year), then only in new ones.
+- The log line `result:` counts why listings were left out (too expensive, not a set, ...).
+
+## Olympic sets you do not have (job `olympic`, `data/olympic/europe.csv`)
+
+Looks for the sets of the list that are not in your collection, in all stamps of ebay.at. Add a set to
+`data/collection/my_collection.csv` when you have it: it is not searched any more. Perforated and imperforate are
+two different sets.
+- `wanted`: `no` = do not look for it. `michel_price`: type the real Michel price (and empty `price_from`) when you know
+  it, **otherwise 80 % is used instead of 25 %**. `max_price`: your own limit, wins over everything. Leave the other columns as they are.
+- Max price: `max_price`; else 80 % of `nominal_eur`; else 80 % of a price from freestampcatalogue.com; else 25 % of
+  `michel_price`, also from kosel.com (under 2 €: the full price); at least 1 €.
+- No price in the row: listings up to 5 € are sent with "good if Michel is X € or more", in their own section.
+- `price_from` = kosel.com or freestampcatalogue.com: a **shop price**, not the Michel value.
+- Title without letter = perforated; "B", "ungezähnt", "geschnitten" or "imperf" = imperforate. A row with
+  `imperforate` = `yes` and **no letter** exists only imperforate (Albania Block 24): the title need not say it.
+- The country must be in the title or in eBay's category name; names: `config/olympic_countries.json`.
+- After a change of the list, the next run looks at everything online again.
+- Issues after 2023 are not in the list yet. List: facts from V. E. Afanasyev's free Olympic catalogue; it has mistakes.
+
+## Football sets you do not have (job `football`, `data/football/world.csv`)
+
+Same columns and matching as the Olympic list; worldwide. Prices are real Michel prices from your catalogue; the rows of Germany,
+Italy, France, Belgium, Portugal, Great Britain and the Czech Republic (2011 and later) have face values or shop prices.
+- Max price as in the Olympic list, but **60 %** of the price of every shop except kosel.com (25 %).
+- **Only listings up to 6 € are e-mailed**, whatever the set is worth (`email_max_eur` in `config/scanner.json`).
+- Football only: the **title of the series** in the catalogue decides, not the picture on the stamp. No Olympic sets.
+- Football titles often name the host of the World Cup ("Albanien WM Mexiko 1970"): a country right after WM / EM /
+  World Cup, or with only the year of the Cup ("Argentina 78"), is read as the host, not as the country of the stamp.
+- New country in the list: add how sellers write it to `config/football_countries.json`.
+- `Block A 10 B`, `A 106 A-F 106 A`: a letter in front of the number is part of the Michel number.
+- `check`: what was blurry or unclear in the catalogue photo.
+
+## WWF sets you do not have (job `wwf`, `data/wwf/wwf.csv`)
+
+Made from your Excel list (1983-2014): only the sets without a mark, because T, MS and "il am" mean that you have them. Same columns as the football list. The Excel is not read again: edit the CSV.
+- Max price: **25 % of `michel_price`, at least 1 €** (also for prices under 2 €). `max_price`, if you fill it in, wins. No price: up to 5 €.
+- `michel` empty: found by country + year + "WWF" in the title, in its own section "check the set". Type in the number
+  when you know it, then the match is exact. With a `?` behind it (`690-693?`) both ways are used.
+- `type`: `set`; `sheet` = mini sheet (none in the list now): the mini sheet and the normal set are both e-mailed; `block`; `single`.
+- Maximum cards, phone cards, coins and lots are left out (`exclude_words` in `config/scanner.json`).
+- You have a set now: delete the row or set `wanted` to `no`.
+- New country in the list: add how sellers write it to `config/wwf_countries.json`.
+
+## The same WWF sets on Delcampe (job `wwf_delcampe`)
+
+Reads Delcampe's public WWF category when you start it (about 40 pages, cheapest first, 5 seconds apart, about 5 minutes) and e-mails, for each set of
+`data/wwf/wwf.csv`, the **3 cheapest offers** at or under your max price, cheapest first. After the first run only new ones.
+- **Everything again**, for example after a change of the list: tick "Send everything again, also offers already e-mailed" at Run workflow.
+- Found by the Michel number, or by country + year when the seller uses Yvert, Scott, Stanley Gibbons or no number.
+  The e-mail says which. A different Michel number = left out.
+- Left out: used, hinged, first day covers, maximum cards, proofs, lots; imperforate and sheets unless your list has them.
+- Many sellers offer single stamps of a set without saying so (0.20 €). The e-mail says when "the title does not say that the
+  set is complete"; when none of the three cheapest does, the cheapest one that does is added as a fourth.
+- No year and no Michel number in the title: not found. Two different sets of your list from the same country and year: only
+  found with a Michel number or the count of stamps in the title.
+- Prices are converted to euros with the European Central Bank's rate of the day: a cent or two off. Shipping is not included. For an auction it is the price now.
+- If Delcampe blocks the job, it stops at once and the run is marked as an error. It never tries to get around a block.
+- **Only one seller:** at Run workflow paste the link of one of the seller's offers, or of the shop, in "Only this seller". One e-mail with every set of your list
+  this seller has, also offers e-mailed before; those over your max price are marked. Reads about 4 pages, takes less than a minute; normal runs are not changed by it.
+- Number of offers per set: `per_set` in `config/scanner.json`.
+
+## The Olympic sets on Delcampe (job `olympic_delcampe`)
+
+Same list and max prices as the job `olympic`. At Run workflow:
+- **Years** (`1946-1960` or `1952`): the sets issued in these years. Reads the Olympic Games from 1 year before to 4 years after them, 5 seconds between two pages.
+- **Empty = everything, but only what is new:** of the Games you searched by years before, only the offers added since then. Games that were not
+  searched for all sets near them, and "other & unclassified" (about 14,500 offers), are read completely the first time. After 100 minutes the job
+  stops, e-mails what it has and says NOT FINISHED: start it again, it goes on from there.
+- **Only this seller:** link of an offer or of the shop, as in the WWF job; can be combined with years.
+- **Read and send everything again:** forgets nothing, but reads all offers and also e-mails what was e-mailed before.
+- A new set in the list or a new max price: its Games are read completely again in the next search of everything. Prices that went down are only seen by a search by years.
+- Per set: the 3 cheapest offers that are complete (Michel number, "set", number of stamps), and the cheapest one that does not say so.
+- Found by the Michel number, or by country + year of issue. More than one set of your list from this country and year: the category (which Games) decides
+  if the title in the list names the city; else only the Michel number or the number of stamps helps.
+
+## Panini stickers (job `stickers`, `data/stickers/panini.csv`)
+
+Every day on ebay.at and ebay.it (there only offers located in Italy). The list has all 1,133 stickers of the three albums.
+- **You got a sticker:** set `wanted` to `no`. `important` = `yes`: the higher limit for players. `max_price`: your own limit for this
+  sticker, wins over everything. Leave the other columns as they are: names and the stickers you have are used to read the titles.
+
+| max price per sticker | Euro 84 | Mexico 86 | Italia 90 |
 |---|---|---|---|
-| `EMAIL_FROM` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP sender address — not stored in the repo |
-| `EMAIL_PASSWORD` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | SMTP app password |
-| `EMAIL_TO` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary, Fundamentals (health e-mail only) | Recipient email address — not stored in the repo |
-| `HOLDINGS` | ✅ | Price Digest, Movement & Intelligence, Saturday Summary | Share counts as JSON, e.g. `{"MSFT": 5, "SPYY.DE": 30}` — never stored in the repo |
-| `FRED_API_KEY` | Optional | Fundamentals Update (`macro_calendar.py`) | FRED key — for CPI/NFP/HICP release dates; without it only ECB + FOMC are shown |
+| normal | under 5 € | 3 € | 2.50 € |
+| `important` player | 7 € | 7 € | 7 € |
+| badge | 10 € | 10 € | 10 € |
+| lot, numbers known: price / stickers **you miss** | 4 € | 2.50 € | 2.50 € |
+| lot, numbers not known: price / quantity in the title | 1.50 € | 1.50 € | 1.50 € |
 
----
+- The title must say "Panini" and one album (`Mexico 86`, `WM 1986`, `World Cup 86`, ...). The number decides; a name, country or "badge" in the
+  title must fit it. No number: found by the name, or by badge + country, "check it".
+- "France 84" alone is not Euro 84: the title must say Euro / EM / Europei. A title with the year of another tournament or season is left out.
+- Only a number in the title, no name, country or "badge": section "check the photo", after the sure ones.
+- **Everything again** (also offers e-mailed before): tick the box at Run workflow.
+- **Only one seller:** at Run workflow paste the link of any offer of the seller (ebay.at or ebay.it) in "Only this seller".
+  The eBay name works too; the name of a shop is often not the eBay name (known shops: `shops` in `config/stickers.json`). One e-mail with every sticker
+  you miss from this seller, also offers e-mailed before; those over your limit are marked. The daily run is not changed by it.
+- The log lists up to 40 titles of each unclear reason, to see whether good offers are missed.
+- Left out: "choose your sticker" offers, recovered / glued stickers and those without back, albums, packets, reprints, other brands.
+- The title does not say that the back is still there: shown as **BACK UNCLEAR**.
+- Lots without numbers in the title: the job looks for them in the description. Not clear: section "check the photo". No quantity either: left out.
+- Shipping is shown (from Italy: to Austria), not counted. For an auction the price is the one now. Each offer is sent once.
+- Words, limits, searches and sites: `config/stickers.json`. To see offers from other countries on ebay.it too: remove `"located_in": "IT"`.
 
-## 📅 Summer / Winter Time Note
+## Your collection (`data/collection/my_collection.csv`)
 
-Cron schedules are in UTC. Austria (CET = UTC+1, CEST = UTC+2):
+What you have, worldwide, made from photos of your albums. The jobs `olympic`, `football`, `wwf` and `wwf_delcampe` leave
+out every set in it. It is not the owned list of `newer`: a set added here is still e-mailed
+by `newer` unless it is also in `data/owned/`.
 
-- **Winter (CET)**: UTC cron = local time − 1h (e.g. `07:41 UTC` = `08:41 CET`)
-- **Summer (CEST)**: UTC cron = local time − 2h (e.g. `06:41 UTC` = `08:41 CEST`)
+Columns: `country;michel;variant;year;title;theme;stamps;perforation;complete;check;price_eur;price_from;note`. The letter goes in
+`variant` (`Block 33` + `A`, not `Block 33 A`). Leave `michel` empty when the number is not known.
+`complete` = `no`: stamps are missing. `check` = `yes`: number or year uncertain.
+`price_eur` is a price for mint stamps (`12.80`); `price_from` says where it is from: a shop, `album label` (your own
+note) or `Michel catalogue`. Empty = none found.
+**The repo is public: anyone can see this list.**
 
-The workflows are currently set for **CET (winter)**. Adjust all cron lines by −1h in late March when CEST begins, and revert in late October.
+## Want list
+
+`data/wantlist/romania.csv` (`;`-separated, opens in Excel), made from the owner's Excel list:
+
+    python scripts/import_wantlist.py LIST.xls --country Romania
+
+The country's CSV is replaced completely. Max price per row: the "Max Price to buy" column;
+if empty, the Michel price when it is under 2 EUR; otherwise 25 % of the Michel price.
+**A max price under 1 EUR becomes 1 EUR** (all want lists, your own max prices included).
+Rows without a Michel number are skipped (the importer prints them).
+**The repo is public: the want list, max prices and the dashboard are visible to anyone.**
+
+## Setup (once)
+
+1. eBay: create a free account at developer.ebay.com, create a **Production** keyset
+   (App ID = Client ID, Cert ID = Client Secret).
+2. Repo → Settings → Secrets and variables → Actions → add `EBAY_CLIENT_ID`,
+   `EBAY_CLIENT_SECRET`, `EMAIL_FROM`, `EMAIL_PASSWORD`, `EMAIL_TO` (same e-mail values as
+   Portfolio-Manager).
+3. Repo → Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
+4. Actions → "Stamp scan - Romania" / "- Motifs" / "- Wanted" / "- Newer" / "- Olympic" / "- Football" → Run workflow (manual run, always
+   runs) to check that it works.
+   The log shows HTTP status codes and counts only.
+
+## Files
+
+| path | what |
+|---|---|
+| `scripts/scan.py` | one run |
+| `scripts/import_wantlist.py` | Excel → want-list CSV |
+| `scripts/sslib/` | library, one module per concern (max 400 lines, enforced by a test) |
+| `config/scanner.json` | marketplace, words, theme rules, jobs (categories, limits, max price) |
+| `data/wantlist/*.csv` | want lists |
+| `data/collection/my_collection.csv` | what you have |
+| `data/stickers/panini.csv`, `config/stickers.json` | Panini stickers: list and rules |
+| `data/sent_items.json` | eBay item IDs already e-mailed (kept 120 days) |
+| `docs/index.html`, `docs/data/runs.json`, `docs/data/health.json` | dashboard, run log, problems |
+
+Health: an eBay error, or 0 listings for every search of a job, is e-mailed once when it
+happens in 2 runs in a row (all jobs' new problems in one e-mail) and shown on the dashboard.
+
+A job removed from `config/scanner.json` is also removed from the run log, health and sent list at
+the next run.
+
+Tests: `python -m pytest tests -q`. Tests never use the network or the real state files.
+
+## Not verified yet (check with the first manual run)
+
+developer.ebay.com and api.ebay.com could not be reached when this was built. To confirm:
+the category IDs (taken from the owner's ebay.at links: 47169, 139790, 162069, 4742) and a
+search with a category but no keywords, `X-EBAY-C-MARKETPLACE-ID: EBAY_AT`, `sort=newlyListed`,
+`limit=200`, the `itemCreationDate` field in search results, the daily call limit and whether
+production Browse API use needs extra approval. Matching tests use invented titles in ebay.at
+style; replace them with real seller titles from the first runs.

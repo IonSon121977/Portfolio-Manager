@@ -1,329 +1,407 @@
-# Portfolio-Manager — handoff for Claude Code
+# stamp-scanner — handoff for a new Claude Code session
 
-Read this whole file before doing anything. It summarises the sessions of 5–6 Dec and 13 Dec 2026 in
-which the project was reviewed, fixed and extended. **This file contains no private data** (no
-share counts, position values, e-mail addresses or passwords) and is safe to keep in the public repo.
+Read this whole file before doing anything. Rewritten 22 Dec 2026.
+Contains no private data (no e-mail addresses, passwords or API keys). Start with §0, then §1.
+
+---
+
+## 0. Where things stand (24 Dec 2026)
+
+- **Only `romania` (09:05) and `stickers` (09:40) are scheduled.** **All other jobs run on request only** (owner, 24 Dec 2026): their `schedule` is commented
+  out, "Run workflow" starts them. To schedule one again: remove the `# ` in the workflow file (and update `ON_REQUEST` in
+  `tests/test_project.py`). Do not start more than two at once: GitHub keeps one waiting run per concurrency group and cancels it for a newer one.
+- **Last confirmed upload:** 25 Dec 2026, everything up to the seller boxes (update 7). The next zips hold only what changed after that.
+- **In progress:** the owner is loading album photos into `data/collection/my_collection.csv` (§5a).
+- **Job `olympic` (§5b):** first real run on 23 Dec 2026: 37,477 listings, 761 matches, no errors, e-mail sent.
 
 ---
 
 ## 1. How the owner wants to work (most important)
 
 1. **If anything is unclear, ask first.** Don't guess, don't start building.
-2. **Show a preview / plan for approval before building anything new** (mockup, layout or
-   step list), then wait for a "yes". Bug fixes found along the way: say so clearly in the reply.
-3. **Never hand over code changes without running the full test suite and fixing every failure.**
-   Also check that the new tests actually fail when the feature is broken (see §7: mutation check).
-4. Suggestions must be based on the real code and data (read first), not generic advice.
-   When a fact comes from somewhere else (e.g. an old handoff), verify it — this handoff once
-   said "SPYY has no sector data", which was wrong.
-5. The owner wants **facts presented clearly to make their own decisions** — no buy/sell
-   recommendations, no "business" ideas. When asked "does X make sense?", give the numbers.
+2. **Show a plan / preview for approval before building anything new**, then wait for a "yes".
+   Bugs found along the way: say so clearly in the reply.
+3. **Never hand over code without running the full test suite and fixing every failure.** Also do a
+   **mutation check**: break each rule with a small text replacement, run the tests, confirm a
+   failure, restore (see §8).
+4. Base suggestions on the real code and data (read first). Verify outside facts; say clearly what
+   could not be verified.
+5. Present **facts** so the owner can decide; no recommendations dressed as facts.
 6. **Free only:** no paid APIs or services.
-7. **Delivery: one zip with the repo's folder structure**, cumulative since the original `main`,
-   plus `FILES_TO_DELETE.txt`. Verify each zip by applying it to a clean copy of `main` and
-   running the tests. Pushing from Claude Code failed: the session had no push access to
-   `ionson121977/Portfolio-Manager` (the Claude GitHub App must be installed on the repo with
-   write access, via https://claude.ai/connect-github). If the owner says access is fixed, try
-   `add_repo` again; otherwise keep delivering zips.
-8. Keep replies concise and in English.
+7. **Delivery:** a zip with the repo's folder structure + `FILES_TO_DELETE.txt`, verified by applying
+   it to a clean copy and running the tests (GitHub Actions uses **Python 3.11**). The owner may ask
+   for a full zip or only the changed files. **Never put the bot's state files in a zip**
+   (`data/sent_items.json`, `docs/data/runs.json`, `docs/data/health.json`,
+   `docs/data/catalogue.json`): they would reset the live state.
+8. Concise replies in English. Owner's time zone: Europe/Vienna.
+9. The owner edits the want lists and the collection; **the scanner must never write to them**.
+10. **Don't commit, push or open pull requests unless asked.** The owner uploads the zips and starts the
+    workflows by hand.
+11. Only **sets and blocks**; the owner does not want to buy sheets (Kleinbogen, minisheets).
+12. No AI model names in repo files.
 
 ---
 
-## 2. Project in one paragraph
+## 2. What it does
 
-Python scripts run as scheduled GitHub Actions jobs, fetch data (yfinance, iShares/SSGA holdings
-files, news RSS feeds, FRED), write JSON to `docs/data/`, and a static dashboard
-(`docs/index.html`, vanilla JS) is served by GitHub Pages:
-https://ionson121977.github.io/Portfolio-Manager/ . E-mails go out via SMTP. Library code lives
-in `scripts/pmlib/` (one module per concern, max 400 lines per module — a test enforces this);
-`scripts/shared.py` is only a facade. **The repo, GitHub Pages and the Actions logs are public.**
-Owner's time zone: Europe/Vienna. Portfolio: 27 stocks/other + 5 ETFs in `portfolio_config.json` (SXRV.DE removed 13 Dec);
-only ~10 are real positions (share counts only in the `HOLDINGS` secret), the rest is an
-intentional **watchlist** (shares = 0).
+**GitHub Actions workflows — one per job, as the owner asked; `romania` once a day, the others on request** — search
+**ebay.at** with the official
+**eBay Browse API** and e-mails links to new listings that match. No match → no e-mail. Every run
+is shown on a dashboard (GitHub Pages, `docs/`). Public repo. Built like the owner's
+Portfolio-Manager (scripts + JSON state in the repo + SMTP e-mail + GitHub Secrets).
 
-Workflows: `price_digest.yml` (morning digest, cron `03 5` UTC Mon–Fri), `movement_check.yml`
-(6×/day: price_digest in movement mode + intelligence.py), `fundamentals.yml` (6×/day:
-fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 10:02 CET),
-`deploy.yml`, `tests.yml`.
+**Do not scrape** eBay (its User Agreement forbids it) or other sites. **One exception, approved by the owner on 23 Dec 2026:**
+the public WWF category of delcampe.net (§5e). Delcampe's API is for a seller's own items only (paid API Pass), it cannot
+search the offers of others.
 
 ---
 
-## 3. Status — VERIFY FIRST
+## 3. Jobs (`config/scanner.json`) — one workflow each
 
-Delivered last: **`Portfolio-Manager-changes-v15.zip`** (sentiment rebuild, currency effect, test guard; cumulative
-since the uploaded `main` of 13 Dec = v11: contains v12–v14 too; nothing to delete). Before that v14 (30 holdings
-per ETF + SXRV.DE removed), v13 (revenue fix), v12 (earnings alerts). Before that `Portfolio-Manager-changes-v12.zip`
-(earnings alerts, 8 files, on top of v11). v11 was confirmed applied on 13 Dec (204 passed on the uploaded `main`). Before that:
-**`Portfolio-Manager-changes-v11.zip`** (4 files, on top of v10). Before that: **`Portfolio-Manager-changes-v10.zip`** (cumulative since the original `main`:
-everything of v5 is assumed applied; v10 = 30 changed/new files + 2 to delete;
-**193 tests passed** on a clean copy of `main` + v10). v6–v9 were intermediate zips; v10 contains
-them all. **It is not known whether the owner has applied v10.** Check in the repo:
+| job | type | searches | e-mails |
+|---|---|---|---|
+| `romania` | `wantlist` | category **47169** (Briefmarken aus Rumänien) + `(postfrisch, MNH, mint, ungebraucht, Falz)` | exact sets from `data/wantlist/romania.csv`, ≤ max price |
+| `motifs` | `theme` | **139790** (Fußball motifs) and **162069** (Olympic Games motifs), each + `(postfrisch, MNH, mint, ungebraucht)` | mint sets ≤ 5 €, no lots, no mass-issue countries, 50 cheapest per theme, Olympics first |
+| `wanted` | `catalogue_wanted` | per country with wanted rows: the country's own category (`config/countries.json` `category_id`) + the mint words; optional extra word (`search`) | exact wanted sets of that country, ≤ max price; a new row (or changed max price) is searched once by its number in all listings online |
+| `newer` | `newer` | category of each country with `after_year` in `config/countries.json` + one search per later year (`2016 (postfrisch, …)`) | **football and Olympic** mint sets (theme word in the title; owner's choice, not all sports) issued after that year, ≤ 5 €, except the owner's owned sets (`data/owned/<country>.csv`); `scripts/sslib/newer.py` |
+| `olympic` | `sets` | category **260** (all stamps), `Olympia (postfrisch, …)` and 6 more Olympic words | exact sets of `data/olympic/europe.csv` the owner does not have, ≤ max price; sets without a price ≤ 5 € with the Michel price they need (§5b) |
+| `football` | `sets` | category **260**, `Fußball (postfrisch, …)` and 10 more football words | exact sets of `data/football/world.csv` the owner does not have; ≤ max price and never over 6 € (§5c) |
+| `wwf` | `sets` | category **260**, `WWF (postfrisch, …)` | sets of `data/wwf/wwf.csv`, ≤ 25 % of the list price (at least 1 €); rows without a number by country + year (§5d) |
+| `wwf_delcampe` | `delcampe` | **delcampe.net**, category W.W.F. > Unused stamps, read page by page (no eBay) | the 3 cheapest offers of each set of `data/wwf/wwf.csv`, same max prices (§5e). Runs only when named in `JOB` |
+| `olympic_delcampe` | `delcampe_olympic` | **delcampe.net**, one category for each Olympic Games (no eBay) | sets of `data/olympic/europe.csv`, by years, one seller, or everything new (§5g). On request; runs only when named in `JOB` |
+| `stickers` | `stickers` | **ebay.at 9831** and **ebay.it 141755** (located in Italy), 24 searches each, all offers online every day | missing Panini stickers of `data/stickers/panini.csv` (§5f). Daily; runs only when named in `JOB` |
 
-- [ ] v10 applied? Quick checks: `scripts/pmlib/scores.py`, `etf_breakdown.py`, `etf_geo.py`
-      exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
-      `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
-- [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
-- [ ] `python -m pytest tests -q` → expected **261 passed** with v15, 239 with v14, 231 with v13 (222 with v12, 204 with v11, 193 with v10 only).
-- [ ] v13, after the next Fundamentals run: Market Intelligence → Revenue vs Net Income shows bars again
-      (tooltip "gross profit + cost of revenue"); stocks without those rows (probably ALV.DE) say
-      "Revenue not available from Yahoo". If NO stock has revenue, the health banner says so.
-- [ ] v12, after the first runs: `fundamentals.json` stock rows have `next_earnings`; the Actions log of
-      price_digest / movement runs says "asked Yahoo directly for 0 stock(s)" (or only a few). If it
-      lists every stock, Yahoo's info has no earnings timestamp fields → the old per-stock check is used
-      (nothing lost, just no speed-up). `docs/data/earnings_alerted.json` appears after the first alert.
-- [ ] After the first runs on GitHub:
-  - Stock Scores tab: scores present (before the first Fundamentals run it says "Scores appear
-    after the next Fundamentals run"); Momentum filled (needs `chg_6m_pct` / `chg_12m_pct`);
-    ⚠ on SMSN.L and ASML (currency mismatch); INTC shows "P/E Ratio (forward)".
-  - Exposure tab: sector / currency / country / region / market tables; note says QDVE is
-    "United States by a fixed rule"; no "(no breakdown)" lines unless a download failed.
-  - Actions log: search for **"not in the map, kept as-is"** — a sector or country name the
-    mapping does not know yet (add it to `etf_breakdown.py` / `etf_geo.py`).
-  - `docs/data/etf_holdings_cache.json` entries get a `breakdown` (old entries have none until
-    the next successful download); SPYY.DE now appears in it too.
-  - Saturday e-mail: "Top Movers This Week" with columns 1W Ago / Now / 1W Chg.
-  - Stock Scores "Div Yield" shows e.g. 0.87 % for MSFT (was 87 %).
-- [ ] From v5 (owner must check, names only): GitHub Secrets `EMAIL_FROM`, `EMAIL_PASSWORD`,
-      `EMAIL_TO`, `HOLDINGS`, optional `FRED_API_KEY`. In the 6 Dec data there was no
-      "HOLDINGS secret is not set" warning, so `HOLDINGS` appears to be set.
+- A former `europe` job (category 4742, ≤ 5 €, 100 cheapest) was **removed at the owner's request**; the
+  scanner drops the saved state of jobs that are no longer in the config.
+- Country categories known: **Romania 47169, Belgium 4744**. **Bosnia is a special case** approved
+  by the owner: Europe category **4742** + word `Bosnien` (query `Bosnien (postfrisch, …)`).
+  For a new country, ask the owner for the ebay.at category link (the number in it is the ID).
+- eBay `q` syntax (verified in eBay docs): words in **one** pair of brackets separated by commas
+  = OR; words separated by spaces = AND. eBay ignores symbols, so `**` cannot be searched.
 
 ---
 
-## 4. What was changed
+## 4. Matching rules (owner's decisions)
 
-### v5 (first session, applied by the owner — confirmed 6 Dec)
-Removed AI weekly brief, Perplexity sentiment, Morningstar, Finnhub leftovers. Fixed 52W in EUR,
-London pence, ETF 404 spam, Saturday calendar passes, Google News 429, rounding, e-mail addresses
-written to the config, ECB/FOMC 2027 dates. Added consensus change alerts, 1W/1M change in EUR,
-"What changed this week", Option A privacy (`HOLDINGS` secret, public files with % only,
-Exposure tab). Details: git history / earlier handoff.
+**Want lists (romania, wanted)** — `scripts/sslib/matching.py`
+- Michel numbers count only after a marker: `Mi`, `Mi.Nr.`, `MiNr`, `Michel`, `Michel-Nr.`, or
+  `Block` / `Bl.`. Spellings: `303-307`, `303/307`, `303-07`, `303 bis 307`, lists `303-307, 320-328`.
+- **Complete set only, exact range** (no single stamps, no bigger lots).
+- Variant letter must be equal (X/Y, A/B, x); `Kleinbogen` and `Zf`/Zierfeld must be in the title
+  exactly when the entry has them; Block entries match only Block references.
+- Mint: romania accepts `**`, `*`, postfrisch, MNH, ungebraucht, Falz, mint; wanted job uses the theme
+  rules (`**`, `*`, postfrisch, MNH, ungebraucht, mint; Falz/MH/MLH/"mounted mint" excluded). Used words exclude
+  (gestempelt, used, `o`, FDC, Brief, …).
+- The country is **not** checked in the title: the category search decides it; a listing is checked
+  only against the list of the country whose search found it.
+- Price in EUR (current bid for auctions) ≤ max price. Shipping ignored.
+- The e-mail line per match shows: list entry, description, **Michel price from the owner's list**
+  (owner's request), max price, and the matched title text.
 
-### v6
-- **Privacy fix:** `docs/data/week_open.json` (written on Mon 30 Nov, before v5) still contained
-  share counts, EUR values and the total → cleaned, then deleted (see Q1).
-- **Q1 – Saturday "Top Movers" by 1W:** `build_week_movements(snapshot)` in
-  `saturday_summary.py` uses `chg_1w_pct` (price 1W ago = price / (1 + chg)); stale/error rows
-  skipped; columns 1W Ago / Now / 1W Chg. `week_open.json` and the Monday save in
-  `price_digest.py` removed (nothing else used it). `docs/email_preview.html` headers updated.
-- **Q2 – Sector / currency look-through for ETFs:** new `pmlib/etf_breakdown.py`: split of the
-  **whole** fund from every holding (not only the top 25); cash / FX / futures → "Cash & other"
-  (net-negative bucket dropped); scaled to 100. iShares sector names (German "IT",
-  "Gesundheitsversorgung", … and English GICS) mapped to Yahoo's names; unknown labels kept + logged.
-  Validated: EUNK split from 379 holdings matches iShares' own "Portfolioallokation" within
-  ±0.03 points. Breakdown travels via `holdings_meta["breakdown"]` → `price_digest` moves it to
-  the ETF row → `exposure.py`; stored in the holdings cache.
+**Max price** — `wantlist.max_price`: the list's max price; else Michel price under 2 € → Michel
+price; else 25 % of the Michel price; **never under 1 €** (the owner's own max prices included).
 
-### v7
-- **SPYY (SSGA) fully split:** the SSGA xlsx has sector, currency and "Trade Country Name" for
-  all ~2,229 holdings (`etf_ssga.ssga_breakdown`, same `breakdown_rows` with SSGA's percent
-  weights). "Unassigned" sector → "Other". Lines rounding to 0.00 are dropped.
-- **Country / region / market:** new `pmlib/etf_geo.py`. Countries: direct stocks = Yahoo
-  `country` (HQ); SPYY = every holding; iShares = top countries from the workbook's
-  "Portfolioallokation" tab (issuer's seat) + "ETF other countries". German names mapped to
-  Yahoo's English names. Regions (continents) and MSCI market (Developed / Emerging with regions
-  under each; Russia "Not classified"). MSCI list checked against the **2026 Market
-  Classification Review (23 Jun 2026)**: Korea stays EM; **Greece moves to Developed with the
-  May 2027 index review → change one line in `etf_geo.py` then.**
-- `etf_spreadsheet.py` split into `spreadsheetml_sheets()` + `holdings_csv()` (one parse, all tabs);
-  `etf_ishares.download_ishares()` returns (CSV, countries).
-- Exposure tab: tables by sector, currency, country, region, market (owner chose: both region
-  views, country kept next to region). Owner's real EUNK / SPYY files added as test fixtures
-  (EUNK trimmed to the two tabs used).
+**Sheets** (Kleinbogen, Sheet of 5, minisheet, ...: `theme_rules.sheets`) are left out of motifs, wanted and
+newer, unless the title also says Block / Bloc / Blok / souvenir sheet.
 
-### v8
-- **SPYY fallback:** each successful SSGA download is cached (`_etf_cache_store`), used when the
-  download fails (`source: "ssga-cache"`, dashboard label "SSGA (cached copy)").
-- **Health check** (`health.py`) now covers SPYY too: fallback to yfinance, or cache > 14 days.
-- **QDVE:** its iShares file has no country block (only sub-industries). Owner chose a **fixed
-  rule**: `FIXED_COUNTRY = {"QDVE.DE": "United States"}` in `etf_geo.py`, used only when the
-  provider gives no countries; dashboard says it is a fixed rule. Facts behind it: SSGA lists all
-  QDVE holdings it also holds (99.3 % of QDVE) as United States; by legal seat Accenture,
-  Seagate, TE (Ireland) and NXP (Netherlands) differ ≈ 1.9 % of QDVE. QDVE file added as fixture.
+**Motifs** — `scripts/sslib/theme.py`: mint (as above), a set (Satz, kompl., Serie, Set, Block,
+"4v"/"4 Werte" ≥ 2, or a Michel range / Block), not a lot (Sammlung, Lot, Konvolut, Posten,
+Restposten, Partie, Album, Steckkarte), no excluded country (`theme_rules.excluded_countries`:
+general list of mass-issue countries the owner accepted — not official), theme from the category,
+≤ 5 €, 50 cheapest per theme.
 
-### v9 — stock score rebuilt (owner: "I'm not confident with the scores")
-Verified by running the old browser `calcScore` on the real data. Findings and fixes:
-- **A. Bug:** Yahoo's `debtToEquity` is a percentage (28.5 = 0.285); code treated it as a ratio
-  → 23 of 24 stocks got 0/15 debt points. Now divided by 100.
-- **B. Plausibility guard:** FCF yield outside ±50 %, P/S < 0.05, P/B outside 0.05–200,
-  P/E between 0 and 1 → left out, flagged ⚠ (SMSN.L FCF yield 38,473 %, ASML P/B 1,136).
-  Also ⚠ when Yahoo's `currency` ≠ `financialCurrency` (new field), e.g. SMSN.L USD vs KRW.
-- **C. Missing ≠ 0:** missing values are left out; coverage "n of m metrics" shown; a pillar
-  needs ≥ 50 % of its applicable weight, the total needs 2 of 3 pillars (weights rescaled).
-- **D.** ETFs removed from the score table (owner's choice).
-- **E.** "Financial Services": debt/equity, current ratio, gross margin = n/a.
-- **F. Momentum** = 12M change 50 pts + 6M change 30 pts (EUR, `performance.get_long_changes`,
-  2-year daily closes, that day's FX) + 52W position 20 pts. Analyst upside **shown only**
-  (owner's choice). Quick ratio shown only.
-- **G.** Score computed in Python, `scripts/pmlib/scores.py`, by `fundamentals.py` for stocks
-  only (`data["score"]`); dashboard only displays it (breakdown shows each metric's points /
-  status: ok, missing, implausible, n/a, info). Bands/weights otherwise unchanged; they are the
-  project's own choices, not a published model (the code comment's research citations do not
-  define them).
-- **Also fixed:** "Div Yield" column — Yahoo's `dividendYield` is already a percentage, the
-  dashboard multiplied by 100 (MSFT showed 87 %). README's score section rewritten (it listed
-  beta / analyst upside as inputs and claimed a QVM column on the main dashboard).
-- Duplicate `scripts/pmlib/pmlib_README.md` deleted (owner approved).
-- Real Yahoo rows of 6 Dec frozen in `tests/fixtures/fundamentals_sample.json`.
-
-### v10
-- Forward P/E labelled: `fundamentals.py` stores `pe_source` ("trailing" / "forward" / "");
-  breakdown shows "P/E Ratio (forward)" + note. Relevant for loss-makers (Yahoo has no trailing
-  P/E then; e.g. INTC margin −20 %, forward P/E 32.7 → 10/30 pts).
-
-### v11 (only the 4 files changed since v10; owner treats v10 as committed)
-- **VSTOXX removed (option a2):** Yahoo returns "not found" for `V2TX.DE`, `OVS.EX` and `^V2TX`.
-  `market_sentiment.py` now uses VIX 20 %, EUR/USD 15 %, Euro Stoxx 50 25 %, DAX 15 %.
-- **Missing indicator ≠ neutral:** it is left out and the other weights are rescaled
-  (`weight_pct` per component); `missing`, `used`, `of` in the JSON and logged as a warning.
-  Fewer than 3 of 4 → score `None`, "Not available". Bands unchanged. 6 Dec data: 52 → 53.
-- **Dashboard:** the banner read `vix.value` (the file stores `price`), so VIX always showed "—";
-  fixed. Advice sentences ("consider position sizing", "defensive positioning may be prudent",
-  "may outperform") replaced by one line of facts (`sentimentFacts()`), also used on the Market tab.
-  VSTOXX card and banner item removed. Option a1 (STOXX's own `h_v2tx.txt` file) was not tried:
-  stoxx.com is blocked from the sandbox; the owner would have to check the URL in a browser.
-- Tests: `tests/test_market_sentiment.py` (11 tests; the JS fact line runs in node, skipped if node
-  is missing). Mutation check 13/13 caught. **204 passed.**
-
-### v12 (13 Dec) — earnings alerts (open question 1, owner: yes; also in movement runs; keep 2 days)
-- `pmlib/earnings_alerts.py` (new): the date comes from `fundamentals.json` → `next_earnings`, which
-  `fundamentals.py` takes from Yahoo's company info it loads anyway (`earningsTimestampStart` /
-  `earningsTimestamp` / `earningsCallTimestampStart`, earliest date ≥ today, in the exchange's time zone;
-  `isEarningsDateEstimate`). Field names could not be checked live (Yahoo blocked in the sandbox).
-  Estimates from `weekly_report.json` (same report = ±7 days). Yahoo asked directly only when the row has
-  no usable date (field missing / none / past / file older than 96 h).
-- Runs in the morning digest **and the 6 movement runs**; window today … today+2.
-- **Once per report:** `docs/data/earnings_alerted.json` (ticker → date). Date within 30 days of the
-  alerted one = moved → one more e-mail "date moved from …". E-mail failure → retried next run;
-  e-mail switched off → logged once.
-- **Bug fixed:** estimates were always shown with "$" (ALV.DE, SIE.DE are EUR). Now the stock's currency,
-  or "currency not certain" when trading ≠ reporting currency (ASML USD/EUR, SMSN.L).
-- Before: same report alerted up to 3 mornings + every manual re-run (ALV.DE 7× for 12 Nov).
-- Tests: `tests/test_earnings_alerts.py` (18); `test_option_a_privacy.py` stubs the earnings check.
-  Mutation check 23/23 caught. README + `pmlib/README.md` updated (also removed the stale "Monday
-  week-open snapshot" from the workflow table).
-
-### v13 (13 Dec) — empty revenue bars
-- Cause: Yahoo returns no values for `TotalRevenue` since early Dec 2026 (yfinance issue #3095, 8 Dec,
-  yfinance 1.8.0); `OperatingRevenue`, `GrossProfit`, `CostOfRevenue` still come. 12 Dec data: revenue
-  None in all 88 quarters, net income filled. (#3083: `Diluted EPS` gone too — not used here.)
-- `fundamentals.quarter_revenue`: Total Revenue → Gross Profit + Cost Of Revenue (identical by
-  definition; sum must be > 0) → none. **Owner: leave out Operating Revenue** (not total revenue for
-  insurers etc.). Each quarter stores `revenue_source` (`total_revenue` / `gross_profit+cost_of_revenue` / "").
-- Dashboard: no revenue → "Revenue not available from Yahoo", no stub bars; tooltip names the source.
-- Health: `fundamentals_issues` → `revenue-missing` when no stock has any revenue (new scope
-  "fundamentals", reported by `fundamentals.py`).
-- Tests: `tests/test_revenue_trend.py` (9, JS part in node). `conftest.py`: autouse fixture points
-  `health.HEALTH_F` to a temp file (a test run had written the real `health.json` once `fundamentals.main`
-  reported to health). Mutation check 14/14 (+ v12 23/23 re-run).
-
-### v14 (13 Dec) — 30 holdings per ETF, SXRV.DE removed
-- `etf_common.ETF_TOP_N = 30` is the default of every holdings getter (iShares, SSGA, yfinance (Yahoo
-  gives ≤ 10 anyway), cache fallback). ETF Holdings tab and companies "via ETFs" use 30. The cache keeps
-  25 until the next successful download. Exposure company table: `TOP_COMPANIES = 30` (unchanged,
-  separate setting).
-- Effect measured on the fixtures: holdings 26–30 = SPYY +2.0, EUNK +4.3, SEMI +2.4, QDVE +2.4 points of
-  each fund → ≈ 1.7 points of the portfolio move from "rest of the ETFs" to named companies.
-- SXRV.DE removed (owner no longer follows it; it had no weight = watchlist): config (+ last / morning
-  prices), `ISHARES_PRODUCTS` (comment says how to re-add), cache entry, README. snapshot / fundamentals /
-  intelligence drop it on their next runs; alerts history kept. If it is in the `HOLDINGS` secret it is
-  ignored with a log warning.
-- Texts: "top 25" → "top 30" (dashboard, README, docstrings); README said providers publish only the top
-  25 (wrong: the files list every holding) and "40 stocks/other assets and 6 ETFs" (it is 27 + 5).
-- Tests: `tests/test_etf_top30.py` (8); 7 existing asserts 25 → 30. Mutation check 11/11 caught (+1
-  harmless control not caught); v12 23/23 and v13 14/14 re-run.
-
-### v15 (15 Dec) — sentiment rebuild (S1–S8), currency effect, test guard
-- **Composite sentiment** (`market_sentiment.py`), owner's choices: SOX (not Nasdaq-100), DAX (not Euro
-  Stoxx 50), EUR/USD kept as 50-day trend, fixed weights: VIX 15, VIX÷VIX3M 10, HY spread (FRED
-  `BAMLH0A0HYM2`) 15, S&P 500 25, SOX 10, DAX 15, EUR/USD 10 (= 100 %). Bands for the new ones are the
-  project's own choice (README table). MA50 needs 50 closes (6 months fetched). ≥ 5 of 7 indicators.
-  FRED: API with `FRED_API_KEY` (now passed to the sentiment step in `fundamentals.yml`), else public
-  CSV; value older than 10 days = missing; key never logged. Not verifiable from the sandbox: Yahoo
-  `^VIX3M`, `^SOX`, `^GSPC` and FRED — check the first Fundamentals log ("left out of the score: …").
-- History: `docs/data/market_sentiment_history.json` (one value per Vienna day, last run wins, 400 days);
-  Market tab shows a 30-day line (inline SVG). Starts with v15 (older scores used other inputs).
-- Facts found before: weights summed to 0.75 (real weights were 26.7/20/33.3/20, README said 20/15/25/15);
-  EUR/USD one-day change was almost always 50; Euro Stoxx 50 + DAX = 53 % of the score, no US / tech trend.
-- **Currency effect:** `performance.compute_changes` adds `local_1w/1m_pct` (trading currency) and
-  `fx_1w/1m_pct`; (1+chg) = (1+local)(1+fx). ETFs: `pmlib/fx_effect.py` estimates fx from the
-  holdings' currency split (currencies ≥ 0.5 % of the fund, EUR = 0, cash/small = 0; `fx_coverage_pct`).
-  Portfolio: `public_data.portfolio_fx_split` → `portfolio.w1_split / m1_split`. Dashboard: tooltip
-  on 1W/1M cells + line under the portfolio change. Extra Yahoo FX downloads per digest/movement run:
-  one per currency (~30, cached per run).
-- **Test guard:** `tests/conftest.py` fails any test that makes a yfinance request (names the URL). The
-  old leak was `test_snapshot_marks_stale_quotes_and_keeps_etf_source` (17 requests, now stubbed); the
-  guard also caught a new one during v15 work (`test_snapshot_row_gets_the_breakdown_not_the_meta`).
-- Tests: `test_market_sentiment.py` rewritten (20), `test_currency_effect.py` (13). Mutation check
-  28/29 caught (the miss was an equivalent mutation; its rule is covered by another case).
-
-**New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
-`test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,
-`test_period_and_weekly.py`, `test_health.py`.
+**General**: only listings created since the last successful run (1 h overlap); each job keeps its
+own list of e-mailed item IDs (`data/sent_items.json`, job → id → date, kept 120 days), so a
+listing can be in two jobs' e-mails, once each. A failed e-mail is retried next run.
 
 ---
 
-## 5. Open questions / decisions
+## 5. Want lists (owner's data, read only)
 
-**Answered this session:** Q1 switch movers to 1W + delete `week_open.json` (done);
-Q2 ETF sector/currency look-through (done, extended to country/region/market);
-**Q5 git history cleaning: owner said "don't do it"** — do not propose again.
-
-**Still open (not yet discussed again):**
-1. ~~Earnings alert speed~~ → done in v12.
-2. **Morning digest time:** cron `03 5` UTC = **06:03 CET**, but the workflow comment says 08:03 (the
-   README says 06:03). Also `fundamentals.yml`: 3 comments are 1 h off (say 08:16 / 10:05 / 12:04, run
-   07:16 / 09:05 / 11:04 CET). Which is intended?
-3. Remaining options from the "information to read" list: (2) profit/loss per position (needs
-   purchase price/date, must stay private); (3) context in movement alerts (market/index move +
-   headlines); (4) watchlist table with the owner's own price levels.
-4. SMSN.L: after removing impossible values, its remaining Yahoo values (P/E 2.2, P/B 0.7,
-   revenue growth +127 %) are inside the plausible ranges and give it the top score, with ⚠.
-   Could not be checked live (Yahoo blocked in the cloud sandbox). Just facts so far — nothing asked.
-5. Found 13 Dec, not yet decided: (a) ~~empty revenue bars~~ → done in v13; (b) ~~fewer movement alerts~~ declined; was: 333 movement alerts in ~5
-   weeks, 26 on 4 Dec, one 3 % threshold for all; (c) ~~test making Yahoo connections~~ → fixed + guard in v15; (d) leftovers:
-   "Finnhub" in `docs/email_preview.html`, `finnhub` config block (holds news settings), dashboard
-   `api_key` field; (e) `datetime.utcnow()` deprecated (14 warnings), e-mails show UTC; (f) ~~daily score history~~ declined.
-6. Finnhub free tier (13 Dec, third-party sources only, finnhub.io blocked in the sandbox): mostly US
-   coverage, personal use, 60 calls/min; candles, upgrades/downgrades, price targets premium. Owner asked
-   for options only; nothing decided.
-
-**Declined by the owner (don't propose again):** automatic summer/winter-time cron handling,
-pinning dependency versions, investigating the SMSN.L quote, "business"/product ideas,
-cleaning the git history; (15 Dec) daily stock-score history, profit/loss per position, index move /
-headline in movement alerts, own price levels for the watchlist, fewer movement alerts / per-symbol
-thresholds. Schedule comments vs run times: "not yet" (may come back).
-**Kept on purpose:** `webapp/` (Next.js, not deployed by any workflow; shows 0 for shares/value;
-it has its own score code that was not changed).
-
----
-
-## 6. Known limitations (facts, checked Dec 2026)
-
-- Yahoo broker up/downgrade feed stale since 2026-11-12 (health check reports it). Free
-  alternatives checked: Finnhub upgrade/downgrade = premium only; FMP free plan = fixed ~87
-  symbols. None added.
-- GitHub Pages on a free account requires a public repo; private Pages needs Enterprise Cloud.
-- Companies "via ETFs" use each ETF's top 30 only (a minimum; `ETF_TOP_N`). Sector / currency use all
-  holdings; iShares countries only the top countries (rest "ETF other countries", ≈ 0.7 % of the
-  portfolio on 6 Dec); QDVE country is a fixed rule.
-- Country definitions differ by source: Yahoo = HQ, iShares = issuer's seat, SSGA = trade country.
-- iShares and SSGA give the trading currency per holding (TSMC → TWD), not the reporting currency.
-- Cosmetic: exposure row "Taiwan Semiconductor Manufacturing Co. L" (SSGA name cut off).
-- Cron times are UTC and set for CET (winter); manual change needed in late March / October.
-- The dashboard password is a client-side check only; it hides the page, it protects no data.
-- The cloud sandbox used for these sessions could not reach Yahoo or iShares (proxy 403), so
-  live values could not be re-checked there; the owner's uploaded files were used instead.
+- `data/wantlist/romania.csv` — made from the owner's Excel with
+  `python scripts/import_wantlist.py LIST.xls --country Romania` (replaces the file completely;
+  the sample Excel is `tests/fixtures/romania_sample.xls`; the tests use that Excel, not the CSV).
+- `data/catalogue/<country>.csv` — columns `michel;year;title;price;michel_price;max_price;wanted`
+  (**always fill in `year` when adding rows**, the owner asked for it; look it up if not on the page)
+  (`price` is unused). The owner edits them on GitHub. Current: `belgien.csv` (2814, Block 70),
+  `bosnien.csv` (446-447, 459, main Bosnia section). `tests/test_project.py` checks that they can be read.
+- `data/owned/<country>.csv` — `michel;year;title`, sets the owner has, issued after the country's
+  `after_year` (Belgium 2015; the owner gives the year per country). Job `newer` hides them.
+- Years of the first rows were found by web search on 21 Dec 2026: Bosnia 446-447 and 459 = 2006
+  (neofila.com list); Belgium 2814 / Block 70 = 1998 (confirmed by the owner).
+- **Sets with a nominal value in EUR** (owner's rule, 22 Dec 2026): `michel_price` = nominal value,
+  `max_price` = 85 % of it, always written in the row (the code's 25 % rule only applies when max_price is
+  empty). Older sets keep the Michel price.
+- Belgium 2016-2026 rows: found by web search, **not in the Michel catalogue**; the owner has none of them.
+  **The owner collects sets and blocks, no sheets** (22 Dec 2026): most issues are sheets of the same stamp,
+  so the row is the single stamp / pair and the nominal is per stamp: 2018 6.50/5; 2020 1.77; 2022 2 x 1.16;
+  Paris 2.88 (derived from the tariff); Goal! 8.15/5. Blocks: Rio 5 x 1.35; Iconic 5 x 1.96 (derived);
+  Euro 2020 11.10 (two different stamps; not known if Michel calls it a block). Rows with an
+  empty `michel` are ignored until the owner fills in the number; 5063 (Tokyo): 2.13 = World rate of 2021,
+  accepted by the owner, not confirmed by a source.
+- **Adding rows from the owner's Michel photos** (the owner's own catalogue pages):
+  michel_price = the `**` value (set price for sets), title = Football / Olympic Games, max_price
+  empty (rule above), wanted = yes, blocks as `Block N`, **no Kleinbogen rows**, Europe only.
+  **Always show a preview table first** (country, numbers, prices, computed max) and ask when the
+  page header (country / Michel section) is not visible. No test needs to be changed for new rows.
+- Belgium 4979 (Tokyo 2020, Team Belgium) and four collection numbers (Albania Block 152, Belarus 64-68, Moldova
+  803-804, Portugal 2455-2458) come from V. E. Afanasyev's free Olympic catalogue (22 Dec 2026), not from Michel.
+- Do not extract whole catalogues (copyright; public repo). The owner once uploaded an "unlocked"
+  Michel PDF — extracting it was declined.
 
 ---
 
-## 7. How changes were verified (repeat this)
+## 5a. The owner's collection (`data/collection/my_collection.csv`)
 
-- Full suite: `pip install -r requirements.txt pytest`, `python -m pytest tests -q`.
-- **Mutation check:** for each new rule, temporarily break the code (one small text replacement
-  per case), run the tests, confirm at least one fails, restore. Every case in v6–v10 was caught
-  (Q1/Q2 12, v7 18, v8 10, v9 18, v10 4). Mutations that slipped through led to new tests.
-- Tests must not touch `docs/data/` (one test once wrote to the real ETF cache — fixed with the
-  `cache` fixture) and must not call Yahoo (stub `get_long_changes`, `_download_rows`, `_get`).
-- Dashboard: served `docs/` locally with test data and rendered the tab with headless Chromium
-  (Playwright), checking for JS errors.
-- Zip: applied to a clean copy of the uploaded `main`, deleted the listed files, ran the suite.
+What the owner HAS, worldwide, read from photos of the albums. The jobs `olympic` (§5b) and `football` (§5c) read it.
+`;`-separated, plain ASCII text, 310 rows on 23 Dec 2026 (198 Olympics, 95 Football, 17 Sport).
+**It is in the public repo at the owner's request, so anyone can see it.**
+
+| column | meaning |
+|---|---|
+| `country` | English name (`Germany (Bund)`, `USSR`, `Central African Republic`), **not** the key of `config/countries.json` (`belgien`) and not in that file for most countries: a job needs a mapping |
+| `michel` | `189-196`, `622`, `3193-3195 Zf`, `Block 33`; always readable by `wantlist.parse_michel`. always the FULL set, also when stamps are missing. **Empty = number not found yet**, or not readable (`Block A 49`) (30 rows) |
+| `variant` | letter of the Michel number: `A`, `B`, `a`, `II A`; empty = none known. Kept apart because `parse_michel` cannot read `189-196 A` or `Block 33 A` |
+| `year` | year of issue |
+| `title` | event; blocks without a number start with `Block` |
+| `theme` | `Olympics`, `Football` or `Sport` |
+| `stamps` | stamps the owner has of that set (block = 1) |
+| `perforation` | `perforated` / `imperforate`; A and B are separate rows |
+| `complete` | `no` = stamps of the set are missing (10 rows) |
+| `check` | `yes` = number, year or price is uncertain (38 rows) |
+| `price_eur` | price found while looking the set up, for mint stamps in this perforation, `12.80`; empty = none found. **Mostly a dealer's asking price, not the Michel value** (see `price_from`). No job uses it. Filled for 169 of 310 rows (23 Dec 2026): 42 of the 92 football rows added last, 127 of the 218 before them. The owner stopped the lookup there: do not go on with `briefmarkenjansen.com` (one page a minute, too slow for the owner); `freestampcatalogue.com` asks for a human check, `laribum.de` forbids automated reading |
+| `price_from` | the shop: `kosel.com`, `freestampcatalogue.com`, `briefmarkenjansen.com`, `laribum.de` (the last one read only in search results, not on the shop's page). Football rows also: `Michel catalogue` (price of the want list `world.csv`), `album label` (written by the owner on the album page), `ebay.de` (Michel value named by a seller) |
+| `note` | what is missing or uncertain, other catalogue numbers, "owned as sheet" |
+
+- `tests/test_project.py::test_collection_list_can_be_used_by_a_job` checks every row.
+- The numbers come from dealer listings, Colnect and the owner's album labels, **not from the Michel
+  catalogue**. Confirmed by the owner: Italy 1198-1200, both Dominican Republic sets, Albania 823-826.
+  An Italian war veterans stamp was left out at the owner's request.
+- It is separate from `data/owned/` (used by `newer`): a set added here is **not** hidden by `newer`.
+- Two rows can have the same number and variant (Mauritania 680-683 B: stamps, and four single blocks).
+- **Adding rows from photos:** read every stamp (country, values, perforated or not), compare with the rows
+  already there (pages get photographed twice), find the number by web search (extended mode; stamp sites
+  themselves cannot be opened from the cloud session), check that the range length equals the number of stamps.
+  Take numbers from results, never from memory. Not found: leave `michel` empty. Unsure: `check` = `yes`.
+  Then show a table with sources, what is incomplete and what needs a look.
+- Answered by the owner on 22 Dec 2026: has both Hungary Block 130 A (1978 Football World Cup, per a dealer
+  listing) and 145 A, and both Central African Rep. Los Angeles sets (852-857 and 961-966).
+
+---
+
+## 5b. Job `olympic`: Olympic sets of Europe the owner does not have (built 22 Dec 2026)
+
+- **List** `data/olympic/europe.csv` (owner's file, read only), 1,069 rows since the owner's own edit of 22 Dec 2026
+  (some countries and sets taken off on purpose, many real Michel prices typed in: do not add them back), `;`-separated:
+  `wanted;country;year;michel;imperforate;title;type;stamps;nominal_eur;michel_price;price_from;max_price;check`.
+  Country names are those of `my_collection.csv`. `price_from` empty = a Michel price typed in by the owner.
+- **Left out:** everything in `data/collection/my_collection.csv`, checked in every run (same country, number and
+  version). Owning the perforated set does not hide the imperforate one, nor the other way round (owner's answer).
+  A row of the collection counts as owned even with `complete` = `no`. Romania and Belgium are left out (owner).
+- **Sources:** issues, dates, numbers and nominals from V. E. Afanasyev's free Olympic catalogue (volumes 4-1, 4-2, Nov
+  2023), read by script: it has mistakes. Not in it: issues after 2023 (**Paris 2024, Milan 2026**).
+  Prices: **shop prices** for mint sets, used as "Michel price" at the owner's request (kosel.com first, then
+  freestampcatalogue.com, read once on 22 Dec 2026). Imperforate sets were added from freestampcatalogue.com.
+- **Max price** (owner's rule, 22 Dec 2026): `max_price`; else 80 % of `nominal_eur`; else 80 % of a price from
+  freestampcatalogue.com (`shop_shares` in the config); else the Michel rule of section 4, also for kosel.com prices
+  (25 %; under 2 EUR the full price); never under 1 EUR. No price at all (95 rows): sent up to 5 EUR with "good if Michel is X € or more" (owner's choice).
+- **Search:** category **260** (all stamps), one search per Olympic word + the mint words. Not 4742: Germany, Austria and
+  Switzerland are beside Europe on eBay, not inside it. First run and after a change of the list: everything online
+  (at most 10,000 per word, `max_pages` 50); else new listings only. A set added to the collection starts no full search.
+- **Country** of a listing: title, else the category names eBay sends (`categories[].categoryName`), with
+  `config/olympic_countries.json`. Worked in the first real run (23 Dec 2026). To check again: the log line "eBay categories of the
+  unclear ones" after the first run, and add names to the file when needed.
+- 6 rows have a number that cannot be searched (`540YII`, `Block 467A-B`, ...); they are only counted.
+- Listings without a Michel number or without an Olympic word in the title are missed.
+- Rows imperforate without a letter exist only imperforate: since 23 Dec 2026 the title need not say it (bug: 11 rows were missed).
+- Later, not asked for yet: other continents, with an editable list of the mass-issue countries.
+
+## 5c. Job `football`: football sets worldwide the owner does not have (built 23 Dec 2026)
+
+- **List** `data/football/world.csv`, same columns as §5b, 300 rows, 33 countries, most of them typed from 40 photos of the owner's Michel
+  football catalogue (Aden to Aruba, and part of Jamaica to Liechtenstein). `michel_price` = the `**` set price. 25 % rule, no price: up to 5 EUR (owner: "same logic").
+- **Football only** (owner, 23 Dec 2026): the title of the series decides, not the picture. No Olympic Games, Spartakiade,
+  sport games, definitives. "European Championships" (Albania 1963) counts as football.
+- **Removed by the owner** (23 Dec 2026): 50 rows in the owner's own edit, then Aden and all of Africa. Do not add them back.
+- **Added 23 Dec 2026:** 46 sets of 2011 and later of Germany, Italy, France, Belgium, Portugal, Great Britain and the Czech Republic.
+  Numbers from dealers (kosel.com, briefmarkenwelt-geier.de) or sellers, not from Michel (column `check`). Not complete, no number
+  found: GB Football Heroes 2013 and clubs 2026, Germany World Cup 2026, Italy Milan 2011 and 2022, Belgium World Cup 2014, Czech
+  Masopust 2021. Sporthilfe sets that are only partly football are left out. Paraguay: the owner does not want it for now.
+- **Price rules** (owner, 23 Dec 2026): 80 % of a face value in EUR; 25 % of a Michel or kosel.com price; **60 %** of any other
+  shop's price (`shop_shares`, key `other`). **Listings over 6 EUR are never e-mailed** (`email_max_eur`). Job `olympic`: unchanged.
+- **Pages not photographed yet:** 10-11 (Egypt), 16-17 (Ajman), 32-33 (Algeria, Andorra), 36-42 (after Angola). Cut off, not in
+  the list: Ajman 586 ff. (1970), Manama footballers 1972 and coin overprints 1970, Aden Kathiri overprint 1966, Egypt 2478-2482.
+- **Second part (pages 270-345):** photographed 270-271, the Japan pages up to 279, 280-281, 288-291, 307 (right), 308-311, 334-337, 340-345 and one page each of
+  Kazakhstan (301-302) and Liechtenstein. Everything else between 52 and 345 and after Liechtenstein is not photographed yet. Cut off,
+  not in the list: Kenya 1978 ff., the country above Kazakhstan (Block 45), Libya, Liechtenstein 1998 and later.
+- Comoros 478-484 exist with silver (`a`) and red (`b`) overprint: only the silver price is used, titles rarely say which.
+- Two hosts of one Cup (2002, 2000, 2008, 2012) are both read as hosts (`_CO_HOSTS`).
+- **Collection:** the owner's football stamps (20 album photos, 23 Dec 2026) are in `my_collection.csv`; 1 set of this list (Yemen North 504A-511A) is left out because of them. More photos go there too, not here.
+- Same code as `olympic` (`setlist.py`, job type `sets`), but the country is read by `country_of_worldwide`
+  (`countries.py`): host countries of a World Cup are not the issuer. Names: `config/football_countries.json` + the Olympic file.
+  The mass-issue countries of `theme_rules` are left out unless the list has them (Ajman, Manama).
+- Ajman / Manama blocks: A and B do not always mean perforated / imperforate (embossed or printed perforation).
+- Not run against real eBay yet: read the log line `result:` of the first run.
+
+## 5d. Job `wwf`: WWF sets the owner does not have (built 23 Dec 2026)
+
+- **List** `data/wwf/wwf.csv`, **180 rows**: only the sets the owner is missing, from the owner's Excel (539 rows 1983-2014).
+  Own file on the owner's wish. Columns as in §5b. In the Excel **"T" = owned as a set, "MS" = owned as a mini sheet, "il am" = owned; no mark = missing**
+  (corrected by the owner, 23 Dec 2026: before that, T and MS had been read as the kind of set and 539 rows were searched). The remarks below about
+  numbers and prices were made on the longer list, some of those sets are not in it any more.
+- **Max price** (owner): 25 % of the price, at least 1 EUR, also under 2 EUR (`price_share`; the other lists use the full price there).
+  No price (5 rows): up to 5 EUR. No 6 EUR limit. Prices are the owner's, `price_from` = `WWF list`.
+- **27 rows have no Michel number**, 16 more have a `?` (mostly 2008-2013): matched by country + exactly one year in the title, the year of issue + a WWF
+  word (`match_by_year`, `title_words`; owner agreed). Own section in the e-mail, "check the set". Rows with a number need the number in the title.
+- `type` = `sheet`: titles with Kleinbogen / sheet words are accepted too, for all other rows they are left out.
+- Read differently from the Excel (column `check`): Nicaragua 2627-2630, Kyrgyzstan 750-753 (owner agreed).
+- **Checked with dealers** (23 Dec 2026): the owner's prices are typically 1.33 x freestampcatalogue.de (240 sets) and 1.5 x
+  briefmarken-versand-welt.de (40 sets); not checked in Michel, prices left as they are. 257 numbers confirmed there.
+- **Numbers checked with a second source** (23 Dec 2026): 24 numbers had been corrected or added from freestampcatalogue.de. 19 confirmed
+  elsewhere; Azerbaijan 2005 and Dominica 2005 went back to the owner's numbers, Northern Cyprus 2010 became 684-687; Malawi 2009 is
+  disputed (819-822 or 814-817, so it has a `?`), Indonesia 2010 has one source only. Sources in column `check`; not checked in Michel.
+  A `?` behind the number: found by the number **or** by country + year. At least 5 wrong numbers in the Excel were Stanley Gibbons
+  numbers. birdtheme.org lists Michel and SG side by side (birds only); freestampcatalogue.de stops automatic reading after about 30 pages.
+- **All bird sets compared with birdtheme.org** (23 Dec 2026): Antigua 2009 and Iran 2007 corrected, 21 missing numbers added with a `?`.
+  Four Excel numbers were Scott numbers ("--2039", "678 a-d", "3654 a-d", "1482a-d"): Togo 2006, St. Kitts 2007, Grenada 2007, Turks and
+  Caicos 2007 corrected. "Netherlands 1992, Antilles White-tailed Deer" is now Netherlands Antilles.
+- **Two rows for three sets** (owner agreed): Falkland Islands 1991, Solomon Islands 1993 and St. Helena 1993 are part of a longer Michel
+  set, so the full set (538-543, 835-840, 597-602) has a row of its own, same price.
+- **Country names:** `config/wwf_countries.json` on top of the football and Olympic files; no host countries here. Mass-issue
+  countries stay in (they are in the owner's list). `Kongo` without more = both Congos. Petite Martinique = Grenada Grenadines.
+- Not run against real eBay yet: read `result:` and "categories of the unclear ones" after the first run.
+
+---
+
+## 5e. Job `wwf_delcampe`: the same list on Delcampe (built 23 Dec 2026)
+
+- **Owner's wish:** the 3 cheapest offers of each set, whatever catalogue the seller uses; "search for year and country and be sure it
+  is WWF". Separate e-mail, one block per set, new offers only. `scripts/sslib/delcampe.py` reads, `offers.py` matches.
+- **Rules for reading, keep them:** robots.txt allows category pages and forbids the search pages (read again in every run); own honest
+  User-Agent, no login, 5 s between pages, only when the owner starts it, cheapest first and stop above the highest max price (about 40 pages of 240).
+  Delcampe shows only the first 10,000 offers of a list (empty page after that); sorted by price that was 18.80 EUR on 23 Dec 2026. 401 / 403 / 429 or a page without offers = stop at once, never work around a
+  block. Delcampe's charter does not name programs, but 12.1 asks for written permission for use beyond the normal functions; the
+  owner was told and decided to build it. If Delcampe blocks or objects, drop the job.
+- **Prices:** Delcampe shows the currency of the visitor's country (dollars for GitHub). Converted with the ECB's daily rates
+  (free, official); 1.5 % tolerance at the max price because Delcampe's rate differs a little.
+- **Matching:** see the head of `offers.py`. Michel number exact, else country + exactly one year. Yvert / Scott / SG numbers are not
+  compared, only the count of stamps in their range. Another Michel number = left out, unless the row's own number has a `?` or is empty.
+- An offer with neither a Michel number nor "WWF" in the title counts only when the set has no surer offer, and the e-mail says so.
+- Offers still online stay in `data/sent_items.json`, so an old offer is never "new" again. A lower price for the same offer is not e-mailed again.
+- **"Send everything again"** (checkbox at Run workflow, `SEND_AGAIN=1`, only this job): e-mails all matches of this run; the list of
+  e-mailed offers is kept, so the next normal run sends only new ones.
+- Box "Only this seller" (owner, 25 Dec 2026; `delcampe_seller.py`, env `SELLER`): link of an offer, shop or member. The number of the member is read from
+  that page, then the WWF category is read with the site's own filter `seller_ids[]` (robots.txt allows it; it forbids only the search pages). The page must have the
+  filter box with that number, else stop. Over the max price = marked; no state is saved. Tried on the real site 25 Dec 2026.
+- Words in many languages: `config/scanner.json` (job `wwf_delcampe`); country names: `config/delcampe_countries.json` (not used by eBay jobs).
+- **Tried on the real site** (23 Dec 2026, from the build session, not from GitHub): 41 pages, 9,840 offers, no block, 261 matches,
+  176 rows for 88 of the 180 rows of the list (first e-mail; later ones only have what is new). 70 rows do not say that the set is complete.
+  Titles without a year or Michel number are not found. **Delcampe let GitHub's server in** on 23 Dec 2026 (owner's run with the old list: 862 matches).
+
+---
+
+## 5f. Job `stickers`: missing Panini stickers (built 24 Dec 2026)
+
+`scripts/sslib/stickers.py` (titles), `sticker_job.py` (search, prices), `config/stickers.json` (sites, searches, limits, words), `data/stickers/panini.csv`.
+**Owner's rules, 24 Dec 2026** (ask before changing):
+- Euro 84, Mexico 86, Italia 90; daily on ebay.at and ebay.it; categories from the owner's links.
+- Max per sticker: normal under 5 / 3 / 2.50 €; badges 10 €; important players 7 € (column `important`); lots with known numbers 4 / 2.50 / 2.50 € per
+  sticker **the owner misses**; lots without numbers 1.50 € per sticker. Shipping is not counted.
+- No "choose your sticker" offers. Only unused with back; not said in the title = shown as "BACK UNCLEAR".
+
+Facts: the list comes from the owner's album photos (have / missing) and the ahenning.de checklists (names; clear spelling mistakes corrected; names of
+stickers the owner has may still contain some). Euro 84 posters 9-17: names from listings, less certain. 258 / 427 / 448 stickers; other editions
+(for example 345 stickers for Italia 90) have other numbers: the name check catches them only when a name is in the title.
+- Every run reads all offers (no cutoff), so lower prices are seen; `sent_items.json` keeps offers out that were e-mailed, as long as they are online.
+- The filter `buyingOptions` asks for auctions too. **The other eBay jobs do not send it; eBay may then leave out pure auctions** (not verified).
+- First real run 24 Dec 2026: 14,501 offers, 604 matches, no error: categories, filters and description call work. The owner found 4 wrong ones from the
+  "France 84" and "Euro 84" searches. Now Euro / EM / Europei must stand at the year, another tournament's year leaves the offer out, card brands and
+  autographs are excluded, titles with only a number have their own section, `max_pages` is 50 (one search had 5,670 offers).
+- Box "Only this seller" (owner, 24 Dec 2026; `sticker_seller.py`, env `SELLER`): both sites, one search per album (`seller_query`), all categories, any location, everything the owner misses,
+  over the limit = marked; no state is saved. The box takes the link of an offer (the
+  API tells its seller), an eBay name, or a shop in `shops`. A shop name is often not the eBay name: eBay then ignored the filter and returned everybody's
+  offers (24 Dec 2026), so one page is read first; name unknown = stop, name sure from an offer = read all and use only this seller.
+- **Not verified:** the filter `sellers:{name}` with a right name, `get_item_by_legacy_id`, the shipping header `X-EBAY-C-ENDUSERCTX`, `itemGroupType` / `itemGroupHref` for offers with variations.
+- Not found: titles without "Panini", without an album name + year, cities / stadiums / team photos without a number.
+
+---
+
+## 5g. Job `olympic_delcampe` (built 25 Dec 2026)
+
+`scripts/sslib/delcampe_olympic.py`, reading and matching as `wwf_delcampe` (§5e), words from there (`words_from`) plus `more_exclude_words`.
+- **Owner's wish:** like WWF on Delcampe: all, one seller, or a time interval ("1946-1960"). "Everything" is started only after short searches by years, and
+  must use the last time these years were searched: `docs/data/olympic_delcampe.json` (bot state, never in a zip) has, for each Games, the
+  years and time of the searches, and since when each row of the list is known. A Games is covered when every set near it was; then only the site's filter
+  `started_days` is used. Written only after the e-mail went out; Games not reached or stopped by an error are not in it.
+- Facts (25 Dec 2026): 128,164 offers in 64 categories, 480 per page possible, 14,494 unclassified. The page of all Games shows no offers itself; for one seller
+  `.../olympic-games/search?seller_ids[]=` is used (robots.txt allows it, it forbids `/collectables/search`).
+- Many sellers offer single stamps of a set: `per_unsure` 1 = only one offer that does not say it is complete, beside the 3 cheapest complete ones.
+- The category in the link of an offer tells the Games: used to tell sets of one country and year apart (`narrow_games`).
+
+## 6. Files
+
+| path | what |
+|---|---|
+| `scripts/scan.py` | one run: time gate, token, jobs, e-mail, health, run log |
+| `scripts/import_wantlist.py` | Excel → `data/wantlist/<country>.csv` |
+| `scripts/sslib/` | library, one module per concern, **max 400 lines each (test)**; see `scripts/sslib/README.md` |
+| `config/scanner.json` | marketplace, words, theme rules, jobs |
+| `config/countries.json` | country key → label, `category_id`, optional `search` word, `after_year`, `after_michel` |
+| `data/wantlist/`, `data/catalogue/`, `data/owned/` | the owner's lists (read only) |
+| `data/collection/my_collection.csv` | what the owner has, from album photos (read only, used by `olympic`, `football`, `wwf` and `wwf_delcampe`) |
+| `data/olympic/europe.csv`, `config/olympic_countries.json` | list and country names of job `olympic` |
+| `data/football/world.csv`, `config/football_countries.json` | the same for job `football` |
+| `data/wwf/wwf.csv`, `config/wwf_countries.json` | the same for jobs `wwf` and `wwf_delcampe` |
+| `data/stickers/panini.csv`, `config/stickers.json` | list and rules of job `stickers` |
+| `config/delcampe_countries.json` | French, Italian, Spanish, Dutch ... country names, job `wwf_delcampe` only |
+| `data/sent_items.json` | e-mailed item IDs per job (bot state) |
+| `docs/index.html` + `docs/data/{runs,health,catalogue}.json` | dashboard + bot state |
+| `.github/workflows/scan_romania.yml`, `scan_motifs.yml`, `scan_wanted.yml`, `scan_newer.yml`, `scan_olympic.yml`, `scan_football.yml`, `scan_wwf.yml` | (only romania of these is scheduled, the others on request with their old times commented out) one workflow per job (`JOB=romania/motifs/wanted/newer`), 15 min apart: 09:05 / 09:20 / 09:35 / 09:50 Vienna (crons at :05/:20/:35/:50 07 and 08 UTC; scan.py runs only the first at/after 09:00 Vienna, once a day **per job**); same concurrency group `stamp-scan-state` so they never commit at once; manual run always runs (`FORCE_RUN=1`); checkout with `ref`, so a run that waited has the newest state files; commits only `data/sent_items.json` and `docs/data/` |
+| `.github/workflows/scan_wwf_delcampe.yml` | job `wwf_delcampe`: on request, checkbox `send_again` (also in `scan_stickers.yml`); takes about 5 minutes; no eBay secrets |
+| `.github/workflows/scan_stickers.yml` | job `stickers`: daily 09:40 Vienna, same pattern as `scan_romania.yml` |
+| `.github/workflows/scan_olympic_delcampe.yml` | job `olympic_delcampe`: boxes years, seller, send again; no eBay secrets; up to 140 minutes |
+| `.github/workflows/tests.yml` | pytest on push |
+
+Secrets: `EBAY_CLIENT_ID` (Production App ID), `EBAY_CLIENT_SECRET` (Cert ID), `EMAIL_FROM`,
+`EMAIL_PASSWORD`, `EMAIL_TO`. E-mail: `smtp.agentmail.to:465` SSL, same as Portfolio-Manager
+(AgentMail: user = inbox address, password = API key, From must be that inbox).
+**Logs are public:** never log keys, tokens, e-mail addresses or response bodies. eBay's short
+token error code (e.g. `invalid_client`) is logged; the owner does **not** want the mail server's
+reply logged.
+
+---
+
+## 7. History and open points
+
+- eBay works: keys accepted; categories 47169, 139790, 162069, 4742 return results; category-only
+  and OR searches work as documented. First real run (old search setup) found Romania 3, Motifs 100.
+- **E-mail works** since the evening of 19 Dec 2026 (runs log `ok`, matches are marked as sent).
+- First `newer` run (21 Dec 2026): 0 matches; one search read only the newest 2,000 of about 32,600
+  Belgian listings, so it now searches per year and logs why listings are left out (`result:`). Second run: 835 listings read, 14 matches, but all themes;
+  the owner wants football and Olympics only, so a theme filter was added.
+- **"never hinged" fixed** (23 Dec 2026): the eBay jobs other than `romania` threw out "mint never hinged", "ohne Falz" and "falzlos" as
+  hinged. `matching.used_re` now reads them as unused; `tests/test_never_hinged.py`. Listings skipped before are not searched again.
+- **Not verified:** a word plus an OR group in one query (`Bosnien (postfrisch, …)`) — check the
+  first run's log for the Bosnia search; Bosnia in Europe can also return Serbian Republic /
+  Croatian post (Mostar) listings with other Michel numbers (possible false matches; the e-mail
+  shows the title).
+- **Known limit:** the first run reads at most 10 pages × 200 newest listings per search (offset
+  limit of the Browse API around 10,000 — not verified). For `romania` and `motifs`, older listings beyond
+  that are never checked. `wanted` searches each new row once by its number in all listings online.
+- The last full zip reset the state files (harmless then: nothing had been sent); never again.
+- eBay developer account: production keyset needs the marketplace account-deletion exemption
+  (no eBay user data stored).
+
+---
+
+## 8. Tests and mutation check
+
+- `python -m pytest tests -q` — 840 tests. **The owner edits the lists by hand: no test may expect a certain price, row or
+  number of rows in them** (owner, 23 Dec 2026). Whole runs use the fixed lists in `tests/conftest.py`; the real lists are only
+  checked for being readable and for the price rules. `tests/conftest.py` fails any test that uses the network
+  (HTTP or SMTP) and redirects every state file `data/catalogue` and `data/owned` to a temp folder.
+- Matching tests use invented titles in ebay.at style; replace with real seller titles over time.
+- Mutation check used in the build session (78 mutations, and 65 for job `olympic`, on 22 Dec 2026; 107 for `football` and `olympic` together and 92 for `wwf_delcampe` on 23 Dec 2026 and 30 for its seller box, 60 for `olympic_delcampe` on 25 Dec 2026; 143 for `stickers` on 24 Dec 2026; all caught): a script with a list of
+  `(file, old text, new text)` tuples; for each it replaces the text once (must occur exactly once),
+  runs `pytest -x -q`, expects a failure, restores the file. Write a new one for new rules; it is
+  not in the repo.
