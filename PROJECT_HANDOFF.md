@@ -50,7 +50,7 @@ fundamentals + market_sentiment + macro_calendar), `saturday_summary.yml` (Sat 1
 
 ## 3. Status — VERIFY FIRST
 
-Delivered last: **`Portfolio-Manager-changes-v16.zip`** (review fixes, on top of the `main` uploaded 25 Dec = v15 applied; one file to delete). Before that: **`Portfolio-Manager-changes-v15.zip`** (sentiment rebuild, currency effect, test guard; cumulative
+Delivered last: **`Portfolio-Manager-changes-v19.zip`** (only the files changed since v16, contains v17 + v18; needs v16 applied first). Before that: **`Portfolio-Manager-changes-v15.zip`** (sentiment rebuild, currency effect, test guard; cumulative
 since the uploaded `main` of 13 Dec = v11: contains v12–v14 too; nothing to delete). Before that v14 (30 holdings
 per ETF + SXRV.DE removed), v13 (revenue fix), v12 (earnings alerts). Before that `Portfolio-Manager-changes-v12.zip`
 (earnings alerts, 8 files, on top of v11). v11 was confirmed applied on 13 Dec (204 passed on the uploaded `main`). Before that:
@@ -63,7 +63,7 @@ them all. **It is not known whether the owner has applied v10.** Check in the re
       exist; `tests/fixtures/` has `ishares_eunk.xls`, `ishares_qdve.xls`, `ssga_spyy.xlsx`,
       `fundamentals_sample.json`; `docs/index.html` contains no `function calcScore`.
 - [ ] Deleted: `docs/data/week_open.json`, `scripts/pmlib/pmlib_README.md`.
-- [ ] `python -m pytest tests -q` → expected **314 passed** with v16, 261 with v15, 239 with v14, 231 with v13 (222 with v12, 204 with v11, 193 with v10 only).
+- [ ] `python -m pytest tests -q` → expected **353 passed** with v19, 314 with v16, 261 with v15, 239 with v14, 231 with v13 (222 with v12, 204 with v11, 193 with v10 only).
 - [ ] v13, after the next Fundamentals run: Market Intelligence → Revenue vs Net Income shows bars again
       (tooltip "gross profit + cost of revenue"); stocks without those rows (probably ALV.DE) say
       "Revenue not available from Yahoo". If NO stock has revenue, the health banner says so.
@@ -280,8 +280,30 @@ Verified by running the old browser `calcScore` on the real data. Findings and f
 - **Tests:** `tests/test_review_dec25.py`. `test_snapshot_etf_rows_get_the_estimate` used fixed dates and
   failed from late Dec on.
 - **Deleted:** `docs/data/ratings_history.json` (nothing reads it).
-- **Open, owner decides:** (1) movement baseline: digest really runs ~11–13 UTC, so "vs morning" is vs midday; (2) public
-  weights with 2 decimals; (3) Configure tab starts empty and its JSON drops the news settings.
+- Movement baseline: decided in v19.
+
+### v17 + v18 (25 Dec) — owner chose A, D, F + score fixes 1–3
+- **A** Portfolio vs world index (`public_data.BENCHMARK` = SPYY.DE, `portfolio.benchmark`).
+- **D** Day change in EUR: `performance.day_change` (`chg_day_pct`, `fx_day_pct`; FX move since the previous close), in snapshot
+  and fundamentals; `change_pct` stays in the trading currency (e-mails, stale check).
+- **F** ETF overlap: `pmlib/etf_overlap.py`, `snapshot.etf_overlap`; full lists only in memory.
+- **Score validated first:** arithmetic right; P/E = price / EPS for 22 of 24 (INTC forward P/E, SMSN.L wrong); inputs ±5 % move most
+  scores 0–4 points; quality saturates (mean 76), value is low for nearly all (mean 30). No evidence of predictive power (no history).
+- **Score fixes:** (1) `contradiction()` → no score; (2) `fetch_margin_history` (average margin of 3–5 years in margin and P/E);
+  (3) groups High / Middle / Low instead of a ranked number. Same group → sorted by ticker.
+- **Check after the first Fundamentals run:** the log line says "average margin: n years" per stock. If it says "not available" for all,
+  Yahoo has no yearly statements and fix 2 has no effect (could not be checked from the sandbox).
+- **Public weights and exposure rounded to 1 decimal** (`public_data.WEIGHT_DECIMALS`; owner: yes): with 2 decimals the whole share counts
+  could be worked out from the public prices.
+- **Configure tab removed** (owner's choice): tickers are changed in `portfolio_config.json`.
+- Tests: `tests/test_v17_features.py`.
+
+### v19 (25 Dec) — movement alerts vs the previous close (owner's choice)
+- Why: the digest set the baseline, but its first run of the day came after 08:00 UTC (EU open) on 29 of 32 weekdays and after 14:30 UTC
+  (US open) on 14, so moves at the open never alerted.
+- `check_movements`: move = `chg_day_pct` (EUR incl. currency, else `change_pct`). `last_closes` in the config marks a new trading day
+  (then nothing counts as already alerted). The digest no longer writes `last_prices`. `morning_prices` is removed on the next run.
+- Expect more alerts than before; a move can already be in the digest.
 
 **New / changed test files (v6–v10):** `test_top_movers_1w.py`, `test_etf_breakdown.py`,
 `test_country_region.py`, `test_scores.py`; updated `test_option_a_privacy.py`,

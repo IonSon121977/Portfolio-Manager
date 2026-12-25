@@ -28,8 +28,8 @@ Cron schedules are in UTC; the times below are CET (winter time).
 
 | Workflow | Schedule (CET) | What it does |
 |---|---|---|
-| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning price baseline, morning digest e-mail with news, earnings alerts (next 2 days) |
-| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the morning baseline, 52W high/low alerts, earnings alerts (next 2 days), broker ratings, analyst consensus, news per ticker |
+| **Price Digest** (`price_digest.yml`) | 06:03 Mon–Fri | Snapshot of all tickers, ETF holdings, morning digest e-mail with news, earnings alerts (next 2 days) |
+| **Movement & Intelligence** (`movement_check.yml`) | 08:41, 10:42, 12:41, 15:41, 18:41, 20:11 Mon–Fri | Fresh snapshot, movement alerts vs. the previous close, 52W high/low alerts, earnings alerts (next 2 days), broker ratings, analyst consensus, news per ticker |
 | **Fundamentals Update** (`fundamentals.yml`) | 07:16, 09:05, 11:04, 14:04, 16:04, 18:04 Mon–Fri | Fundamentals per stock (incl. the next earnings date), then `market_sentiment.py` and `macro_calendar.py` |
 | **Saturday Summary** (`saturday_summary.yml`) | 10:02 Saturday | Weekly summary e-mail (week change, top movers, next-week calendar), 4-week earnings + dividend calendar for the dashboard |
 | **Deploy Pages** (`deploy.yml`) | On push to `docs/`, or triggered by the workflows above | Publishes the dashboard to GitHub Pages |
@@ -69,6 +69,7 @@ scripts/
     public_data.py          #   what may go into the public files (% only) + EUR values back for e-mails
     exposure.py             #   exposure in %: companies (direct + via ETF top-30), sector, currency
     etf_breakdown.py        #   sector / currency (/ country) split of a whole ETF (all holdings)
+    etf_overlap.py          #   overlap of two ETFs from their full holdings lists
     etf_geo.py              #   country names, region, MSCI market; iShares country allocation
     performance.py          #   1-week / 1-month change in EUR (daily closes + that day's FX rate)
     weekly_changes.py       #   "What changed this week": weekly state, comparison, e-mail section
@@ -102,7 +103,7 @@ docs/
 
 webapp/                     # Separate Next.js app (see below) - not built or deployed by any workflow
 tests/                      # pytest suite + a real iShares workbook as fixture
-portfolio_config.json       # Tickers, names, ISINs, alert settings, last/morning prices (share counts: HOLDINGS secret)
+portfolio_config.json       # Tickers, names, ISINs, alert settings, prices and closes of the last movement check (share counts: HOLDINGS secret)
 requirements.txt            # Python dependencies for all workflows
 ```
 
@@ -111,7 +112,8 @@ requirements.txt            # Python dependencies for all workflows
 ## 📈 Dashboard Tabs
 
 ### 🏠 Dashboard
-- Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public)
+- Portfolio change in %: today, 1 week, 1 month (no EUR total — the dashboard is public). All three include currency moves; "today" = since the previous close (hover a day cell for price / currency). E-mails still show the day change in the trading currency
+- **Portfolio vs world index:** the same three figures next to SPYY (MSCI ACWI) and the difference in points. It uses today's holdings for the whole period, because purchases and sales are not known; SPYY itself is part of the portfolio
 - Per-holding table: live price, day change %, **1-week and 1-month change %** (in EUR, vs. the close on the last trading day on/before 7 days / 1 month ago, converted with that day's exchange rate — so currency moves are included), weight (% of the portfolio; "—" for watchlist entries), analyst mean target, upside %
 - **Currency effect:** hover a 1W / 1M cell to see it split into the price change in the trading currency and the currency effect ((1 + change in EUR) = (1 + price) × (1 + currency)). For ETFs the currency effect is **estimated** from the currencies of their holdings (iShares / SSGA currency split, currencies ≥ 0.5 % of the fund priced against EUR, cash and smaller currencies count as 0; the tooltip shows the % of the fund covered). Under the portfolio's 1W / 1M change the same split for the whole portfolio
 - Reload button + last-updated timestamp
@@ -119,6 +121,9 @@ requirements.txt            # Python dependencies for all workflows
 - **Data health banner** under the tabs whenever a data source looks broken (see [Data health](#-data-health))
 
 ### 📊 Stock Scores (QVM)
+- **A rough sorting aid, not a forecast:** shown as a group — High (65+ points), Middle (50–64), Low (below 50) — plus the three parts. Nothing shows that it predicts returns
+- **No score** when Yahoo's figures contradict each other (its trailing P/E differs more than 10 % from price ÷ earnings per share, e.g. SMSN.L)
+- **Profit margin and P/E use the average margin** of the last 3–5 full years (profits ÷ revenues; P/E = price/sales ÷ that margin), so a record year does not look excellent and cheap at once. With fewer than 3 complete years on Yahoo: last 12 months, as before; the breakdown names which one was used
 - Quality-Value-Momentum score (0–100) for **single stocks** (ETFs are not scored), calculated by the Fundamentals job in `scripts/pmlib/scores.py` and stored in `fundamentals.json`; the dashboard only displays it
 - Quality 40 %: ROE, profit margin, gross margin, revenue growth, debt/equity, current ratio (quick ratio shown, not scored)
 - Value 35 %: P/B, P/E (loss = 0 points; Yahoo's forward P/E is used when it has no trailing one, and is labelled "P/E Ratio (forward)" in the breakdown), FCF yield, P/S
@@ -168,6 +173,8 @@ requirements.txt            # Python dependencies for all workflows
 - By country: direct positions (Yahoo, headquarters), SPYY (every holding, SSGA "trade country"), iShares ETFs (top countries from the "Portfolioallokation" tab, issuer's seat; the rest is "ETF other countries"); QDVE publishes no countries and is counted as United States by a fixed rule (`FIXED_COUNTRY` in `etf_geo.py`, noted on the dashboard)
 - By region (continent) and by market (MSCI Developed / Emerging, with regions under each), grouped from the countries; MSCI list as of the June 2026 review (Greece moves to Developed in May 2027 — one line in `etf_geo.py`)
 
+- **ETF overlap:** share of two ETFs invested in the same companies (sum of the smaller weights), from the full holdings lists (the top 30 alone would show 0.5 % instead of about 13 % for SPYY / EUNK). Companies are matched by name, so it is a minimum. If a list cannot be downloaded, the last value stays, with its date
+
 ### 🗂 ETF Holdings
 - Top 30 holdings per ETF with proportional weight % bar
 - A **source line** under each ETF shows where the list came from and its date (e.g. `Source: iShares, as of 2026-12-03`); it turns amber for a partial list (yfinance top 10) or cached data older than 7 days
@@ -188,10 +195,8 @@ requirements.txt            # Python dependencies for all workflows
 - **Stock Splits**: next week
 - **Macro Event Calendar**: ECB decision + press conference, FOMC, US CPI, US NFP, Eurozone HICP — next 4 weeks, filterable by All / High Impact / EUR / USD / GBP
 
-### ⚙ Configure
-- Add/remove stocks and ETFs via form UI (ticker, name, ISIN — share counts are set in the `HOLDINGS` secret)
-- Starts empty (it does not load the current portfolio) and generates a complete file with the default alert settings: compare it with the existing `portfolio_config.json` before you replace that
-- Download updated `portfolio_config.json`
+### Changing tickers or settings
+There is no settings page (the Configure tab was removed in Dec 2026: it started empty, and its file would have overwritten the news settings). Edit `portfolio_config.json` on GitHub: add or remove a block `{"ticker": …, "name": …, "isin": …}` under `stocks` or `etfs`; the alert threshold is `movement_threshold_pct`. Share counts go into the `HOLDINGS` secret.
 
 ---
 
@@ -202,7 +207,7 @@ All emails are sent via SMTP through AgentMail (`smtp.agentmail.to`, fixed in `p
 | Alert | Trigger |
 |---|---|
 | Morning Digest | Mon–Fri 06:03 CET — snapshot + top movers + news headlines |
-| Movement Alert | A ticker moves ±3% (`movement_threshold_pct` in `portfolio_config.json`) from the morning baseline — checked 6× per day |
+| Movement Alert | A ticker moves ±3% (`movement_threshold_pct` in `portfolio_config.json`) from the **previous close** (in EUR, incl. currency) — checked 6× per day, independent of when GitHub starts the runs. One alert when the limit is crossed, another after each further 1 % since the last check; every trading day starts fresh. Bitcoin's day changes at midnight UTC |
 | Rating Change | New broker upgrade/downgrade (not seen before, dated within the last 2 days; plain reiterations are ignored) - US stocks, yfinance |
 | Consensus Change | A stock's analyst consensus grade flips (Buy / Hold / Sell) since the previous run — all stocks incl. watchlist, all exchanges; one e-mail per run listing every change |
 | 52W High/Low | Ticker within 0.5% of its 52-week high or low — once per day per ticker, and not again while its price has not changed (holidays, weekends) |
@@ -275,7 +280,7 @@ npm run dev
 
 - All API keys and SMTP credentials are stored as GitHub Secrets — never committed to the repo.
 - The dashboard password is a client-side check in `docs/index.html` (stored in `sessionStorage` after login). It only hides the page; it does not protect the data.
-- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts and no EUR amounts** — only prices, % changes and % weights.
+- The repository, GitHub Pages and the Actions logs are public, so `portfolio_config.json`, every file in `docs/data/` and every log line can be read by anyone. They therefore contain **no share counts and no EUR amounts** — only prices, % changes and % weights. Weights and the exposure view have **one decimal**: with two, whole share counts and the portfolio value could be worked out from the public prices. This makes it much harder, not impossible: the portfolio's % change is public too, and older commits keep the old two-decimal weights.
 - **Share counts live only in the `HOLDINGS` secret** (`{"TICKER": shares, …}`; tickers not listed = watchlist). Workflows read it while they run; when the config is saved, share counts are left out. If the secret is missing or not valid JSON, the share counts are still read from `portfolio_config.json` (nothing breaks) and the data-health banner warns that they are public.
 - The e-mails (private) still show shares and EUR values. Older commits in the git history still contain the share counts and EUR values that were stored before.
 - The e-mail addresses come only from the `EMAIL_FROM` / `EMAIL_TO` secrets. When a workflow saves `portfolio_config.json`, the e-mail fields are written empty; older commits in the git history still contain the addresses that were stored before.
