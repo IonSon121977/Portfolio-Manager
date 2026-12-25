@@ -4,7 +4,7 @@
       "ticker": "MSFT",
       "name": "Microsoft Corporation",
       "isin": "US5949181045",
-      "timestamp": "2026-12-25T20:26:55.390905",
+      "timestamp": "2026-12-25T20:51:08.502007",
       "price_native": 466.63,
       "prev_close": 460.21,
       "currency": "USD",
@@ -185,12 +185,21 @@
           "value_usd": 0
         }
       ],
+      "margin_history": {
+        "margin_pct": 37.0,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": 40.13,
       "chg_12m_pct": 5.25,
+      "chg_day_pct": 1.28,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 62,
+        "total": 59,
+        "group": "Middle",
         "quality": 91,
-        "value": 26,
+        "value": 18,
         "momentum": 66,
         "coverage": {
           "used": 13,
@@ -208,8 +217,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 41.17,
+              "label": "Profit Margin (4-year average)",
+              "value": 37.0,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -266,12 +275,12 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 24.35,
-              "points": 18,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 27.03,
+              "points": 10,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 18-25"
+              "reason": "P/E 25-35"
             },
             {
               "label": "FCF Yield",
@@ -331,7 +340,7 @@
       "ticker": "ENR.DE",
       "name": "Siemens Energy AG             N",
       "isin": "DE000ENER6Y0",
-      "timestamp": "2026-12-25T20:26:57.531106",
+      "timestamp": "2026-12-25T20:51:09.979492",
       "price_native": 136.84,
       "prev_close": 132.7,
       "currency": "EUR",
@@ -431,12 +440,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 1.24,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -16.29,
       "chg_12m_pct": 13.33,
+      "chg_day_pct": 3.12,
+      "fx_day_pct": 0.0,
       "score": {
-        "total": 49,
-        "quality": 68,
-        "value": 36,
+        "total": 44,
+        "group": "Low",
+        "quality": 63,
+        "value": 26,
         "momentum": 38,
         "coverage": {
           "used": 13,
@@ -454,12 +472,12 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 8.55,
-              "points": 9,
+              "label": "Profit Margin (4-year average)",
+              "value": 1.24,
+              "points": 4,
               "max": 20,
               "status": "ok",
-              "reason": "Moderate (5-10%)"
+              "reason": "Thin margin (<5%)"
             },
             {
               "label": "Gross Margin",
@@ -512,12 +530,12 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 31.31,
-              "points": 10,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 209.68,
+              "points": 0,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 25-35"
+              "reason": "P/E > 50"
             },
             {
               "label": "FCF Yield",
@@ -577,7 +595,7 @@
       "ticker": "GOOG",
       "name": "Alphabet Inc.",
       "isin": "US02079K1079",
-      "timestamp": "2026-12-25T20:26:58.624569",
+      "timestamp": "2026-12-25T20:51:10.728859",
       "price_native": 289.2,
       "prev_close": 285.5,
       "currency": "USD",
@@ -758,12 +776,21 @@
           "value_usd": 90000
         }
       ],
+      "margin_history": {
+        "margin_pct": 27.25,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -10.45,
       "chg_12m_pct": 0.84,
+      "chg_day_pct": 1.18,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 59,
+        "total": 54,
+        "group": "Middle",
         "quality": 100,
-        "value": 34,
+        "value": 20,
         "momentum": 28,
         "coverage": {
           "used": 13,
@@ -781,8 +808,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 50.03,
+              "label": "Profit Margin (4-year average)",
+              "value": 27.25,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -839,12 +866,12 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 15.1,
-              "points": 24,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 27.71,
+              "points": 10,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 12-18"
+              "reason": "P/E 25-35"
             },
             {
               "label": "FCF Yield",
@@ -904,7 +931,7 @@
       "ticker": "ANET",
       "name": "Arista Networks, Inc.",
       "isin": "US0404132054",
-      "timestamp": "2026-12-25T20:26:59.647013",
+      "timestamp": "2026-12-25T20:51:11.517167",
       "price_native": 234.54,
       "prev_close": 231.83,
       "currency": "USD",
@@ -1085,10 +1112,19 @@
           "value_usd": 59506683
         }
       ],
+      "margin_history": {
+        "margin_pct": 37.35,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 50.2,
       "chg_12m_pct": 97.42,
+      "chg_day_pct": 1.05,
+      "fx_day_pct": -0.12,
       "score": {
         "total": 67,
+        "group": "High",
         "quality": 100,
         "value": 7,
         "momentum": 97,
@@ -1108,8 +1144,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 39.97,
+              "label": "Profit Margin (4-year average)",
+              "value": 37.35,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -1166,8 +1202,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 62.88,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 66.72,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -1231,7 +1267,7 @@
       "ticker": "IFX.DE",
       "name": "INFINEON TECHNOLOGIES AG      N",
       "isin": "DE0006231004",
-      "timestamp": "2026-12-25T20:27:00.708249",
+      "timestamp": "2026-12-25T20:51:12.397820",
       "price_native": 49.22,
       "prev_close": 48.675,
       "currency": "EUR",
@@ -1331,12 +1367,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 12.69,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -39.98,
       "chg_12m_pct": 34.04,
+      "chg_day_pct": 1.12,
+      "fx_day_pct": 0.0,
       "score": {
-        "total": 46,
-        "quality": 58,
-        "value": 31,
+        "total": 50,
+        "group": "Middle",
+        "quality": 63,
+        "value": 37,
         "momentum": 48,
         "coverage": {
           "used": 13,
@@ -1354,12 +1399,12 @@
               "reason": "Weak but positive (<10%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 9.25,
-              "points": 9,
+              "label": "Profit Margin (4-year average)",
+              "value": 12.69,
+              "points": 14,
               "max": 20,
               "status": "ok",
-              "reason": "Moderate (5-10%)"
+              "reason": "Good (10-20%)"
             },
             {
               "label": "Gross Margin",
@@ -1412,12 +1457,12 @@
               "reason": "P/B 2.5-4"
             },
             {
-              "label": "P/E Ratio",
-              "value": 43.18,
-              "points": 4,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 30.81,
+              "points": 10,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 35-50"
+              "reason": "P/E 25-35"
             },
             {
               "label": "FCF Yield",
@@ -1477,7 +1522,7 @@
       "ticker": "AIR.PA",
       "name": "AIRBUS SE",
       "isin": "NL0000235190",
-      "timestamp": "2026-12-25T20:27:01.919307",
+      "timestamp": "2026-12-25T20:51:13.357555",
       "price_native": 210.2,
       "prev_close": 210.35,
       "currency": "EUR",
@@ -1577,10 +1622,19 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 6.55,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 7.75,
       "chg_12m_pct": 7.27,
+      "chg_day_pct": -0.07,
+      "fx_day_pct": 0.0,
       "score": {
         "total": 42,
+        "group": "Low",
         "quality": 49,
         "value": 23,
         "momentum": 58,
@@ -1600,8 +1654,8 @@
               "reason": "Good (15-25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 8.05,
+              "label": "Profit Margin (4-year average)",
+              "value": 6.55,
               "points": 9,
               "max": 20,
               "status": "ok",
@@ -1658,8 +1712,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 26.95,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 32.98,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -1723,7 +1777,7 @@
       "ticker": "SIE.DE",
       "name": "SIEMENS AG                    N",
       "isin": "DE0007236101",
-      "timestamp": "2026-12-25T20:27:03.082653",
+      "timestamp": "2026-12-25T20:51:14.245684",
       "price_native": 263.55,
       "prev_close": 259.7,
       "currency": "EUR",
@@ -1823,10 +1877,19 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 10.97,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -3.25,
       "chg_12m_pct": 10.83,
+      "chg_day_pct": 1.48,
+      "fx_day_pct": 0.0,
       "score": {
         "total": 54,
+        "group": "Middle",
         "quality": 62,
         "value": 45,
         "momentum": 52,
@@ -1846,8 +1909,8 @@
               "reason": "Fair (10-15%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 10.18,
+              "label": "Profit Margin (4-year average)",
+              "value": 10.97,
               "points": 14,
               "max": 20,
               "status": "ok",
@@ -1904,8 +1967,8 @@
               "reason": "P/B 2.5-4"
             },
             {
-              "label": "P/E Ratio",
-              "value": 24.56,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 22.06,
               "points": 18,
               "max": 30,
               "status": "ok",
@@ -1969,7 +2032,7 @@
       "ticker": "NVDA",
       "name": "NVIDIA Corporation",
       "isin": "US67066G1040",
-      "timestamp": "2026-12-25T20:27:04.215443",
+      "timestamp": "2026-12-25T20:51:15.118391",
       "price_native": 141.83,
       "prev_close": 140.81,
       "currency": "USD",
@@ -2150,10 +2213,19 @@
           "value_usd": 0
         }
       ],
+      "margin_history": {
+        "margin_pct": 52.28,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -23.22,
       "chg_12m_pct": -17.22,
+      "chg_day_pct": 0.6,
+      "fx_day_pct": -0.12,
       "score": {
         "total": 52,
+        "group": "Middle",
         "quality": 100,
         "value": 32,
         "momentum": 4,
@@ -2173,8 +2245,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 62.53,
+              "label": "Profit Margin (4-year average)",
+              "value": 52.28,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -2231,8 +2303,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 15.23,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 18.0,
               "points": 24,
               "max": 30,
               "status": "ok",
@@ -2296,7 +2368,7 @@
       "ticker": "VH2.DE",
       "name": "Friedrich Vorwerk Group SE    I",
       "isin": "DE000A255F11",
-      "timestamp": "2026-12-25T20:27:05.273014",
+      "timestamp": "2026-12-25T20:51:16.086479",
       "price_native": 85.0,
       "prev_close": 84.15,
       "currency": "EUR",
@@ -2366,12 +2438,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 7.69,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 20.06,
       "chg_12m_pct": 4.94,
+      "chg_day_pct": 1.01,
+      "fx_day_pct": 0.0,
       "score": {
-        "total": 70,
-        "quality": 87,
-        "value": 57,
+        "total": 63,
+        "group": "Middle",
+        "quality": 82,
+        "value": 43,
         "momentum": 60,
         "coverage": {
           "used": 13,
@@ -2389,12 +2470,12 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 16.62,
-              "points": 14,
+              "label": "Profit Margin (4-year average)",
+              "value": 7.69,
+              "points": 9,
               "max": 20,
               "status": "ok",
-              "reason": "Good (10-20%)"
+              "reason": "Moderate (5-10%)"
             },
             {
               "label": "Gross Margin",
@@ -2447,12 +2528,12 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 13.36,
-              "points": 24,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 28.87,
+              "points": 10,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 12-18"
+              "reason": "P/E 25-35"
             },
             {
               "label": "FCF Yield",
@@ -2512,7 +2593,7 @@
       "ticker": "MILDEF.ST",
       "name": "Mildef Group AB",
       "isin": "SE0016074249",
-      "timestamp": "2026-12-25T20:27:06.377547",
+      "timestamp": "2026-12-25T20:51:16.984338",
       "price_native": 296.9,
       "prev_close": 295.8,
       "currency": "SEK",
@@ -2611,12 +2692,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 0.21,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 76.21,
       "chg_12m_pct": 131.24,
+      "chg_day_pct": -0.1,
+      "fx_day_pct": -0.47,
       "score": {
-        "total": 62,
-        "quality": 81,
-        "value": 14,
+        "total": 56,
+        "group": "Middle",
+        "quality": 71,
+        "value": 10,
         "momentum": 97,
         "coverage": {
           "used": 13,
@@ -2634,12 +2724,12 @@
               "reason": "Good (15-25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 11.22,
-              "points": 14,
+              "label": "Profit Margin (4-year average)",
+              "value": 0.21,
+              "points": 4,
               "max": 20,
               "status": "ok",
-              "reason": "Good (10-20%)"
+              "reason": "Thin margin (<5%)"
             },
             {
               "label": "Gross Margin",
@@ -2692,12 +2782,12 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 41.35,
-              "points": 4,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 2257.14,
+              "points": 0,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 35-50"
+              "reason": "P/E > 50"
             },
             {
               "label": "FCF Yield",
@@ -2757,7 +2847,7 @@
       "ticker": "NOK",
       "name": "Nokia Corporation Sponsored",
       "isin": "FI0009000681",
-      "timestamp": "2026-12-25T20:27:07.823399",
+      "timestamp": "2026-12-25T20:51:18.083295",
       "price_native": 8.28,
       "prev_close": 8.29,
       "currency": "USD",
@@ -2857,12 +2947,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 8.15,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -37.22,
       "chg_12m_pct": 38.36,
+      "chg_day_pct": -0.24,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 44,
-        "quality": 50,
-        "value": 38,
+        "total": 48,
+        "group": "Low",
+        "quality": 55,
+        "value": 44,
         "momentum": 44,
         "coverage": {
           "used": 13,
@@ -2882,12 +2981,12 @@
               "reason": "Weak but positive (<10%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 3.75,
-              "points": 4,
+              "label": "Profit Margin (4-year average)",
+              "value": 8.15,
+              "points": 9,
               "max": 20,
               "status": "ok",
-              "reason": "Thin margin (<5%)"
+              "reason": "Moderate (5-10%)"
             },
             {
               "label": "Gross Margin",
@@ -2940,12 +3039,12 @@
               "reason": "P/B 1.5-2.5"
             },
             {
-              "label": "P/E Ratio",
-              "value": 48.71,
-              "points": 4,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 27.61,
+              "points": 10,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 35-50"
+              "reason": "P/E 25-35"
             },
             {
               "label": "FCF Yield",
@@ -3005,7 +3104,7 @@
       "ticker": "MU",
       "name": "Micron Technology, Inc.",
       "isin": "",
-      "timestamp": "2026-12-25T20:27:08.932546",
+      "timestamp": "2026-12-25T20:51:18.865392",
       "price_native": 760.19,
       "prev_close": 771.03,
       "currency": "USD",
@@ -3186,10 +3285,19 @@
           "value_usd": 1495559
         }
       ],
+      "margin_history": {
+        "margin_pct": 41.88,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -33.63,
       "chg_12m_pct": 191.89,
+      "chg_day_pct": -1.53,
+      "fx_day_pct": -0.12,
       "score": {
         "total": 76,
+        "group": "High",
         "quality": 100,
         "value": 60,
         "momentum": 62,
@@ -3209,8 +3317,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 69.31,
+              "label": "Profit Margin (4-year average)",
+              "value": 41.88,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -3267,8 +3375,8 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 6.86,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 11.2,
               "points": 30,
               "max": 30,
               "status": "ok",
@@ -3332,7 +3440,7 @@
       "ticker": "INTC",
       "name": "Intel Corporation",
       "isin": "US4581401001",
-      "timestamp": "2026-12-25T20:27:10.046104",
+      "timestamp": "2026-12-25T20:51:19.641611",
       "price_native": 57.07,
       "prev_close": 58.0,
       "currency": "USD",
@@ -3513,12 +3621,21 @@
           "value_usd": null
         }
       ],
+      "margin_history": {
+        "margin_pct": -4.17,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -54.49,
       "chg_12m_pct": 73.74,
+      "chg_day_pct": -1.72,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 45,
+        "total": 42,
+        "group": "Low",
         "quality": 49,
-        "value": 34,
+        "value": 24,
         "momentum": 54,
         "coverage": {
           "used": 13,
@@ -3536,8 +3653,8 @@
               "reason": "Negative \u2014 destroying equity value"
             },
             {
-              "label": "Profit Margin",
-              "value": -20.09,
+              "label": "Profit Margin (4-year average)",
+              "value": -4.17,
               "points": 0,
               "max": 20,
               "status": "ok",
@@ -3594,12 +3711,12 @@
               "reason": "P/B 2.5-4"
             },
             {
-              "label": "P/E Ratio (forward)",
-              "value": 31.81,
-              "points": 10,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": -121.34,
+              "points": 0,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 25-35 \u2014 forward P/E (analysts' estimate): Yahoo has no trailing P/E"
+              "reason": "Negative earnings (loss)"
             },
             {
               "label": "FCF Yield",
@@ -3659,7 +3776,7 @@
       "ticker": "AMD",
       "name": "Advanced Micro Devices, Inc.",
       "isin": "US0079031078",
-      "timestamp": "2026-12-25T20:27:11.119412",
+      "timestamp": "2026-12-25T20:51:20.454376",
       "price_native": 481.1,
       "prev_close": 487.62,
       "currency": "USD",
@@ -3840,11 +3957,20 @@
           "value_usd": null
         }
       ],
+      "margin_history": {
+        "margin_pct": 7.64,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -4.28,
       "chg_12m_pct": 146.27,
+      "chg_day_pct": -1.46,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 52,
-        "quality": 78,
+        "total": 50,
+        "group": "Middle",
+        "quality": 73,
         "value": 7,
         "momentum": 72,
         "coverage": {
@@ -3863,12 +3989,12 @@
               "reason": "Fair (10-15%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 16.77,
-              "points": 14,
+              "label": "Profit Margin (4-year average)",
+              "value": 7.64,
+              "points": 9,
               "max": 20,
               "status": "ok",
-              "reason": "Good (10-20%)"
+              "reason": "Moderate (5-10%)"
             },
             {
               "label": "Gross Margin",
@@ -3921,8 +4047,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 102.8,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 229.32,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -3986,28 +4112,28 @@
       "ticker": "BTC-USD",
       "name": "Bitcoin",
       "isin": "",
-      "timestamp": "2026-12-25T20:27:12.197193",
+      "timestamp": "2026-12-25T20:51:21.266089",
       "skip": true
     },
     {
       "ticker": "GC=F",
       "name": "Gold",
       "isin": "",
-      "timestamp": "2026-12-25T20:27:12.197237",
+      "timestamp": "2026-12-25T20:51:21.266134",
       "skip": true
     },
     {
       "ticker": "SI=F",
       "name": "Silver",
       "isin": "",
-      "timestamp": "2026-12-25T20:27:12.197275",
+      "timestamp": "2026-12-25T20:51:21.266192",
       "skip": true
     },
     {
       "ticker": "ORCL",
       "name": "Oracle Corporation",
       "isin": "US68389X1054",
-      "timestamp": "2026-12-25T20:27:12.197311",
+      "timestamp": "2026-12-25T20:51:21.266220",
       "price_native": 120.04,
       "prev_close": 117.82,
       "currency": "USD",
@@ -4188,10 +4314,19 @@
           "value_usd": null
         }
       ],
+      "margin_history": {
+        "margin_pct": 21.3,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -16.57,
       "chg_12m_pct": -33.09,
+      "chg_day_pct": 1.76,
+      "fx_day_pct": -0.12,
       "score": {
         "total": 42,
+        "group": "Low",
         "quality": 79,
         "value": 28,
         "momentum": 4,
@@ -4211,8 +4346,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 22.8,
+              "label": "Profit Margin (4-year average)",
+              "value": 21.3,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -4269,8 +4404,8 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 20.48,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 22.72,
               "points": 18,
               "max": 30,
               "status": "ok",
@@ -4334,7 +4469,7 @@
       "ticker": "AMZN",
       "name": "Amazon.com, Inc.",
       "isin": "US0231351067",
-      "timestamp": "2026-12-25T20:27:13.437238",
+      "timestamp": "2026-12-25T20:51:22.042742",
       "price_native": 274.21,
       "prev_close": 273.24,
       "currency": "USD",
@@ -4515,12 +4650,21 @@
           "value_usd": null
         }
       ],
+      "margin_history": {
+        "margin_pct": 6.74,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 27.99,
       "chg_12m_pct": 29.89,
+      "chg_day_pct": 0.23,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 62,
-        "quality": 74,
-        "value": 31,
+        "total": 54,
+        "group": "Middle",
+        "quality": 69,
+        "value": 13,
         "momentum": 87,
         "coverage": {
           "used": 13,
@@ -4538,12 +4682,12 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 16.9,
-              "points": 14,
+              "label": "Profit Margin (4-year average)",
+              "value": 6.74,
+              "points": 9,
               "max": 20,
               "status": "ok",
-              "reason": "Good (10-20%)"
+              "reason": "Moderate (5-10%)"
             },
             {
               "label": "Gross Margin",
@@ -4596,12 +4740,12 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 22.17,
-              "points": 18,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 55.19,
+              "points": 0,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 18-25"
+              "reason": "P/E > 50"
             },
             {
               "label": "FCF Yield",
@@ -4661,7 +4805,7 @@
       "ticker": "AAPL",
       "name": "Apple Inc.",
       "isin": "US0378331005",
-      "timestamp": "2026-12-25T20:27:14.477001",
+      "timestamp": "2026-12-25T20:51:22.765798",
       "price_native": 345.67,
       "prev_close": 342.43,
       "currency": "USD",
@@ -4842,10 +4986,19 @@
           "value_usd": 845942
         }
       ],
+      "margin_history": {
+        "margin_pct": 26.05,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": 33.11,
       "chg_12m_pct": 38.96,
+      "chg_day_pct": 0.83,
+      "fx_day_pct": -0.12,
       "score": {
         "total": 58,
+        "group": "Middle",
         "quality": 81,
         "value": 12,
         "momentum": 87,
@@ -4865,8 +5018,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 27.6,
+              "label": "Profit Margin (4-year average)",
+              "value": 26.05,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -4923,8 +5076,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 38.49,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 40.27,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -4988,7 +5141,7 @@
       "ticker": "HO.PA",
       "name": "THALES",
       "isin": "FR0000121329",
-      "timestamp": "2026-12-25T20:27:15.654461",
+      "timestamp": "2026-12-25T20:51:23.565484",
       "price_native": 283.1,
       "prev_close": 283.2,
       "currency": "EUR",
@@ -5034,10 +5187,19 @@
       "earnings_surprise": [],
       "revenue_earnings_trend": [],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 6.65,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 29.62,
       "chg_12m_pct": 23.84,
+      "chg_day_pct": -0.04,
+      "fx_day_pct": 0.0,
       "score": {
         "total": 52,
+        "group": "Middle",
         "quality": 55,
         "value": 30,
         "momentum": 77,
@@ -5057,8 +5219,8 @@
               "reason": "Good (15-25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 6.55,
+              "label": "Profit Margin (4-year average)",
+              "value": 6.65,
               "points": 9,
               "max": 20,
               "status": "ok",
@@ -5115,8 +5277,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 38.99,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 38.35,
               "points": 4,
               "max": 30,
               "status": "ok",
@@ -5180,7 +5342,7 @@
       "ticker": "ALV.DE",
       "name": "Allianz SE                    v",
       "isin": "DE0008404005",
-      "timestamp": "2026-12-25T20:27:16.787949",
+      "timestamp": "2026-12-25T20:51:24.373984",
       "price_native": 482.6,
       "prev_close": 475.1,
       "currency": "EUR",
@@ -5273,10 +5435,14 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {},
       "chg_6m_pct": 18.55,
       "chg_12m_pct": 23.43,
+      "chg_day_pct": 1.58,
+      "fx_day_pct": 0.0,
       "score": {
         "total": 62,
+        "group": "Middle",
         "quality": 58,
         "value": 61,
         "momentum": 71,
@@ -5419,7 +5585,7 @@
       "ticker": "ASML",
       "name": "ASML Holding N.V. - New York Re",
       "isin": "NL0010273215",
-      "timestamp": "2026-12-25T20:27:17.924631",
+      "timestamp": "2026-12-25T20:51:25.209355",
       "price_native": 1344.54,
       "prev_close": 1365.01,
       "currency": "USD",
@@ -5519,12 +5685,21 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 27.94,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -22.62,
       "chg_12m_pct": 38.9,
+      "chg_day_pct": -1.62,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 58,
+        "total": 55,
+        "group": "Middle",
         "quality": 92,
-        "value": 26,
+        "value": 17,
         "momentum": 48,
         "coverage": {
           "used": 12,
@@ -5545,8 +5720,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 34.13,
+              "label": "Profit Margin (4-year average)",
+              "value": 27.94,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -5603,12 +5778,12 @@
               "reason": "Implausible value from Yahoo \u2014 left out of the score"
             },
             {
-              "label": "P/E Ratio",
-              "value": 33.08,
-              "points": 10,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 46.99,
+              "points": 4,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 25-35"
+              "reason": "P/E 35-50"
             },
             {
               "label": "FCF Yield",
@@ -5668,7 +5843,7 @@
       "ticker": "SU.PA",
       "name": "SCHNEIDER ELECTRIC SE",
       "isin": "FR0000121972",
-      "timestamp": "2026-12-25T20:27:19.094957",
+      "timestamp": "2026-12-25T20:51:26.181606",
       "price_native": 235.85,
       "prev_close": 235.85,
       "currency": "EUR",
@@ -5714,10 +5889,19 @@
       "earnings_surprise": [],
       "revenue_earnings_trend": [],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 10.72,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": -15.63,
       "chg_12m_pct": 0.26,
+      "chg_day_pct": 0.0,
+      "fx_day_pct": 0.0,
       "score": {
         "total": 46,
+        "group": "Low",
         "quality": 65,
         "value": 37,
         "momentum": 28,
@@ -5737,8 +5921,8 @@
               "reason": "Good (15-25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 11.27,
+              "label": "Profit Margin (4-year average)",
+              "value": 10.72,
               "points": 14,
               "max": 20,
               "status": "ok",
@@ -5795,8 +5979,8 @@
               "reason": "P/B 4-6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 28.35,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 30.78,
               "points": 10,
               "max": 30,
               "status": "ok",
@@ -5860,7 +6044,7 @@
       "ticker": "SMSN.L",
       "name": "Samsung Electronics Co., Ltd.",
       "isin": "US7960502018",
-      "timestamp": "2026-12-25T20:27:20.295526",
+      "timestamp": "2026-12-25T20:51:27.025126",
       "price_native": 3432.0,
       "prev_close": 3370.0,
       "currency": "USD",
@@ -5960,18 +6144,28 @@
         }
       ],
       "insider_transactions": [],
+      "margin_history": {
+        "margin_pct": 12.3,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": null,
       "chg_12m_pct": null,
+      "chg_day_pct": 1.72,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 100,
-        "quality": 100,
-        "value": 100,
+        "total": null,
+        "group": "",
+        "quality": null,
+        "value": null,
         "momentum": null,
         "coverage": {
           "used": 9,
           "of": 13
         },
         "warnings": [
+          "No score: Yahoo's figures contradict each other (P/E 2.2, but price / earnings per share = 6.3)",
           "FCF Yield: implausible value 38472.59 left out",
           "P/S Ratio: implausible value 0.0 left out",
           "Quoted in USD, company reports in KRW: Yahoo's valuation ratios may be distorted"
@@ -5987,12 +6181,12 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 35.81,
-              "points": 20,
+              "label": "Profit Margin (4-year average)",
+              "value": 12.3,
+              "points": 14,
               "max": 20,
               "status": "ok",
-              "reason": "Excellent \u2014 high-margin business (>20%)"
+              "reason": "Good (10-20%)"
             },
             {
               "label": "Gross Margin",
@@ -6110,7 +6304,7 @@
       "ticker": "AVGO",
       "name": "Broadcom Inc.",
       "isin": "US11135F1012",
-      "timestamp": "2026-12-25T20:27:21.414301",
+      "timestamp": "2026-12-25T20:51:27.952413",
       "price_native": 398.38,
       "prev_close": 399.65,
       "currency": "USD",
@@ -6291,12 +6485,21 @@
           "value_usd": 0
         }
       ],
+      "margin_history": {
+        "margin_pct": 29.6,
+        "years": 4,
+        "from": "2022",
+        "to": "2025"
+      },
       "chg_6m_pct": 11.4,
       "chg_12m_pct": 25.21,
+      "chg_day_pct": -0.44,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 61,
+        "total": 60,
+        "group": "Middle",
         "quality": 97,
-        "value": 11,
+        "value": 7,
         "momentum": 74,
         "coverage": {
           "used": 13,
@@ -6314,8 +6517,8 @@
               "reason": "Excellent \u2014 top quartile (>25%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 42.68,
+              "label": "Profit Margin (4-year average)",
+              "value": 29.6,
               "points": 20,
               "max": 20,
               "status": "ok",
@@ -6372,12 +6575,12 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 42.79,
-              "points": 4,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 60.44,
+              "points": 0,
               "max": 30,
               "status": "ok",
-              "reason": "P/E 35-50"
+              "reason": "P/E > 50"
             },
             {
               "label": "FCF Yield",
@@ -6437,7 +6640,7 @@
       "ticker": "MRVL",
       "name": "Marvell Technology, Inc.",
       "isin": "US5738741041",
-      "timestamp": "2026-12-25T20:27:22.524755",
+      "timestamp": "2026-12-25T20:51:28.981168",
       "price_native": 160.61,
       "prev_close": 164.58,
       "currency": "USD",
@@ -6618,11 +6821,20 @@
           "value_usd": 1675425
         }
       ],
+      "margin_history": {
+        "margin_pct": 2.71,
+        "years": 4,
+        "from": "2023",
+        "to": "2026"
+      },
       "chg_6m_pct": -39.49,
       "chg_12m_pct": 104.41,
+      "chg_day_pct": -2.53,
+      "fx_day_pct": -0.12,
       "score": {
-        "total": 46,
-        "quality": 72,
+        "total": 42,
+        "group": "Low",
+        "quality": 62,
         "value": 7,
         "momentum": 58,
         "coverage": {
@@ -6641,12 +6853,12 @@
               "reason": "Weak but positive (<10%)"
             },
             {
-              "label": "Profit Margin",
-              "value": 13.59,
-              "points": 14,
+              "label": "Profit Margin (4-year average)",
+              "value": 2.71,
+              "points": 4,
               "max": 20,
               "status": "ok",
-              "reason": "Good (10-20%)"
+              "reason": "Thin margin (<5%)"
             },
             {
               "label": "Gross Margin",
@@ -6699,8 +6911,8 @@
               "reason": "P/B > 6"
             },
             {
-              "label": "P/E Ratio",
-              "value": 100.38,
+              "label": "P/E Ratio (4-year average margin)",
+              "value": 506.27,
               "points": 0,
               "max": 30,
               "status": "ok",
@@ -6764,7 +6976,7 @@
       "ticker": "SPYY.DE",
       "name": "SGASE1-STS.S.MSCI A.C.W U.E.  R",
       "isin": "IE00B44Z5B48",
-      "timestamp": "2026-12-25T20:27:23.604868",
+      "timestamp": "2026-12-25T20:51:29.855940",
       "price_native": 290.2,
       "prev_close": 288.05,
       "currency": "EUR",
@@ -6810,7 +7022,7 @@
       "ticker": "EUNK.DE",
       "name": "iShsIII-C.MSCI Eu.U.E.EUR Acc R",
       "isin": "IE00B4K48X80",
-      "timestamp": "2026-12-25T20:27:24.149736",
+      "timestamp": "2026-12-25T20:51:30.134078",
       "price_native": 107.38,
       "prev_close": 106.24,
       "currency": "EUR",
@@ -6856,7 +7068,7 @@
       "ticker": "SEMI.AS",
       "name": "iShares MSCI Global Semiconduct",
       "isin": "IE000I8KRLL9",
-      "timestamp": "2026-12-25T20:27:24.744239",
+      "timestamp": "2026-12-25T20:51:30.418710",
       "price_native": 15.738,
       "prev_close": 15.498,
       "currency": "USD",
@@ -6902,7 +7114,7 @@
       "ticker": "QDVE.DE",
       "name": "iShsV-S&P 500 Inf.Te.Sec.U.ETFR",
       "isin": "IE00B3WJKG14",
-      "timestamp": "2026-12-25T20:27:25.327194",
+      "timestamp": "2026-12-25T20:51:30.739744",
       "price_native": 42.465,
       "prev_close": 42.065,
       "currency": "EUR",
@@ -6948,7 +7160,7 @@
       "ticker": "IS3N.DE",
       "name": "iShs Core MSCI EM IMI U.ETF   R",
       "isin": "IE00BKM4GZ66",
-      "timestamp": "2026-12-25T20:27:25.838576",
+      "timestamp": "2026-12-25T20:51:31.020183",
       "price_native": 44.179,
       "prev_close": 44.034,
       "currency": "EUR",
@@ -6991,6 +7203,6 @@
       "insider_transactions": []
     }
   ],
-  "updated": "2026-12-25T20:27:26.364663",
+  "updated": "2026-12-25T20:51:31.344210",
   "count": 32
 }
