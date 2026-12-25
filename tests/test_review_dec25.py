@@ -133,7 +133,7 @@ def test_quarter_without_a_reported_figure_is_neither_beat_nor_miss():
 def test_bad_share_count_is_not_repeated_in_the_public_log(raw, caplog):
     with caplog.at_level("INFO"):
         assert holdings.apply_holdings({"portfolio": {}}, raw) == "invalid-secret"
-    assert "MSFT" in caplog.text and "12,5" not in caplog.text
+    assert "entry no. 1" in caplog.text and "12,5" not in caplog.text and "MSFT" not in caplog.text
 
 
 # -- news ---------------------------------------------------------------------------------
@@ -442,10 +442,12 @@ def js(code, tz="Europe/Vienna"):
     node = shutil.which("node")
     if not node:
         pytest.skip("node not installed")
-    script = re.search(r"<script>(.*?)</script>\s*</body>", HTML, re.S).group(1)
+    script = re.search(r"<script>(.*?)</script>\s*</body>", HTML, re.S).group(1).rstrip()
+    assert script.endswith("reload();")                      # start-up call: not in tests
+    script = script[:-len("reload();")]
     dom = """const els = {}; const mk = () => ({style:{}, classList:{add(){},remove(){},toggle(){}}, value:'', innerHTML:'', textContent:''});
       const document = {getElementById: id => els[id] = els[id] || mk(), querySelectorAll: () => []};
-      const sessionStorage = {getItem: () => null, setItem(){}}; const localStorage = sessionStorage;
+      const sessionStorage = {getItem: () => null, setItem(){}, removeItem(){}}; const localStorage = sessionStorage;
       const setInterval = () => 0; const setTimeout = () => 0; const window = {};"""
     out = subprocess.run([node, "-e", dom + script + ";" + code], capture_output=True, text=True,
                          env={"TZ": tz, "PATH": "/usr/bin:/bin"})
@@ -497,5 +499,5 @@ def test_score_table_filter_zero_and_missing_values_last():
 def test_only_sales_are_red_in_the_insider_table():
     out = js("""const t = x => ({date:'d', transaction:x});
       fundamentals = {holdings:[{ticker:'A', insider_transactions:[t('Sale at price 5'), t('Purchase'), t('Stock Gift at price 0'), t('')]}]};
-      renderInsiders(); console.log([...els['mi-insiders'].innerHTML.matchAll(/color:var\\(--(up|dn|muted)\\);font-size:11px/g)].map(m => m[1]).join());""")
+      renderInsiders(); console.log([...els['mi-insiders'].innerHTML.matchAll(/color:var\\(--(up|dn|muted)\\);font-size:12px/g)].map(m => m[1]).join());""")
     assert out.strip() == "dn,up,muted,muted"

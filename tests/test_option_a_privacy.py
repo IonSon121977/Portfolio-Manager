@@ -7,7 +7,7 @@ import price_digest
 from pmlib import core
 from pmlib.holdings import apply_holdings, strip_for_saving, holdings_issues, SOURCE_KEY
 from pmlib.exposure import compute_exposure, norm_name
-from pmlib.public_data import public_snapshot, public_fundamentals, restore_values, portfolio_change
+from pmlib.public_data import portfolio_view, public_fundamentals, restore_values, portfolio_change
 
 PRIVATE = {"shares", "value_eur", "total_eur", "week_start_eur"}
 
@@ -41,7 +41,7 @@ def test_secret_sets_shares_and_missing_tickers_become_watchlist(caplog):
     assert apply_holdings(c, '{"MSFT": 7, "SPYY.DE": 2.5, "TSLA": 1}') == "secret"
     shares = {h["ticker"]: h["shares"] for h in c["portfolio"]["stocks"] + c["portfolio"]["etfs"]}
     assert shares == {"MSFT": 7, "GOOG": 0, "NVDA": 0, "SPYY.DE": 2.5}
-    assert "TSLA" in caplog.text                                       # unknown ticker reported
+    assert "1 ticker(s)" in caplog.text and "TSLA" not in caplog.text       # reported, not named (public log)
 
 
 @pytest.mark.parametrize("raw", ['not json', '[1,2]', '{"MSFT": -1}', '{"MSFT": "x"}'])
@@ -77,11 +77,12 @@ def test_config_round_trip_through_core(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("HOLDINGS", '{"MSFT": 9}')
     c = core.load_config()
-    assert c["portfolio"]["stocks"][0]["shares"] == 9
+    own = lambda c: {h["ticker"]: h.get("shares") for h in c["portfolio"]["stocks"]}["MSFT"]      # noqa: E731
+    assert own(c) == 9
     core.save_config(c)
     saved = json.loads(f.read_text())
     assert private_keys(saved) == [] and SOURCE_KEY not in saved
-    assert core.load_config()["portfolio"]["stocks"][0]["shares"] == 9    # secret still applies
+    assert own(core.load_config()) == 9    # secret still applies
 
 
 # ── exposure ────────────────────────────────────────────────────────────────
@@ -135,7 +136,7 @@ def test_exposure_without_holdings_is_empty_not_an_error():
 # ── public files ────────────────────────────────────────────────────────────
 def test_public_snapshot_has_weights_and_percentages_only():
     full = snap()
-    pub = public_snapshot(full, cfg())
+    pub = portfolio_view(full, cfg())
     assert private_keys(pub) == []
     w = {r["ticker"]: r["weight_pct"] for r in pub["stocks"] + pub["etfs"]}
     assert w == {"MSFT": 20.0, "GOOG": 10.0, "NVDA": None, "SPYY.DE": 70.0}
@@ -155,7 +156,7 @@ def test_public_fundamentals_strips_position_values_but_keeps_insider_rows():
 
 
 def test_saturday_restores_eur_values_from_the_secret():
-    pub = public_snapshot(snap(), cfg())
+    pub = portfolio_view(snap(), cfg())
     restored = restore_values(pub, cfg())
     assert restored["total_eur"] == 5 * 40 + 2 * 50 + 10 * 70
     assert restored["week_start_eur"] == pytest.approx(1000 / 1.01852, abs=0.5)
@@ -190,7 +191,7 @@ def test_price_digest_writes_no_private_data_and_logs_no_amounts(tmp_path, monke
     # 5 x 123.45 = 617.25 etc. must not appear in the (public) Actions log
     for amount in ("617.25", "246.9", "1234.5", "value EUR", "Total portfolio"):
         assert amount not in caplog.text
-    assert "Portfolio change: day" in caplog.text
+    assert "Portfolio change" not in caplog.text
 
 
 def test_fundamentals_file_has_no_private_data(tmp_path, monkeypatch):

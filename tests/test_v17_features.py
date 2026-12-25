@@ -11,7 +11,7 @@ import price_digest
 from pmlib import etf_holdings, performance
 from pmlib.etf_overlap import company_weights, overlap_pairs, overlap_pct
 from pmlib.performance import day_change
-from pmlib.public_data import public_snapshot
+from pmlib.public_data import portfolio_view
 from pmlib.scores import calc_score, group_of
 from test_review_dec25 import js
 
@@ -65,27 +65,27 @@ CFG = {"portfolio": {"stocks": [], "etfs": []}}
 
 def test_portfolio_day_uses_eur_and_falls_back_to_the_trading_currency():
     s = snap(chg_day_pct=0.0)
-    assert public_snapshot(s, CFG)["portfolio"]["day_pct"] == 0.0
+    assert portfolio_view(s, CFG)["portfolio"]["day_pct"] == 0.0
     s["stocks"][0]["chg_day_pct"] = None                                    # no FX: +5 % counts
-    assert public_snapshot(s, CFG)["portfolio"]["day_pct"] == round((400 / (300 / 1.05 + 100) - 1) * 100, 2)
+    assert portfolio_view(s, CFG)["portfolio"]["day_pct"] == round((400 / (300 / 1.05 + 100) - 1) * 100, 2)
 
 
 def test_benchmark_is_the_world_etf_without_amounts():
-    b = public_snapshot(snap(), CFG)["portfolio"]["benchmark"]
+    b = portfolio_view(snap(), CFG)["portfolio"]["benchmark"]
     assert b == {"ticker": "SPYY.DE", "day_pct": 1.0, "w1_pct": 2.0, "m1_pct": 3.0, "weight_pct": 25.0}
-    assert public_snapshot(snap(value_eur=0), CFG)["portfolio"]["benchmark"]["weight_pct"] is None      # watchlist is enough
-    assert public_snapshot(snap(stale=True), CFG)["portfolio"]["benchmark"] is None
-    assert public_snapshot(snap(error="x"), CFG)["portfolio"]["benchmark"] is None
+    assert portfolio_view(snap(value_eur=0), CFG)["portfolio"]["benchmark"]["weight_pct"] is None      # watchlist is enough
+    assert portfolio_view(snap(stale=True), CFG)["portfolio"]["benchmark"] is None
+    assert portfolio_view(snap(error="x"), CFG)["portfolio"]["benchmark"] is None
 
 
 def test_dashboard_benchmark_and_day_cell():
     out = js("""
-      snap = {portfolio:{day_pct:0.94, w1_pct:2.28, m1_pct:null, benchmark:{ticker:'SPYY.DE', day_pct:0.82, w1_pct:2.33, m1_pct:7.44, weight_pct:37.6}},
-        stocks:[{ticker:'MSFT', name:'M', currency:'USD', change_pct:1.16, chg_day_pct:0.77, fx_day_pct:-0.38, price_eur:1},
+      priv = {portfolio:{day_pct:0.94, w1_pct:2.28, m1_pct:null, benchmark:{ticker:'SPYY.DE', day_pct:0.82, w1_pct:2.33, m1_pct:7.44, weight_pct:40.2}}};
+      snap = {stocks:[{ticker:'MSFT', name:'M', currency:'USD', change_pct:1.16, chg_day_pct:0.77, fx_day_pct:-0.38, price_eur:1},
                 {ticker:'NOFX', name:'N', currency:'SEK', change_pct:3.21, chg_day_pct:null, price_eur:1}], etfs:[]};
       renderDashboard();
-      console.log(els['tb-bench'].innerHTML, els['bench-note'].textContent, els['tb-stk'].innerHTML);""")
-    assert ">+0.12<" in out and ">-0.05<" in out and "37.6% of the portfolio" in out
+      console.log(els['pf-cards'].innerHTML, els['bench-note'].innerHTML, els['tb-stk'].innerHTML);""")
+    assert ">+0.12<" in out and ">-0.05<" in out and "40.2% of the portfolio" in out
     assert "+0.77%" in out and "Price +1.16% · currency -0.38% (USD vs EUR)" in out
     assert "+3.21%" in out and "exchange rate of the previous day not available" in out
 
@@ -265,7 +265,7 @@ def test_public_weights_and_exposure_have_one_decimal():
                     {"ticker": "B", "name": "Beta", "sector": "Tiny", "country": "France", "currency": "SEK", "value_eur": 1.0}],
          "etfs": [{"ticker": "SPYY.DE", "name": "E", "value_eur": 2350.0, "change_pct": 1.0, "holdings": [{"name": "Alpha", "weight_pct": 3.33}],
                    "breakdown": {"sectors": {"Tech": 100}, "currencies": {"USD": 100}, "countries": {"Japan": 100}}}]}
-    pub = public_snapshot(s, CFG)
+    pub = portfolio_view(s, CFG)
     assert [r["weight_pct"] for r in pub["stocks"] + pub["etfs"]] == [34.4, 0.0, 65.6]
     assert pub["portfolio"]["benchmark"]["weight_pct"] == 65.6
 
@@ -282,7 +282,7 @@ def test_public_weights_and_exposure_have_one_decimal():
 
 
 def test_dashboard_shows_one_decimal():
-    out = js("""snap = {stocks:[{ticker:'A', name:'A', price_eur:1, weight_pct:6.1}], etfs:[],
+    out = js("""snap = {stocks:[{ticker:'A', name:'A', price_eur:1}], etfs:[]}; priv = {weights:{A:6.1},
         exposure:{companies:[{name:'A', direct_pct:6.1, via_etf_pct:0.4, total_pct:6.5}], sectors:[{name:'Tech', pct:45}]}};
       renderDashboard(); renderExposure(); console.log(els['tb-stk'].innerHTML, els['tb-exp'].innerHTML, els['tb-exp-sec'].innerHTML);""")
     assert ">6.1%<" in out and ">6.5%<" in out and ">45.0%<" in out and "6.10%" not in out

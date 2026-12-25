@@ -14,6 +14,8 @@ def _no_real_health_file(tmp_path, monkeypatch):
     """Tests must never write docs/data/health.json (every script's main() reports to it)."""
     from pmlib import health
     monkeypatch.setattr(health, "HEALTH_F", tmp_path / "health.json")
+    from pmlib import private_file
+    monkeypatch.setattr(private_file, "PRIVATE_F", tmp_path / "private.json")
 
 
 @pytest.fixture(autouse=True)

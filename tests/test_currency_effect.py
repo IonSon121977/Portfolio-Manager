@@ -1,18 +1,14 @@
 """1W / 1M change in EUR split into price change (trading currency) and currency effect;
 ETFs: currency effect estimated from the currencies of their holdings (fx_effect.py)."""
 import json
-import re
-import shutil
-import subprocess
 from datetime import date, timedelta
 
 import pytest
 
 import price_digest
-from conftest import ROOT
 from pmlib import fx_effect, performance
 from pmlib.performance import compute_changes, months_back
-from pmlib.public_data import portfolio_fx_split, public_snapshot
+from pmlib.public_data import portfolio_fx_split, portfolio_view
 
 TODAY = date(2026, 12, 15)
 REF_1W, REF_1M = date(2026, 12, 8), date(2026, 11, 15)
@@ -131,34 +127,19 @@ def test_public_snapshot_carries_the_split():
     cfg = {"portfolio": {"stocks": [{"ticker": "A", "name": "A"}], "etfs": []}}
     snap = {"stocks": [{"ticker": "A", "value_eur": 110.0, "chg_1w_pct": 10.0, "local_1w_pct": 4.0,
                         "fx_1w_pct": 5.77}], "etfs": []}
-    pf = public_snapshot(snap, cfg)["portfolio"]
+    pf = portfolio_view(snap, cfg)["portfolio"]
     assert pf["w1_split"]["local_pct"] == 4.0 and pf["m1_split"]["local_pct"] is None
 
 
 # -- dashboard -------------------------------------------------------------------------------
-HTML = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-
-
-def _node(expr):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node not installed")
-    fns = "\n".join(re.search(rf"{p}.*?\n\}};?\n", HTML, re.S).group(0) for p in (
-        r"const pctCell = ", r"function fxTip\(r, k\) \{", r"const fxCell = ", r"function fxSplitLine\(pf\) \{"))
-    pre = "const cc = p => p >= 0 ? 'up' : 'dn'; const fp = p => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';\n"
-    pre += re.search(r"const pctCell = .*\n", HTML).group(0)
-    fns = fns.replace(re.search(r"const pctCell = .*\n", HTML).group(0), "")
-    return subprocess.run([node, "-e", pre + fns + f"console.log({expr});"],
-                          capture_output=True, text=True, check=True).stdout.strip()
-
-
 def test_dashboard_tooltips_and_portfolio_line():
+    from test_review_dec25 import js
     stock = {"chg_1w_pct": 16.11, "local_1w_pct": 10.0, "fx_1w_pct": 5.56, "currency": "USD"}
-    assert "Price +10.00% · currency +5.56% (USD vs EUR)" in _node(f"fxCell({json.dumps(stock)}, '1w')")
+    assert "Price +10.00% · currency +5.56% (USD vs EUR)" in js(f"console.log(fxCell({json.dumps(stock)}, '1w'))")
     etf = {"chg_1w_pct": 3.0, "local_1w_pct": 1.86, "fx_1w_pct": 1.15, "fx_estimated": True,
            "fx_coverage_pct": 95.0, "currency": "EUR"}
-    assert "(estimated from the currencies of its holdings, 95% of the fund)" in \
-        _node(f"fxTip({json.dumps(etf)}, '1w')")
-    assert "title" not in _node("fxCell({chg_1w_pct: 1.0}, '1w')")             # no split: plain cell
-    line = _node("fxSplitLine({w1_split: {local_pct: -1.9, fx_pct: -1.1}, m1_split: {local_pct: null}})")
-    assert "1W: price" in line and "-1.90%" in line and "-1.10%" in line and "1M" not in line
+    assert "(estimated from the currencies of its holdings, 95% of the fund)" in js(f"console.log(fxTip({json.dumps(etf)}, '1w'))")
+    assert "title" not in js("console.log(fxCell({chg_1w_pct: 1.0}, '1w'))")          # no split: plain cell
+    line = js("""priv = {portfolio: {w1_split: {local_pct: -1.9, fx_pct: -1.1}, m1_split: {local_pct: null}}};
+                 renderPortfolio(); console.log(els['pf-cards'].innerHTML)""")
+    assert "-1.90%" in line and "-1.10%" in line and line.count("Price <span") == 1
