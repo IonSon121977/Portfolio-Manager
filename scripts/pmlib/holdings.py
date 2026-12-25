@@ -29,16 +29,16 @@ def apply_holdings(cfg: dict, raw) -> str:
         if not isinstance(data, dict):
             raise ValueError("not a JSON object")
         clean = {}
-        for t, v in data.items():
+        for i, (t, v) in enumerate(data.items(), 1):      # the log is public: no tickers, no values
             try:
                 n = float(v)
             except (ValueError, TypeError):
-                # not Python's message: it quotes the value, and the Actions log is public
-                raise ValueError("shares for " + str(t) + " are not a plain number like 12.5") from None
+                # not Python's message: it quotes the value
+                raise ValueError("entry no. " + str(i) + " is not a plain number like 12.5") from None
             if not math.isfinite(n):
-                raise ValueError("shares for " + str(t) + " are not a finite number")
+                raise ValueError("entry no. " + str(i) + " is not a finite number")
             if n < 0:
-                raise ValueError("negative shares for " + str(t))
+                raise ValueError("entry no. " + str(i) + " is negative")
             clean[str(t).strip()] = int(n) if n == int(n) else n
     except (ValueError, TypeError) as e:
         log.error("HOLDINGS secret is not valid (" + str(e) + ") - using shares from portfolio_config.json")
@@ -52,7 +52,7 @@ def apply_holdings(cfg: dict, raw) -> str:
         h["shares"] = clean.get(t, 0)
     unknown = sorted(set(clean) - known)
     if unknown:
-        log.warning("HOLDINGS has tickers that are not in portfolio_config.json (ignored): " + ", ".join(unknown))
+        log.warning("HOLDINGS has " + str(len(unknown)) + " ticker(s) that are not in portfolio_config.json (ignored)")
     cfg[SOURCE_KEY] = "secret"
     return "secret"
 

@@ -2,8 +2,9 @@
 public_data.py -- what may be written to the public repo (docs/data/*.json).
 
 The repo and the dashboard are public, so share counts and EUR amounts never go there:
-  public_snapshot()     -> no shares / value_eur / total_eur; adds weight_pct per position,
+  portfolio_view()      -> no shares / value_eur / total_eur; adds weight_pct per position,
                            portfolio % changes (day / 1W / 1M) and the exposure view
+  split_private()       -> what shows ownership (those three) apart from the public rest
   public_fundamentals() -> no shares / value_eur / total_eur
 E-mails are private: they use the full in-memory snapshot, and the Saturday job rebuilds the
 EUR values with restore_values() from the HOLDINGS secret.
@@ -84,7 +85,23 @@ def _rounded(obj):
     return obj
 
 
-def public_snapshot(snapshot: dict, cfg: dict) -> dict:
+def split_private(view: dict) -> tuple:
+    """
+    portfolio_view() -> (public, private). Public: prices and changes of everything tracked, with no
+    hint of what is owned. Private: weights, portfolio change and exposure; private_file.py encrypts it.
+    """
+    public  = copy.deepcopy(view)
+    weights = {}
+    for r in public.get("stocks", []) + public.get("etfs", []):
+        w = r.pop("weight_pct", None)
+        if w is not None:
+            weights[r.get("ticker")] = w
+    return public, {"timestamp": view.get("timestamp"), "weights": weights,
+                    "portfolio": public.pop("portfolio", None), "exposure": public.pop("exposure", None)}
+
+
+def portfolio_view(snapshot: dict, cfg: dict) -> dict:
+    """The snapshot in % only: no shares / EUR values, but weights, portfolio change and exposure."""
     holdings = cfg["portfolio"]["stocks"] + cfg["portfolio"]["etfs"]
     isin  = {h["ticker"]: h["isin"] for h in holdings if h.get("ticker") and h.get("isin")}
     names = {h["ticker"]: h["name"] for h in holdings if h.get("ticker") and h.get("name")}

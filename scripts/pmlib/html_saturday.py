@@ -1,6 +1,6 @@
 from datetime import datetime
 from datetime import timedelta
-from .html_emails import _BASE, esc, safe_url
+from .html_emails import _BASE, esc, own_first, safe_url
 
 
 def saturday_summary_html(snapshot: dict, intel_data: dict,
@@ -80,7 +80,7 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
         )
         rows = "".join(
             _holding_row_weekly(s)
-            for s in items
+            for s in own_first(items)
             if "error" not in s
         )
         return (

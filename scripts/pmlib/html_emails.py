@@ -98,10 +98,15 @@ def _table(rows: str) -> str:
     )
 
 
+def own_first(rows: list) -> list:
+    """E-mails are private: owned positions first, then the watchlist."""
+    return sorted(rows, key=lambda r: not (r.get("value_eur") or 0) > 0)
+
+
 def digest_html(snapshot: dict, label: str) -> str:
     total    = snapshot.get("total_eur", 0)
-    stk_rows = "".join(_holding_row(s) for s in snapshot.get("stocks", []) if "error" not in s)
-    etf_rows = "".join(_holding_row(e) for e in snapshot.get("etfs",   []) if "error" not in e)
+    stk_rows = "".join(_holding_row(s) for s in own_first(snapshot.get("stocks", [])) if "error" not in s)
+    etf_rows = "".join(_holding_row(e) for e in own_first(snapshot.get("etfs", [])) if "error" not in e)
     now      = datetime.utcnow().strftime("%A, %d %B %Y - %H:%M UTC")
     return (
         "<div style='" + _BASE + "'>"

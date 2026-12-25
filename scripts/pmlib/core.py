@@ -46,6 +46,17 @@ DEFAULT_CONFIG = {
 }
 
 
+def _sort_tickers(cfg: dict) -> None:
+    """Alphabetical everywhere: the file used to list the owned stocks first, which gave them away."""
+    for kind in ("stocks", "etfs"):
+        rows = cfg.get("portfolio", {}).get(kind)
+        if rows:
+            rows.sort(key=lambda h: (h.get("ticker") or "").upper())
+    for key in ("last_prices", "last_closes"):
+        if cfg.get(key):
+            cfg[key] = dict(sorted(cfg[key].items()))
+
+
 def load_config() -> dict:
     if CONFIG_F.exists():
         cfg = json.loads(CONFIG_F.read_text())
@@ -64,6 +75,7 @@ def load_config() -> dict:
                 cfg[section][key] = os.environ[env_var]
         # share counts: HOLDINGS secret (falls back to the file while the secret is missing)
         apply_holdings(cfg, os.environ.get("HOLDINGS"))
+        _sort_tickers(cfg)
         return cfg
     cfg = DEFAULT_CONFIG.copy()
     save_config(cfg)
@@ -72,6 +84,7 @@ def load_config() -> dict:
 
 def save_config(cfg: dict):
     safe = json.loads(json.dumps(cfg))
+    _sort_tickers(safe)
     if os.environ.get("GITHUB_ACTIONS"):
         # load_config() fills these from the EMAIL_* GitHub Secrets. Never write them back:
         # portfolio_config.json is committed to a public repo.
