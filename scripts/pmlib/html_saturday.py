@@ -1,6 +1,6 @@
 from datetime import datetime
 from datetime import timedelta
-from .html_emails import _BASE
+from .html_emails import _BASE, esc, safe_url
 
 
 def saturday_summary_html(snapshot: dict, intel_data: dict,
@@ -41,7 +41,7 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
 
     def _holding_row_weekly(s: dict) -> str:
         ticker   = s.get("ticker", "")
-        name     = (s.get("name") or "")[:26]
+        name     = esc((s.get("name") or "")[:26])
         p_raw    = s.get("price_eur")
         v_raw    = s.get("value_eur")
         shares   = s.get("shares") or 0
@@ -109,7 +109,7 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
                 "<td style='padding:9px 14px;border-bottom:1px solid #21293a;"
                 "color:#4f9ef8;font-weight:600'>" + m.get("ticker", "") + "</td>"
                 "<td style='padding:9px 14px;border-bottom:1px solid #21293a;"
-                "color:#7d8fa8'>" + m.get("name", "")[:24] + "</td>"
+                "color:#7d8fa8'>" + esc(m.get("name", "")[:24]) + "</td>"
                 "<td style='padding:9px 14px;border-bottom:1px solid #21293a'>EUR "
                 + "{:.2f}".format(m.get("from_eur", 0)) + "</td>"
                 "<td style='padding:9px 14px;border-bottom:1px solid #21293a'>EUR "
@@ -164,13 +164,13 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
                 "<td style='padding:8px 12px;border-bottom:" + bd + ";"
                 "color:#7d8fa8'>" + c.get("date", "") + "</td>"
                 "<td style='padding:8px 12px;border-bottom:" + bd + "'>"
-                + c.get("firm", "") + "</td>"
+                + esc(c.get("firm", "")) + "</td>"
                 "<td style='padding:8px 12px;border-bottom:" + bd + ";"
                 "color:#7d8fa8;text-decoration:line-through'>"
-                + (c.get("from_grade") or "--") + "</td>"
+                + esc(c.get("from_grade") or "--") + "</td>"
                 "<td style='padding:8px 12px;border-bottom:" + bd + "'>-></td>"
                 "<td style='padding:8px 12px;border-bottom:" + bd + ";color:" + col + ";"
-                "font-weight:700'>" + to_g + "</td>"
+                "font-weight:700'>" + esc(to_g) + "</td>"
                 "<td style='padding:8px 12px;border-bottom:" + bd + ";color:" + a_col + ";"
                 "font-size:10px'>" + a_lbl + "</td>"
                 "</tr>"
@@ -198,11 +198,11 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
             continue
         rows = ""
         for a in articles[:4]:
-            url   = a.get("url", "#")
-            title = a.get("title", "")
-            src   = a.get("source", "")
+            url   = safe_url(a.get("url"))
+            title = esc(a.get("title", ""))
+            src   = esc(a.get("source", ""))
             dt    = a.get("date", "")
-            summ  = (a.get("summary") or "")[:140]
+            summ  = esc((a.get("summary") or "")[:140])
             rows += (
                 "<tr><td style='padding:11px 14px;border-bottom:1px solid #21293a;"
                 "vertical-align:top'>"
@@ -247,6 +247,8 @@ def saturday_summary_html(snapshot: dict, intel_data: dict,
 
 
 def next_week_calendar_html(calendar: dict, next_mon: str, next_fri: str) -> str:
+    from .earnings_alerts import _amount       # same money format as the earnings alert
+
     def _TH2(s):
         return (
             "<th style='padding:8px 12px;text-align:left;background:#87CEFB;"
@@ -275,8 +277,8 @@ def next_week_calendar_html(calendar: dict, next_mon: str, next_fri: str) -> str
     if calendar.get("earnings"):
         rows = ""
         for e in calendar["earnings"]:
-            eps = ("$" + "{:.2f}".format(e["eps_estimate"])) if e.get("eps_estimate") is not None else "--"
-            rev = ("$" + "{:.1f}".format(e["revenue_est"] / 1e9) + "B") if (e.get("revenue_est") and e["revenue_est"] > 1e6) else "--"
+            eps = _amount(e.get("eps_estimate"), e.get("currency", ""))
+            rev = _amount(e.get("revenue_est"), e.get("currency", ""), big=True)
             rows += (
                 "<tr>"
                 + _td2(e.get("date", ""),      "color:#7d8fa8")

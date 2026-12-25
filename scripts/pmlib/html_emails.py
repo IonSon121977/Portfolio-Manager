@@ -1,4 +1,16 @@
 from datetime import datetime
+from html import escape
+
+
+def esc(v) -> str:
+    """Text from outside (headlines, company and broker names) -> safe inside HTML."""
+    return escape(str(v if v is not None else ""), quote=True)
+
+
+def safe_url(url) -> str:
+    """Only http(s) links, escaped for an attribute; anything else -> '#'."""
+    u = str(url or "").strip()
+    return esc(u) if u.lower().startswith(("http://", "https://")) else "#"
 
 
 # -- EMAIL HTML TEMPLATES -----------------------------------------------------
@@ -66,7 +78,7 @@ def _holding_row(s: dict) -> str:
     return (
         "<tr>"
         + _td(s.get("ticker", "") + (" ⚠" if s.get("stale") else ""), "color:#06402B;font-weight:700")
-        + _td((s.get("name") or "")[:26], "color:#06402B;font-weight:600")
+        + _td(esc((s.get("name") or "")[:26]), "color:#06402B;font-weight:600")
         + _td(("EUR " + p_str) if p_str != "--" else "--", "color:#0a0a0a")
         + _td(chg_cell)
         + _td(str(shares) if shares else "--", "color:#0a0a0a")
@@ -158,13 +170,13 @@ def rating_change_html(ticker: str, name: str, changes: list) -> str:
             "<td style='padding:9px 12px;border-bottom:" + bd + ";color:#7d8fa8'>"
             + c.get("date", "") + "</td>"
             "<td style='padding:9px 12px;border-bottom:" + bd + ";font-weight:600'>"
-            + c.get("firm", "") + "</td>"
+            + esc(c.get("firm", "")) + "</td>"
             "<td style='padding:9px 12px;border-bottom:" + bd + ";"
             "color:#7d8fa8;text-decoration:line-through'>"
-            + (c.get("from_grade") or "--") + "</td>"
+            + esc(c.get("from_grade") or "--") + "</td>"
             "<td style='padding:9px 12px;border-bottom:" + bd + "'>-></td>"
             "<td style='padding:9px 12px;border-bottom:" + bd + ";color:" + col + ";"
-            "font-weight:700'>" + to_g + "</td>"
+            "font-weight:700'>" + esc(to_g) + "</td>"
             "<td style='padding:9px 12px;border-bottom:" + bd + "'>"
             + badge_map.get(action, "") + "</td>"
             "</tr>"
@@ -194,13 +206,14 @@ def news_digest_html(holdings_with_news: list, run_label: str) -> str:
             return ""
         rows = ""
         for a in articles:
-            src   = a.get("source", "")
+            src   = esc(a.get("source", ""))
             d     = a.get("date", "")
             summ  = (a.get("summary") or "")[:160]
             if summ and not summ.endswith((".", "...")):
                 summ += "..."
-            url   = a.get("url", "#")
-            title = a.get("title", "")
+            summ  = esc(summ)
+            url   = safe_url(a.get("url"))
+            title = esc(a.get("title", ""))
             rows += (
                 "<tr><td style='padding:12px 14px;border-bottom:1px solid #21293a;"
                 "vertical-align:top'>"

@@ -1,9 +1,41 @@
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
+from datetime import timezone
+from html import unescape
+import re
 import yfinance as yf
 from .assets import asset_kind
 from .core import log
+
+
+def plain_text(raw, limit: int = 200) -> str:
+    """HTML snippet -> plain text. Google News puts a link with a very long address in the
+    description; cutting that at 200 characters left broken HTML in the e-mails."""
+    text = re.sub(r"</?[a-zA-Z][^>]*(>|$)", " ", unescape(str(raw or "")))
+    return " ".join(unescape(text).split())[:limit]
+
+
+def yf_article(item: dict) -> dict:
+    """One yfinance news item -> {title, source, url, date, summary}. Newer yfinance versions put
+    everything under "content"; the old flat fields are still understood."""
+    c = item.get("content") or {}
+    if c:
+        link = c.get("canonicalUrl") or c.get("clickThroughUrl") or {}
+        return {"title": (c.get("title") or "").strip(),
+                "source": (c.get("provider") or {}).get("displayName") or "Yahoo Finance",
+                "url": link.get("url") or "",
+                "date": str(c.get("pubDate") or c.get("displayTime") or "")[:10],
+                "summary": plain_text(c.get("summary") or c.get("description"))}
+    ts = item.get("providerPublishTime") or item.get("publishedAt") or 0
+    try:
+        day = datetime.fromtimestamp(int(ts), timezone.utc).strftime("%Y-%m-%d") if ts else ""
+    except (TypeError, ValueError, OverflowError, OSError):
+        day = ""
+    return {"title": (item.get("title") or "").strip(),
+            "source": item.get("publisher") or "Yahoo Finance",
+            "url": item.get("link") or item.get("url") or "",
+            "date": day, "summary": plain_text(item.get("summary"))}
 
 
 def get_company_news(ticker: str, _ignored: str = "",
@@ -38,14 +70,7 @@ def get_company_news(ticker: str, _ignored: str = "",
 
     def _norm_title(t: str) -> str:
         """Lowercase + strip punctuation for dedup comparison."""
-        import re
         return re.sub(r"[^a-z0-9 ]", "", t.lower()).strip()
-
-    def _ts_to_date(ts) -> str:
-        try:
-            return datetime.utcfromtimestamp(int(ts)).strftime("%Y-%m-%d")
-        except Exception:
-            return ""
 
     def _parse_rss(raw: bytes, default_source: str) -> list:
         try:
@@ -74,13 +99,14 @@ def get_company_news(ticker: str, _ignored: str = "",
                 continue
             # try <source> tag first, fall back to default
             src_el = item.find("source")
+            summary = plain_text(item.findtext("description"))
             source = (src_el.text if src_el is not None and src_el.text else default_source)
             results.append({
                 "title":   title,
                 "source":  source,
                 "url":     item.findtext("link") or "",
                 "date":    d,
-                "summary": (item.findtext("description") or "")[:200],
+                "summary": "" if summary.startswith(title[:60]) else summary,   # Google: title again
             })
         return results
 
@@ -124,20 +150,10 @@ def get_company_news(ticker: str, _ignored: str = "",
             t   = yf.Ticker(ticker)
             raw = t.news or []
             for item in raw:
-                ts    = item.get("providerPublishTime") or item.get("publishedAt") or 0
-                d     = _ts_to_date(ts)
-                if d and d < cutoff:
+                article = yf_article(item)
+                if not article["title"] or (article["date"] and article["date"] < cutoff):
                     continue
-                title = (item.get("title") or "").strip()
-                if not title:
-                    continue
-                results["yf"].append({
-                    "title":   title,
-                    "source":  item.get("publisher") or "Yahoo Finance",
-                    "url":     item.get("link") or item.get("url") or "",
-                    "date":    d,
-                    "summary": (item.get("summary") or "")[:200],
-                })
+                results["yf"].append(article)
         except Exception as e:
             log.warning("  yfinance news failed for " + ticker + ": " + str(e))
 

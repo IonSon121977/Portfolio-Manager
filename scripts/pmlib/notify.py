@@ -2,7 +2,12 @@ from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import smtplib
+import time
 from .core import ALERTS_F, load_json, log, save_json
+
+
+SMTP_TRIES = 3         # a short outage must not lose an alert
+SMTP_WAIT  = 5         # seconds, times the attempt number
 
 
 # -- EMAIL --------------------------------------------------------------------
@@ -23,9 +28,19 @@ def send_email(subject: str, html: str, cfg: dict) -> bool:
         msg["From"]    = a["email_from"]
         msg["To"]      = a["email_to"]
         msg.attach(MIMEText(html, "html"))
-        with smtplib.SMTP_SSL("smtp.agentmail.to", 465, timeout=20) as s:
-            s.login(a["email_from"], a["email_password"])
-            s.send_message(msg)
+        for attempt in range(1, SMTP_TRIES + 1):
+            try:
+                with smtplib.SMTP_SSL("smtp.agentmail.to", 465, timeout=20) as s:
+                    s.login(a["email_from"], a["email_password"])
+                    s.send_message(msg)
+                break
+            except smtplib.SMTPAuthenticationError:
+                raise                                    # wrong password: trying again is useless
+            except (OSError, smtplib.SMTPException) as e:
+                if attempt == SMTP_TRIES:
+                    raise
+                log.warning("  Email attempt " + str(attempt) + " failed: " + str(e))
+                time.sleep(SMTP_WAIT * attempt)
         log.info("  Sent: " + subject)
         return True
     except Exception as e:

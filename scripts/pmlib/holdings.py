@@ -12,6 +12,7 @@ warning says that the share counts are still public.
 
 import json
 import logging
+import math
 
 log = logging.getLogger("portfolio")
 
@@ -29,7 +30,13 @@ def apply_holdings(cfg: dict, raw) -> str:
             raise ValueError("not a JSON object")
         clean = {}
         for t, v in data.items():
-            n = float(v)
+            try:
+                n = float(v)
+            except (ValueError, TypeError):
+                # not Python's message: it quotes the value, and the Actions log is public
+                raise ValueError("shares for " + str(t) + " are not a plain number like 12.5") from None
+            if not math.isfinite(n):
+                raise ValueError("shares for " + str(t) + " are not a finite number")
             if n < 0:
                 raise ValueError("negative shares for " + str(t))
             clean[str(t).strip()] = int(n) if n == int(n) else n

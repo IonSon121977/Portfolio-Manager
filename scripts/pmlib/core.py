@@ -9,6 +9,7 @@ holdings.py, which itself imports nothing from pmlib (so there is no import cycl
 
 import json
 import logging
+import math
 from pathlib import Path
 
 logging.basicConfig(
@@ -92,5 +93,19 @@ def load_json(path: Path, default):
     return default
 
 
+def _finite(obj):
+    """NaN / Infinity -> None: Yahoo sometimes returns them and they are not valid JSON."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _finite(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_finite(v) for v in obj]
+    return obj
+
+
 def save_json(path: Path, data):
-    path.write_text(json.dumps(data, indent=2, default=str))
+    """Always valid JSON, written in one step (a killed run never leaves half a file)."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(_finite(data), indent=2, default=str))
+    os.replace(tmp, path)

@@ -127,8 +127,7 @@ def update_health(scope: str, issues: list, cfg: dict, sender=None, path=None,
     first_seen = {k: first_seen.get(k, today_s) for k in current}
 
     newly = [i for i in issues if streak.get(i["key"], 0) >= PERSIST_RUNS and i["key"] not in alerted]
-    if newly:
-        _notify(newly, cfg, sender)
+    if newly and _notify(newly, cfg, sender):       # not sent -> tried again on the next run
         for i in newly:
             alerted[i["key"]] = today_s
 
@@ -146,15 +145,20 @@ def update_health(scope: str, issues: list, cfg: dict, sender=None, path=None,
     return newly
 
 
-def _notify(issues: list, cfg: dict, sender=None) -> None:
-    from .html_emails import _BASE
+def _notify(issues: list, cfg: dict, sender=None) -> bool:
+    """False only when e-mail is switched on but the message could not be sent."""
+    from .html_emails import _BASE, esc
     from .notify import append_alert, send_email
     sender = sender or send_email
-    rows = "".join(f"<li style='margin:6px 0'>{i['message']}</li>" for i in issues)
+    rows = "".join(f"<li style='margin:6px 0'>{esc(i['message'])}</li>" for i in issues)
     html = (f"<div style='{_BASE}'><h1 style='font-size:20px;color:#FFBF00;margin:0 0 12px'>"
             f"Data health warning</h1><ul style='padding-left:18px;color:#f0f2f5'>{rows}</ul>"
             f"<p style='color:#7d8fa8;font-size:11px'>You get this once per problem; it re-arms "
             f"when the problem has gone away.</p></div>")
+    sent = sender(f"[HEALTH] {len(issues)} data issue(s)", html, cfg)
+    if sent is False and (cfg.get("alerts") or {}).get("email_enabled"):
+        log.warning("  Health e-mail not sent - will try again next run")
+        return False
     for i in issues:
         append_alert("health", "", i["message"])
-    sender(f"[HEALTH] {len(issues)} data issue(s)", html, cfg)
+    return True

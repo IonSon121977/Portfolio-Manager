@@ -86,7 +86,7 @@ def _fund_rows(fund: dict, now: datetime) -> dict:
     return {r.get("ticker"): r for r in fund.get("holdings", []) if r.get("ticker")}
 
 
-def _currency(row: dict) -> tuple:
+def estimate_currency(row: dict) -> tuple:
     """(code, note). Yahoo's estimates carry no currency: certain only when the stock trades
     and reports in the same one (e.g. ALV.DE EUR). Otherwise no code and a note."""
     cur, fin = (row.get("currency") or ""), (row.get("financial_currency") or "")
@@ -143,7 +143,7 @@ def upcoming_reports(cfg: dict, fund: dict, weekly: dict, today: date, now: date
             f  = found[0]
             ev = {"date": f.get("date", ""), "estimated": False, "source": "yahoo",
                   "eps_estimate": f.get("eps_estimate"), "revenue_est": f.get("revenue_est")}
-        code, note = _currency(row)
+        code, note = estimate_currency(row)
         ev.update(ticker=ticker, name=h.get("name", ticker), currency=code, currency_note=note)
         events.append(ev)
 
