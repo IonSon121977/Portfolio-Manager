@@ -26,6 +26,10 @@ jobs:
           cache: 'pip'
       - run: pip install -r requirements.txt
       - name: Run fundamentals
+        env:                       # only used for the data-health e-mail (e.g. revenue missing)
+          EMAIL_FROM:     ${{ secrets.EMAIL_FROM }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_TO:       ${{ secrets.EMAIL_TO }}
         run: python scripts/fundamentals.py
       - name: Run market sentiment
         env:
@@ -40,12 +44,7 @@ jobs:
           EMAIL_TO:       ${{ secrets.EMAIL_TO }}
         run: python scripts/macro_calendar.py
       - name: Commit data files
-        run: |
-          git config user.name  "Portfolio Bot"
-          git config user.email "portfolio-bot@users.noreply.github.com"
-          git add docs/data/
-          git diff --staged --quiet || git commit -m "[FUND] Fundamentals + Sentiment $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push
+        run: bash scripts/commit_data.sh "[FUND] Fundamentals + Sentiment $(date -u '+%Y-%m-%d %H:%M UTC')" docs/data/
       - name: Trigger Pages deploy
         run: |
           curl -s -X POST \

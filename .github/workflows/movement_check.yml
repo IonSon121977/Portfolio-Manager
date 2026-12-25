@@ -41,12 +41,7 @@ jobs:
           EMAIL_TO:       ${{ secrets.EMAIL_TO }}
         run: python scripts/intelligence.py
       - name: Commit data
-        run: |
-          git config user.name  "Portfolio Bot"
-          git config user.email "portfolio-bot@users.noreply.github.com"
-          git add docs/data/ portfolio_config.json
-          git diff --staged --quiet || git commit -m "[CHECK] Movement + Intelligence $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push
+        run: bash scripts/commit_data.sh "[CHECK] Movement + Intelligence $(date -u '+%Y-%m-%d %H:%M UTC')" docs/data/ portfolio_config.json
       - name: Trigger Pages deploy
         run: |
           curl -s -X POST \

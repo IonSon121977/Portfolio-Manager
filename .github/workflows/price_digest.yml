@@ -27,12 +27,7 @@ jobs:
           HOLDINGS:       ${{ secrets.HOLDINGS }}   # share counts, never stored in the repo
         run: python scripts/price_digest.py
       - name: Commit snapshot
-        run: |
-          git config user.name  "Portfolio Bot"
-          git config user.email "portfolio-bot@users.noreply.github.com"
-          git add docs/data/ portfolio_config.json
-          git diff --staged --quiet || git commit -m "[DIGEST] Price digest $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push
+        run: bash scripts/commit_data.sh "[DIGEST] Price digest $(date -u '+%Y-%m-%d %H:%M UTC')" docs/data/ portfolio_config.json
       - name: Trigger Pages deploy
         run: |
           curl -s -X POST \
