@@ -25,6 +25,7 @@ jobs:
           EMAIL_TO:       ${{ secrets.EMAIL_TO }}
           DIGEST_MODE:    "full"
           HOLDINGS:       ${{ secrets.HOLDINGS }}   # share counts, never stored in the repo
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}   # encrypts docs/data/private.json
         run: python scripts/price_digest.py
       - name: Commit snapshot
         run: bash scripts/commit_data.sh "[DIGEST] Price digest $(date -u '+%Y-%m-%d %H:%M UTC')" docs/data/ portfolio_config.json

@@ -33,6 +33,7 @@ jobs:
           EMAIL_TO:       ${{ secrets.EMAIL_TO }}
           DIGEST_MODE:    "movement"
           HOLDINGS:       ${{ secrets.HOLDINGS }}   # share counts, never stored in the repo
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}   # encrypts docs/data/private.json
         run: python scripts/price_digest.py
       - name: Run intelligence check
         env:
