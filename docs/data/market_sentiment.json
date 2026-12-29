@@ -5,16 +5,16 @@
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 15.52,
+        "value": 15.55,
         "score": 60,
         "interpretation": "Calm",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.845,
-        "vix": 15.52,
-        "vix3m": 18.37,
+        "value": 0.843,
+        "vix": 15.55,
+        "vix3m": 18.45,
         "score": 70,
         "interpretation": "VIX well below 3-month VIX",
         "contribution": 2.0,
@@ -29,9 +29,9 @@
         "weight_pct": 15.0
       },
       "sp500": {
-        "value": 7392.6802,
-        "ma50": 7393.8542,
-        "pct_from_ma": -0.02,
+        "value": 7393.3999,
+        "ma50": 7393.8686,
+        "pct_from_ma": -0.01,
         "above_ma50": false,
         "score": 45,
         "interpretation": "Downtrend",
@@ -39,9 +39,9 @@
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 9626.7568,
-        "ma50": 9915.0865,
-        "pct_from_ma": -2.91,
+        "value": 9634.7969,
+        "ma50": 9915.2473,
+        "pct_from_ma": -2.83,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0627,
+        "value": 1.0628,
         "ma50": 1.0971,
-        "pct_from_ma": -3.14,
+        "pct_from_ma": -3.13,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,37 +77,37 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 15.52,
+      "price": 15.55,
       "prev": 15.43,
-      "chg_pct": 0.58,
-      "ma50": 21.2142,
+      "chg_pct": 0.78,
+      "ma50": 21.2148,
       "above_ma50": false
     },
     "vix_term": {
       "ticker": "^VIX3M",
       "label": "3-month VIX",
-      "price": 18.37,
+      "price": 18.45,
       "prev": 18.25,
-      "chg_pct": 0.66,
-      "ma50": 21.9766,
+      "chg_pct": 1.1,
+      "ma50": 21.9782,
       "above_ma50": false
     },
     "sp500": {
       "ticker": "^GSPC",
       "label": "S&P 500",
-      "price": 7392.6802,
+      "price": 7393.3999,
       "prev": 7418.9702,
-      "chg_pct": -0.35,
-      "ma50": 7393.8542,
+      "chg_pct": -0.34,
+      "ma50": 7393.8686,
       "above_ma50": false
     },
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 9626.7568,
+      "price": 9634.7969,
       "prev": 9825.0703,
-      "chg_pct": -2.02,
-      "ma50": 9915.0865,
+      "chg_pct": -1.94,
+      "ma50": 9915.2473,
       "above_ma50": false
     },
     "dax": {
@@ -122,9 +122,9 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0627,
+      "price": 1.0628,
       "prev": 1.0698,
-      "chg_pct": -0.67,
+      "chg_pct": -0.66,
       "ma50": 1.0971,
       "above_ma50": false
     },
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-29T20:40:22.205214"
+  "updated": "2026-12-29T21:46:11.695744"
 }
