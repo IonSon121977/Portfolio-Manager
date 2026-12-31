@@ -12,9 +12,9 @@
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.892,
+        "value": 0.893,
         "vix": 17.69,
-        "vix3m": 19.83,
+        "vix3m": 19.8,
         "score": 60,
         "interpretation": "VIX below 3-month VIX",
         "contribution": 1.0,
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0542,
+        "value": 1.054,
         "ma50": 1.0946,
-        "pct_from_ma": -3.69,
+        "pct_from_ma": -3.71,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -86,10 +86,10 @@
     "vix_term": {
       "ticker": "^VIX3M",
       "label": "3-month VIX",
-      "price": 19.83,
+      "price": 19.8,
       "prev": 19.12,
-      "chg_pct": 3.71,
-      "ma50": 21.9854,
+      "chg_pct": 3.56,
+      "ma50": 21.9848,
       "above_ma50": false
     },
     "sp500": {
@@ -122,9 +122,9 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0542,
+      "price": 1.054,
       "prev": 1.0629,
-      "chg_pct": -0.82,
+      "chg_pct": -0.84,
       "ma50": 1.0946,
       "above_ma50": false
     },
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-31T21:15:22.311640"
+  "updated": "2026-12-31T22:31:17.133098"
 }
