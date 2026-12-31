@@ -5,15 +5,15 @@
     "color": "#f6ad55",
     "components": {
       "vix": {
-        "value": 16.82,
+        "value": 17.6,
         "score": 60,
         "interpretation": "Calm",
         "contribution": 1.5,
         "weight_pct": 15.0
       },
       "vix_term": {
-        "value": 0.88,
-        "vix": 16.82,
+        "value": 0.921,
+        "vix": 17.6,
         "vix3m": 19.12,
         "score": 60,
         "interpretation": "VIX below 3-month VIX",
@@ -39,7 +39,7 @@
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 9491.3506,
+        "value": 9491.3496,
         "ma50": 9878.7476,
         "pct_from_ma": -3.92,
         "above_ma50": false,
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0604,
-        "ma50": 1.0959,
-        "pct_from_ma": -3.24,
+        "value": 1.0576,
+        "ma50": 1.0947,
+        "pct_from_ma": -3.39,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -77,10 +77,10 @@
     "vix": {
       "ticker": "^VIX",
       "label": "VIX",
-      "price": 16.82,
-      "prev": 15.55,
-      "chg_pct": 8.17,
-      "ma50": 21.205,
+      "price": 17.6,
+      "prev": 16.82,
+      "chg_pct": 4.64,
+      "ma50": 21.2234,
       "above_ma50": false
     },
     "vix_term": {
@@ -104,7 +104,7 @@
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 9491.3506,
+      "price": 9491.3496,
       "prev": 9634.7998,
       "chg_pct": -1.49,
       "ma50": 9878.7476,
@@ -122,10 +122,10 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0604,
-      "prev": 1.0676,
-      "chg_pct": -0.67,
-      "ma50": 1.0959,
+      "price": 1.0576,
+      "prev": 1.0629,
+      "chg_pct": -0.5,
+      "ma50": 1.0947,
       "above_ma50": false
     },
     "hy_spread": {
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-30T22:41:58.076554"
+  "updated": "2026-12-31T14:24:37.259753"
 }
