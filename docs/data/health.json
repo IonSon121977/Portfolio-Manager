@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T19:01:56+00:00",
+  "updated": "2026-12-31T20:27:16+00:00",
   "scopes": {
     "snapshot": [],
     "intelligence": [
@@ -10,26 +10,16 @@
         "since": "2026-12-05"
       }
     ],
-    "macro": [
-      {
-        "key": "macro-fred-empty",
-        "scope": "macro",
-        "message": "FRED returned no US CPI / payrolls / Eurozone HICP date for the next 4 weeks (each is monthly) - see the Fundamentals log",
-        "since": "2026-12-25"
-      }
-    ],
+    "macro": [],
     "fundamentals": []
   },
   "streak": {
-    "ratings-feed-stale": 125,
-    "macro-fred-empty": 28
+    "ratings-feed-stale": 125
   },
   "alerted": {
-    "ratings-feed-stale": "2026-12-06",
-    "macro-fred-empty": "2026-12-25"
+    "ratings-feed-stale": "2026-12-06"
   },
   "first_seen": {
-    "ratings-feed-stale": "2026-12-05",
-    "macro-fred-empty": "2026-12-25"
+    "ratings-feed-stale": "2026-12-05"
   }
 }
