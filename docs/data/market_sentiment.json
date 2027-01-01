@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.0552,
-        "ma50": 1.0934,
-        "pct_from_ma": -3.49,
+        "value": 1.0544,
+        "ma50": 1.0933,
+        "pct_from_ma": -3.56,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -122,10 +122,10 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.0552,
+      "price": 1.0544,
       "prev": 1.0597,
-      "chg_pct": -0.43,
-      "ma50": 1.0934,
+      "chg_pct": -0.5,
+      "ma50": 1.0933,
       "above_ma50": false
     },
     "hy_spread": {
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2027-01-01T21:38:19.151371"
+  "updated": "2027-01-01T22:37:10.792103"
 }
