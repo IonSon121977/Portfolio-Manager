@@ -39,7 +39,7 @@
         "weight_pct": 25.0
       },
       "sox": {
-        "value": 9339.9209,
+        "value": 9339.9199,
         "ma50": 9839.8698,
         "pct_from_ma": -5.08,
         "above_ma50": false,
@@ -59,9 +59,9 @@
         "weight_pct": 15.0
       },
       "eurusd": {
-        "value": 1.054,
-        "ma50": 1.0946,
-        "pct_from_ma": -3.71,
+        "value": 1.0552,
+        "ma50": 1.0934,
+        "pct_from_ma": -3.49,
         "above_ma50": false,
         "score": 35,
         "interpretation": "Downtrend",
@@ -104,7 +104,7 @@
     "sox": {
       "ticker": "^SOX",
       "label": "Semiconductors (SOX)",
-      "price": 9339.9209,
+      "price": 9339.9199,
       "prev": 9491.3496,
       "chg_pct": -1.6,
       "ma50": 9839.8698,
@@ -122,10 +122,10 @@
     "eurusd": {
       "ticker": "EURUSD=X",
       "label": "EUR/USD",
-      "price": 1.054,
-      "prev": 1.0629,
-      "chg_pct": -0.84,
-      "ma50": 1.0946,
+      "price": 1.0552,
+      "prev": 1.0597,
+      "chg_pct": -0.43,
+      "ma50": 1.0934,
       "above_ma50": false
     },
     "hy_spread": {
@@ -136,5 +136,5 @@
       "source": "fred-api"
     }
   },
-  "updated": "2026-12-31T22:31:17.133098"
+  "updated": "2027-01-01T14:53:11.478071"
 }
